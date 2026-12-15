@@ -1,0 +1,65 @@
+name: Candidate audit
+on:
+  pull_request:
+    branches: [feature/poe2-1.0-crafting-engine-ui]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [core, inventory, rules, journey]
+    env:
+      CRAFTPATH_BROWSER: chrome
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONUTF8: "1"
+      CANDIDATE: caa8c5d50ffc9f620da6b043db386de955ae73e7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify candidate contents including data and UI
+        run: |
+          git rev-parse HEAD
+          git rev-parse "$CANDIDATE^{tree}"
+          git diff --exit-code "$CANDIDATE" HEAD -- . ':(exclude)qa/**' ':(exclude).github/workflows/qa-candidate.yml'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install -r requirements.txt playwright==1.60.0
+          python -m pip check
+          python -m pip freeze
+          google-chrome --version
+      - name: Prepare pinned accessibility scanner
+        if: matrix.suite == 'journey'
+        run: |
+          if curl -fsSL --retry 2 --max-time 20 https://cdn.jsdelivr.net/npm/axe-core@4.14.0/axe.min.js -o "$RUNNER_TEMP/axe.min.js"; then
+            echo "20c09fe157a8a34a30e241aaa1fcdade657734f08ab379ecfbeb7d45cc46e878  $RUNNER_TEMP/axe.min.js" | sha256sum -c -
+            echo "CRAFTPATH_AXE=$RUNNER_TEMP/axe.min.js" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Automated axe scan unavailable. Other browser tests will still run."
+          fi
+      - name: Exercise release
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          mkdir audit-output
+          export QA_INVENTORY_OUT=audit-output JOURNEY_OUT=audit-output
+          case "$SUITE" in
+            rules) python -m qa.rules.run --output audit-output/results.json ;;
+            inventory) python -m qa.inventory.run ;;
+            core) python -m qa.core.run --output audit-output/results.json ;;
+            journey) python -m qa.journey.run ;;
+          esac
+      - name: Preserve runner results including failures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-${{ matrix.suite }}
+          path: audit-output/
+          if-no-files-found: error
+          retention-days: 10
