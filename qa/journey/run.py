@@ -727,6 +727,9 @@ def layout(t):
     t.click("[data-action=prices]")
     expect(t.l("#rates")).to_contain_text("100 Ex")
     inspect(t, "rates", "#rates [type=submit]")
+    if t.width <= 400:
+        assert t.l(".rates label").evaluate_all("""labels => labels.length > 0 &&
+          labels.every(el => el.clientWidth >= el.parentElement.clientWidth * .9)""")
     if t.width == 320:
         t.shot("rates", "Price dialog · Divine = 100 Ex", False)
     p.keyboard.press("Escape")
