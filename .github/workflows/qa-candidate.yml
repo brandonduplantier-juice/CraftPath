@@ -64,6 +64,9 @@ jobs:
       - name: Require the accessibility scan on full CI runs
         if: ${{ !cancelled() && matrix.suite == 'journey' }}
         run: test -n "$CRAFTPATH_AXE"
+      - name: Compare case coverage with frozen baseline
+        if: ${{ !cancelled() }}
+        run: python -m qa.reconcile ${{ matrix.suite }} audit-output
       - name: Preserve runner results including failures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

@@ -1,4 +1,5 @@
 """Extra visual regression for B3. Exits nonzero when the warning is missing."""
+import json
 import os
 import threading
 
@@ -47,6 +48,9 @@ def main():
             missing = page.evaluate("!document.querySelector('#stage').innerText.includes('Conversion costs')")
             screen(page, out, f"B3 | {name} | 1440 × 960 | {candidate[:12]} | synthetic prices | " +
                    ("missing conversion warning" if missing else "warning found"), "transformed-warning")
+            result = dict(provenance=audit, name=name, browser=browser.version,
+                          status="fail" if missing else "pass")
+            (out / "warning.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf8")
             browser.close()
             if missing:
                 raise SystemExit("B3: No conversion-cost warning despite runeforged metadata")

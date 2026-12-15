@@ -1,5 +1,6 @@
 """Chromium pointer regression. CDP input is relative to the visual viewport in CSS pixels."""
 from qa.journey.run import Case, Quiet, app, make_server, Thread, sync_playwright, patch, prices, expect
+import json
 import os
 from qa.provenance import output_dir, record
 
@@ -29,13 +30,15 @@ def probe(t):
         p.mouse.click(position["x"], position["y"])
         assert p.evaluate("window.captured[2]") == "BUTTON"
         expect(t.l(".budget")).to_contain_text("79.99 Div", timeout=5000)
-        print('PASS pointer')
+        print("PASS pointer")
+        return position
     finally:
         session.detach()
 
 
 if __name__ == "__main__":
-    record("pointer", output_dir("journey", os.getenv("JOURNEY_OUT")))
+    out = output_dir("journey", os.getenv("JOURNEY_OUT"))
+    audit = record("pointer", out)
     server = make_server("127.0.0.1", 0, app, threaded=True, request_handler=Quiet)
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -44,7 +47,10 @@ if __name__ == "__main__":
             browser = pw.chromium.launch(channel=os.environ.get("CRAFTPATH_BROWSER", "msedge"))
             t = Case(browser, f"http://127.0.0.1:{server.server_port}", "pointer")
             with patch.object(prices, "market", t.feed):
-                probe(t)
+                position = probe(t)
+                assert not t.errors, t.errors
+                result = dict(provenance=audit, browser=browser.version, position=position, status="pass")
+                (out / "pointer.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf8")
             browser.close()
     finally:
         server.shutdown()
