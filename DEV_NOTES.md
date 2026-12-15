@@ -55,3 +55,28 @@ python browser_acceptance.py
 ```
 
 For a system browser skip the browser download and set `CRAFTPATH_BROWSER` to `msedge` or `chrome`. Set `CRAFTPATH_SHOTS` to an output directory to capture screenshots. CI uses Chrome on Ubuntu. Checks include keyboard navigation, invalid and hostile clipboard text, selection, partial comparison, manual prices, history, export, replanning, bow and quiver examples, scratch starts and the lab. Mobile is emulated.
+
+## Candidate validation
+
+The original [audit](qa/REPORT.md) applies to its named commit. Its application equality command is historical. Run the following on the candidate from a clean checkout. Use Python 3.11 or 3.13, Playwright 1.60.0, Chrome or Edge and the hash-verified axe-core 4.14.0 script. See [the matrix](.github/workflows/qa-candidate.yml) for installation and checksum. Set `CRAFTPATH_AXE` to the local script path and `CRAFTPATH_BROWSER` to `chrome` or `msedge`. Leave output overrides unset for these paths. Use a fresh directory per run when archiving. Run all suites even if one fails.
+
+```sh
+python -m qa.inventory.run
+python -m qa.inventory.warning
+python -m qa.rules.run
+python -m qa.core.run
+python -m qa.journey.run
+python -m qa.journey.pointer
+python -m qa.reconcile inventory qa-runs/inventory
+python -m qa.reconcile rules qa-runs/rules
+python -m qa.reconcile core qa-runs/core
+python -m qa.reconcile journey qa-runs/journey
+```
+
+Outputs default to ignored `qa-runs/<suite>`. The runners reject paths under `qa/`. Each run records checkout and PR identity, normalized application SHA-256, pinned data revision, UTC time, environment and dirty state. Core output wraps rows in `cases`. Reconciliation requires a clean checkout, all original case identities or inventory totals and traces, passing supplements and explicit accounting for any additions. CI runs on PRs into the feature branch and main, with separate artifacts for the four jobs. For an offline rebuild add `--source <pinned-source-directory>` to the build command. The independent inventory and rules extraction procedures remain in their original READMEs. Compare fresh extraction files outside the repository against the committed inputs.
+
+### Session contract
+
+- API amounts are JSON numbers with up to eight decimal places from 0 through 10,000,000. Prices use decimal arithmetic in Python. Check original JSON digits before float conversion. Browser payments and sums use integer multiples of 0.00000001. The input ceiling keeps ticks within the safe integer range. Exchange ratios accept 1e-10 through 1e12. See [conversion rules](MECHANICS.md#price-provider).
+- Validate parse responses and nested plan data before replacing session state. Keep the draft when the context matches. A new intentional submission is independent. Current exports include `input`, `item`, `remaining`, `history` and `plan`. A changed request makes `plan` null. A saved `historicalPlan` holds the earlier request and calculation. Expired costs are unknown and the original quote may be inspected in the historical copy.
+- Use `dps_status` to distinguish complete, partial and unavailable weapon values. A partial result has a null total. Use `essence_sources` for exact grade reach. A provider-confirmed league is separate from the configured request league.

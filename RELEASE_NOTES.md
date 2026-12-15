@@ -9,6 +9,14 @@ Reviewed through 1.0.0b Hotfix 2 on 2026-12-15. PoB2 v0.26.0 at 3d6df1a6600976d5
 - API migration required. Older automatic profit recommendations and unverified guides are disabled. No database migration. The desktop binary is unchanged.
 - See [mechanics and limits](MECHANICS.md), [checks](PROGRESS.md) and [release instructions](DEPLOY.md). No production publication is implied.
 
+### Release audit follow-up
+
+- Prevent duplicate spending on a failed result. Scope unfinished payments to their action. Export current and historical plans separately.
+- Validate quote identity, expire dependent conversions and keep commitments and history consistent to eight decimal places.
+- Reject contradictory clipboard text and unsupported modifier origins. Show partial weapon damage when totals are unknown. Check special item capacities at the resulting rarity.
+- Correct Essence reach, transformed-base notices and laboratory availability. Improve field boundaries, phone pricing and preset feedback.
+- See the [remediation report](qa/remediation/REPORT.md) for the supported scope, revised assertions and retained restrictions.
+
 ## Historical release below
 
 The following notes describe the earlier game data and desktop package.

@@ -1,0 +1,234 @@
+{
+  "provenance": {
+    "suite": "combined",
+    "timestamp": "2026-12-15T23:29:49.467982+00:00",
+    "head": "feee07a2bc3563a87f614c3e2b38f03fde857f9b",
+    "checkout_tree": "0938cc113b0e72dda2d8d0ac58c670cf07a683a3",
+    "pr_head": null,
+    "github_sha": null,
+    "merge_sha": null,
+    "run_id": null,
+    "dirty": false,
+    "application_sha256": "4adb1871b53c2024cedc21b98d8c3b4e24d5355a70c1ce88db1864433119bdbf",
+    "data_revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+    "patch": "1.0.0b Hotfix 2",
+    "python": "3.13.17",
+    "system": "Windows-11-10.0.26300-SP0",
+    "dependencies": {
+      "Flask": "3.1.3",
+      "Werkzeug": "3.1.9",
+      "numpy": "2.5.5",
+      "playwright": "1.60.0"
+    },
+    "browser_channel": "msedge",
+    "baseline": {
+      "head": "caa8c5d50ffc9f620da6b043db386de955ae73e7",
+      "tree": "9c0fd130cd371b7eb1bea3786891df08a14e8cd5"
+    }
+  },
+  "checks": {
+    "compile": {
+      "rc": 0,
+      "elapsed_s": 0.21,
+      "command": [
+        "python",
+        "-c",
+        "import pathlib,subprocess; files=[pathlib.Path(p) for p in subprocess.check_output([\"git\",\"ls-files\",\"-z\",\"*.py\"]).decode().split(chr(0)) if p]; assert files; [compile(p.read_bytes(),str(p),\"exec\") for p in files];print(\"Compiled\",len(files),\"files\")"
+      ]
+    },
+    "dependencies": {
+      "rc": 0,
+      "elapsed_s": 0.4,
+      "command": [
+        "python",
+        "-m",
+        "pip",
+        "freeze"
+      ]
+    },
+    "pip": {
+      "rc": 0,
+      "elapsed_s": 0.44,
+      "command": [
+        "python",
+        "-m",
+        "pip",
+        "check"
+      ]
+    },
+    "unit": {
+      "rc": 0,
+      "elapsed_s": 1.94,
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-v"
+      ]
+    },
+    "bounded": {
+      "rc": 0,
+      "elapsed_s": 2.58,
+      "command": [
+        "python",
+        "test_crafts.py",
+        "1"
+      ]
+    },
+    "data": {
+      "rc": 0,
+      "elapsed_s": 5.99,
+      "command": [
+        "python",
+        "build_pools.py",
+        "--check",
+        "--compare-ref",
+        "113e9d2070eb41be56647fdaad7da322c04c585c",
+        "--source",
+        "<work>\\pob"
+      ]
+    },
+    "inputs-inventory": {
+      "rc": 0,
+      "elapsed_s": 0.84,
+      "command": [
+        "python",
+        "-m",
+        "qa.inventory.freeze",
+        "<work>\\pob",
+        "<work>\\validation-feee07a2bc35\\inputs-inventory.json"
+      ],
+      "identical": true
+    },
+    "inputs-rules": {
+      "rc": 0,
+      "elapsed_s": 0.26,
+      "command": [
+        "python",
+        "-m",
+        "qa.rules.freeze",
+        "<work>\\pob"
+      ],
+      "identical": true
+    },
+    "full": {
+      "rc": 0,
+      "elapsed_s": 4.53,
+      "command": [
+        "python",
+        "test_crafts.py"
+      ]
+    },
+    "rules": {
+      "rc": 0,
+      "elapsed_s": 7.7,
+      "command": [
+        "python",
+        "-m",
+        "qa.rules.run",
+        "--output",
+        "<work>\\validation-feee07a2bc35\\rules\\results.json"
+      ]
+    },
+    "rules-coverage": {
+      "rc": 0,
+      "elapsed_s": 0.59,
+      "command": [
+        "python",
+        "-m",
+        "qa.reconcile",
+        "rules",
+        "<work>\\validation-feee07a2bc35\\rules"
+      ]
+    },
+    "core": {
+      "rc": 0,
+      "elapsed_s": 5.29,
+      "command": [
+        "python",
+        "-m",
+        "qa.core.run",
+        "--output",
+        "<work>\\validation-feee07a2bc35\\core\\results.json"
+      ]
+    },
+    "core-coverage": {
+      "rc": 0,
+      "elapsed_s": 0.52,
+      "command": [
+        "python",
+        "-m",
+        "qa.reconcile",
+        "core",
+        "<work>\\validation-feee07a2bc35\\core"
+      ]
+    },
+    "browser": {
+      "rc": 0,
+      "elapsed_s": 11.16,
+      "command": [
+        "python",
+        "browser_acceptance.py"
+      ]
+    },
+    "journey": {
+      "rc": 0,
+      "elapsed_s": 111.01,
+      "command": [
+        "python",
+        "-m",
+        "qa.journey.run"
+      ]
+    },
+    "pointer": {
+      "rc": 0,
+      "elapsed_s": 5.52,
+      "command": [
+        "python",
+        "-m",
+        "qa.journey.pointer"
+      ]
+    },
+    "journey-coverage": {
+      "rc": 0,
+      "elapsed_s": 0.52,
+      "command": [
+        "python",
+        "-m",
+        "qa.reconcile",
+        "journey",
+        "<work>\\validation-feee07a2bc35\\journey"
+      ]
+    },
+    "inventory": {
+      "rc": 0,
+      "elapsed_s": 132.83,
+      "command": [
+        "python",
+        "-m",
+        "qa.inventory.run"
+      ]
+    },
+    "warning": {
+      "rc": 0,
+      "elapsed_s": 5.64,
+      "command": [
+        "python",
+        "-m",
+        "qa.inventory.warning"
+      ]
+    },
+    "inventory-coverage": {
+      "rc": 0,
+      "elapsed_s": 0.66,
+      "command": [
+        "python",
+        "-m",
+        "qa.reconcile",
+        "inventory",
+        "<work>\\validation-feee07a2bc35\\inventory"
+      ]
+    }
+  }
+}
