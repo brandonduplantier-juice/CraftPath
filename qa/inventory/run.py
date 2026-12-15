@@ -3,11 +3,11 @@ import argparse
 import collections
 import json
 import os
-from pathlib import Path
-import subprocess
 import sys
 
-from .cases import INDEX, EXPECTED, HERE, representative
+from qa.provenance import output_dir, record
+
+from .cases import INDEX, EXPECTED, representative
 
 
 def main():
@@ -17,19 +17,14 @@ def main():
     parser.add_argument("--only", choices=["browser", "api"])
     parser.add_argument("--pool", choices=sorted(INDEX), help="Limit workflow tests to one token")
     args = parser.parse_args()
-    out = Path(os.environ.get("QA_INVENTORY_OUT") or HERE / "results")
-    out.mkdir(exist_ok=True, parents=True)
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    candidate = os.getenv("CANDIDATE", "caa8c5d50ffc9f620da6b043db386de955ae73e7")
-    if subprocess.run(["git", "diff", "--quiet", candidate, "--", ".", ":(exclude)qa/**",
-                       ":(exclude).github/workflows/qa-candidate.yml"]).returncode == 0:
-        revision = candidate
-    print("Application revision", revision)
+    out = output_dir("inventory", os.getenv("QA_INVENTORY_OUT"))
+    audit = record("inventory", out)
+    revision = audit["head"]
     tokens = [args.pool] if args.pool else sorted(INDEX)
     failed = False
     if args.only != "browser":
         from .requests import exercise_api
-        failed |= exercise_api(out, tokens, revision)
+        failed |= exercise_api(out, tokens, audit)
     if args.only != "api":
         from .journey import browser_cases
         matrix, totals = {}, collections.Counter()
@@ -45,7 +40,7 @@ def main():
             row = matrix.setdefault(token, dict(status="blocked", kind="unexecuted"))
             totals[row["kind"] + "_" + row["status"]] += 1
             failed |= row["status"] != "pass"
-        report = dict(application=revision, viewport=[1440, 960], channel=os.getenv("CRAFTPATH_BROWSER", "chromium"),
+        report = dict(application=revision, provenance=audit, viewport=[1440, 960], channel=os.getenv("CRAFTPATH_BROWSER", "chromium"),
                       totals=totals, pools=matrix)
         (out / "browser.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
         print("Browser", dict(totals))

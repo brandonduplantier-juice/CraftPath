@@ -1,6 +1,7 @@
 """Chromium pointer regression. CDP input is relative to the visual viewport in CSS pixels."""
 from qa.journey.run import Case, Quiet, app, make_server, Thread, sync_playwright, patch, prices, expect
 import os
+from qa.provenance import output_dir, record
 
 
 def probe(t):
@@ -34,6 +35,7 @@ def probe(t):
 
 
 if __name__ == "__main__":
+    record("pointer", output_dir("journey", os.getenv("JOURNEY_OUT")))
     server = make_server("127.0.0.1", 0, app, threaded=True, request_handler=Quiet)
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()

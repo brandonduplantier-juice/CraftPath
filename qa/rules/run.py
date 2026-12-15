@@ -6,6 +6,7 @@ from itertools import product
 import json
 from pathlib import Path
 
+from qa.provenance import output_file, record
 from wsgi import app
 from crafting_rules import candidates, additions, utility
 from item_parser import import_item
@@ -455,6 +456,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    args.output = output_file("rules", args.output)
+    audit = record("rules", args.output.parent)
     registry = client.get("/api/workspace").get_json()["methods"]
     check("inventory", "pinned pool names", set(registry) == set(POOLS), sorted(set(registry) ^ set(POOLS)))
     for token, rec in POOLS.items():
@@ -473,7 +476,7 @@ def main():
     if args.output:
         summary = {t: dict(base=v["base"], item_class=ALIASES.get(t, v["cls"]),
                            advertised=registry[t], tested=sorted(covered[t])) for t, v in POOLS.items()}
-        header = dict(application="caa8c5d50ffc9f620da6b043db386de955ae73e7", upstream=P["revision"],
+        header = dict(application=audit["head"], provenance=audit, upstream=P["revision"],
                       synthetic=True, totals=totals, pools=summary)
         args.output.write_text(json.dumps(header, indent=2)[:-2] + ',\n  "cases": [\n    ' +
                                ",\n    ".join(map(json.dumps, results)) + "\n  ]\n}\n", encoding="utf8")

@@ -8,6 +8,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from qa.provenance import output_file, record
 from wsgi import app
 from examples import BOW, QUIVER, PARTIAL, PRESETS
 from . import model, mutations, rates
@@ -148,9 +149,11 @@ def timing(check):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", type=Path, default=Path(__file__).with_name("results.json"))
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--case", help="Group or group/id. Runs group, reports requested rows.")
     args = parser.parse_args()
+    args.output = output_file("core", args.output)
+    audit = record("core", args.output.parent)
     rows = []
     def check(group, name, expected, actual, **kw):
         case = group+"/"+name
@@ -166,7 +169,7 @@ def main():
     assert rows and len(set(row["id"] for row in rows)) == len(rows)
     stats = Counter(row["status"] for row in rows)
     if not args.case:
-        args.output.write_text(json.dumps(rows, indent=2, allow_nan=False)+"\n", encoding="utf8")
+        args.output.write_text(json.dumps(dict(provenance=audit, cases=rows, summary=stats), indent=2, allow_nan=False)+"\n", encoding="utf8")
     for row in rows:
         if args.case or row["status"] == "fail":
             print(json.dumps(row))

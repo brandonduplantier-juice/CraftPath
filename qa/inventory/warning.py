@@ -1,23 +1,21 @@
 """Extra visual regression for B3. Exits nonzero when the warning is missing."""
 import os
-from pathlib import Path
-import subprocess
 import threading
+
+from qa.provenance import output_dir, record
 
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
 from wsgi import app
 
-from .cases import HERE, EXPECTED
+from .cases import EXPECTED
 from .journey import Quiet, screen
 
 
 def main():
-    candidate = "caa8c5d50ffc9f620da6b043db386de955ae73e7"
-    subprocess.run(["git", "diff", "--exit-code", "--quiet", candidate, "--", ".", ":(exclude)qa/**",
-                    ":(exclude).github/workflows/qa-candidate.yml"], check=True)
-    out = Path(os.environ.get("QA_INVENTORY_OUT") or HERE / "results")
-    out.mkdir(exist_ok=True, parents=True)
+    out = output_dir("inventory", os.getenv("QA_INVENTORY_OUT"))
+    audit = record("warning", out)
+    candidate = audit["head"]
     server = make_server("127.0.0.1", 0, app, threaded=True, request_handler=Quiet)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()

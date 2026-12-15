@@ -237,7 +237,7 @@ def withheld_name(name, token, status):
         assert not result["steps"] and result["warnings"]
 
 
-def exercise_api(out, tokens, revision):
+def exercise_api(out, tokens, audit):
     totals, errors = defaultdict(Counter), []
 
     def check(label, key, fn, *args):
@@ -325,6 +325,6 @@ def exercise_api(out, tokens, revision):
     print("API", json.dumps(totals))
     print("Failures", len(errors), errors[:3])
     for key, result in (("items", names), ("pools", pool_rows), ("reference", references),
-                        ("api", dict(application=revision, totals=totals, failures=errors))):
+                        ("api", dict(application=audit["head"], provenance=audit, totals=totals, failures=errors))):
         (out / (key + ".json")).write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
     return bool(errors)

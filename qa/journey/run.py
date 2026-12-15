@@ -19,10 +19,12 @@ from examples import QUIVER, PARTIAL
 from wsgi import app
 import prices
 
-RELEASE = "caa8c5d50ffc9f620da6b043db386de955ae73e7"
+from qa.provenance import output_dir, record
+
+RELEASE = None
 CHANNEL = os.getenv("CRAFTPATH_BROWSER", "msedge")
 AXE = os.getenv("CRAFTPATH_AXE")
-OUT = Path(os.getenv("JOURNEY_OUT", Path(__file__).parent))
+OUT = output_dir("journey", os.getenv("JOURNEY_OUT"))
 COLD = PARTIAL + "\nAdds 15 to 22 Cold Damage to Attacks"
 BOTH = COLD + "\n39% increased Damage with Bow Skills"
 DIV = "Divine Orb"
@@ -318,7 +320,9 @@ def run():
     if AXE:
         assert sha256(Path(AXE).read_bytes()).hexdigest() == (
             "20c09fe157a8a34a30e241aaa1fcdade657734f08ab379ecfbeb7d45cc46e878")
-    OUT.mkdir(parents=True, exist_ok=True)
+    global RELEASE
+    audit = record("journey", OUT)
+    RELEASE = audit["head"]
     server = make_server("127.0.0.1", 0, app, threaded=True, request_handler=Quiet)
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -360,7 +364,7 @@ def run():
         server.server_close()
         thread.join(5)
     summary = dict(Counter(row["status"] for row in RESULTS))
-    report = dict(environment=meta, summary=summary, cases=RESULTS, scans=SCANS)
+    report = dict(provenance=audit, environment=meta, summary=summary, cases=RESULTS, scans=SCANS)
     (OUT / "results.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
     print(summary)
     return int(not RESULTS or summary.get("pass") != len(RESULTS))

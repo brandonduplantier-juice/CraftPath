@@ -1,7 +1,7 @@
 name: Candidate audit
 on:
   pull_request:
-    branches: [feature/poe2-1.0-crafting-engine-ui]
+    branches: [feature/poe2-1.0-crafting-engine-ui, main]
 permissions:
   contents: read
 jobs:
@@ -16,17 +16,17 @@ jobs:
       CRAFTPATH_BROWSER: chrome
       OPENBLAS_NUM_THREADS: "1"
       PYTHONUTF8: "1"
-      CANDIDATE: caa8c5d50ffc9f620da6b043db386de955ae73e7
+      QA_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+      QA_INVENTORY_OUT: audit-output
+      JOURNEY_OUT: audit-output
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Verify candidate contents including data and UI
+      - uses: actions/checkout@v7
+      - name: Verify checkout identity
         run: |
-          git rev-parse HEAD
-          git rev-parse "$CANDIDATE^{tree}"
-          git diff --exit-code "$CANDIDATE" HEAD -- . ':(exclude)qa/**' ':(exclude).github/workflows/qa-candidate.yml'
-      - uses: actions/setup-python@v5
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD HEAD^{tree}
+          echo "PR head $QA_PR_HEAD"
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - run: |
@@ -37,7 +37,8 @@ jobs:
       - name: Prepare pinned accessibility scanner
         if: matrix.suite == 'journey'
         run: |
-          if curl -fsSL --retry 2 --max-time 20 https://cdn.jsdelivr.net/npm/axe-core@4.14.0/axe.min.js -o "$RUNNER_TEMP/axe.min.js"; then
+          if curl -fsSL --retry 2 --max-time 20 https://cdn.jsdelivr.net/npm/axe-core@4.14.0/axe.min.js -o "$RUNNER_TEMP/axe.min.js" ||
+             curl -fsSL --retry 2 --max-time 20 https://unpkg.com/axe-core@4.14.0/axe.min.js -o "$RUNNER_TEMP/axe.min.js"; then
             echo "20c09fe157a8a34a30e241aaa1fcdade657734f08ab379ecfbeb7d45cc46e878  $RUNNER_TEMP/axe.min.js" | sha256sum -c -
             echo "CRAFTPATH_AXE=$RUNNER_TEMP/axe.min.js" >> "$GITHUB_ENV"
           else
@@ -48,7 +49,6 @@ jobs:
           SUITE: ${{ matrix.suite }}
         run: |
           mkdir audit-output
-          export QA_INVENTORY_OUT=audit-output JOURNEY_OUT=audit-output
           case "$SUITE" in
             rules) python -m qa.rules.run --output audit-output/results.json ;;
             inventory) python -m qa.inventory.run ;;
@@ -57,15 +57,16 @@ jobs:
           esac
       - name: Check transformed-base warning independently
         if: ${{ !cancelled() && matrix.suite == 'inventory' }}
-        env:
-          QA_INVENTORY_OUT: audit-output
         run: python -m qa.inventory.warning
       - name: Verify zoomed pointer input independently
         if: ${{ !cancelled() && matrix.suite == 'journey' }}
         run: python -m qa.journey.pointer
+      - name: Require the accessibility scan on full CI runs
+        if: ${{ !cancelled() && matrix.suite == 'journey' }}
+        run: test -n "$CRAFTPATH_AXE"
       - name: Preserve runner results including failures
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: audit-${{ matrix.suite }}
           path: audit-output/
