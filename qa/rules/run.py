@@ -304,9 +304,24 @@ def special():
             if variant:
                 check("variant", raw, state is None and "variant" in item["note"], kind="restriction")
                 continue
-            expected = [max(0, slots + p), max(0, slots + s)]
+            if rarity == "Magic" and min(p, s) < -1:
+                # The keyword confirms ±1. No independent evidence says to
+                # saturate the negative side at zero for these four bases.
+                check("special capacity", raw, state is None and not item["safe"] and
+                      "Magic" in item["note"] and "unverified" in item["note"] and
+                      item["open_prefixes"] is item["open_suffixes"] is None,
+                      item["note"], issue="C-01", kind="restriction")
+                normal, fresh = import_item(dict(base_name=base, item_level=82))
+                plan = api(raw.replace("Magic", "Normal"), "IncreasedLife1", allowed=["Orb of Transmutation"])
+                check("Orb of Transmutation", base + " unresolved layout",
+                      normal["safe"] and fresh.open_slots() == 0 and not plan["steps"]
+                      and not any("Transmutation" in op.currency for op in candidates(fresh))
+                      and "Magic" in str(plan["blocked"]), plan["blocked"], issue="C-01", kind="restriction")
+                continue
+            expected = [slots + p, slots + s]
             actual = [item["open_prefixes"], item["open_suffixes"]]
-            check("special capacity", raw, expected == actual, dict(expected=expected, actual=actual),
+            check("special capacity", raw, state and item["safe"] and expected == actual,
+                  dict(expected=expected, actual=actual),
                   issue="C-01")
     dusk = "Rarity: Magic\nDusk Ring\nItem Level: 82\n"
     for rolled, permitted in [(LIFE + "\n" + MANA, True), (DEX, False)]:
@@ -317,6 +332,17 @@ def special():
         moves = steps(api(dusk + LIFE, goal, allowed=["Orb of Augmentation"]))
         check("Orb of Augmentation", "Dusk Ring " + goal, bool(moves) == legal, [m["currency"] for m in moves],
               issue="C-01", kind="positive" if legal else "restriction")
+        moves = api(dusk.replace("Magic", "Normal"), goal, allowed=["Orb of Transmutation"])["steps"]
+        check("Orb of Transmutation", "Dusk Ring " + goal,
+              {m["strategy"] for m in moves} == ({"modify", "scratch"} if legal else set()),
+              [m["currency"] for m in moves], issue="C-01", kind="positive" if legal else "restriction")
+    regal = steps(api(dusk + LIFE + "\n" + MANA, "Dexterity1", allowed=["Regal Orb"]))
+    check("Regal Orb", "Dusk Ring two prefixes into Rare", regal and regal[0]["currency"] == "Regal Orb",
+          issue="C-01")
+    separate, state = import_item(dict(text=RING + DEX + " (crafted)\n+5 to Strength (desecrated)"))
+    check("modifier origins", "independent crafted and desecrated lines",
+          state and [(a.crafted, a.desecrated) for a in state.affixes] == [(True, False), (False, True)],
+          separate["note"], issue="C-02")
     for label, text, issue in [
             ("two desecrated", DEX + " (desecrated)\n+5 to Strength (desecrated)", "C-02"),
             ("one line with both origins", DEX + " (crafted) (desecrated)", "C-02"),
@@ -337,10 +363,17 @@ def special():
         text = RING + "+20% to Maximum Quality" + tag
         data, st = import_item(dict(text=text))
         moves = steps(api(text, "IncreasedLife1", allowed=["Chaos Orb"], risk=True))
-        check(BREACH, tag, not moves and (not st or st.affixes[0].fractured) and
-              ("fractured" not in tag or data["safe"]), [s["risks"] for s in moves], kind="restriction", issue="C-03")
+        verified = "fractured" in tag
+        check(BREACH, tag, not moves and data["safe"] == verified and bool(st) == verified
+              and data["matched"][0]["fractured"] == verified
+              and (verified or "advanced" in data["note"] and "Breach" in data["note"]),
+              [s["risks"] for s in moves], kind="restriction", issue="C-03")
     mark = steps(api(BOW.replace("82", "64") + DEX, "LocalAddedPhysicalDamage1", allowed=[IRON], risk=True))
-    check(IRON, "current bench", mark and "Forgemaster" in mark[0]["reason"],
+    # The Act 3 station was renamed. Forgemark instructions specifically
+    # refer to the Reforging Bench (https://poe2db.tw/us/Forgemarks).
+    check(IRON, "current bench", mark and "Reforging Bench" in mark[0]["reason"]
+          and "Forgemaster" not in mark[0]["reason"] and "permanently fractured" in mark[0]["reason"]
+          and mark[0]["risks"] == [DEX] and mark[0]["irreversible"],
           [s["reason"] for s in mark], issue="C-04")
     for tag in ["crafted", "desecrated", "fractured"]:
         raw = BOW.replace("82", "64") + DEX + f" ({tag})"

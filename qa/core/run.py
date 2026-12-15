@@ -85,6 +85,7 @@ def api(check):
 def imports(check):
     c = app.test_client()
     advanced = RARE.replace("5%", '{ Suffix Modifier "of Skill" }\n5(5–7)%')
+    named = RARE.replace("\nQA\n", "\nWarmonger Bow\n")
     for case, text, n, safe in [
         ("lf", QUIVER, 6, True), ("crlf", QUIVER.replace("\n", "\r\n"), 6, True),
         ("unicode", BOW.replace("-", "–").replace("––––––––", "--------"), 4, True),
@@ -97,7 +98,9 @@ def imports(check):
         ("long", RARE+"x"*12000, 0, False), ("lines", RARE+"\n"*141+"abc", 0, False),
         ("script", RARE+"\n<script>window.qa=1</script>", 0, False),
         ("orphan", RARE+'\n{ Fractured Prefix Modifier "Frosted" }', 0, False),
-        ("ambiguous-base", RARE.replace("\nQA\n", "\nWarmonger Bow\n"), 0, False),
+        ("ambiguous-base", named, 0, False),
+        ("named-rare", "Item Class: Quivers\n" + named, 1, True),
+        ("conflicting-class", "Item Class: Bows\n" + named, 0, False),
         ("malformed-level", RARE.replace("64", "64.9x"), 0, False),
         ("unknown-annotation", RARE.replace("5%", "{ Unknown Locked Suffix Modifier }\n5%"), 0, False),
         ("conditional", BOW+"\n20% increased Attack Speed while moving", 0, False)]:
@@ -106,6 +109,9 @@ def imports(check):
         expected = [200, True, n] if safe else [True, True]
         actual = ([r.status_code, data.get("safe"), data.get("n_matched")] if safe else
                   [r.status_code == 400 or data.get("safe") is False, bool(data.get("warnings") or data.get("error"))])
+        if case == "named-rare":
+            expected.extend(["Warmonger Bow", "Serrated Quiver", "quiver"])
+            actual.extend(data.get(k) for k in ("name", "base_name", "used_base"))
         proof = dict(status=r.status_code, matched=data.get("n_matched"), warnings=data.get("warnings"),
                      error=data.get("error"), level=data.get("item_level"), dps=data.get("dps"))
         if actual != expected:
@@ -113,16 +119,27 @@ def imports(check):
             proof.update(input=text, modify=[s["currency"] for s in test.json.get("steps", []) if s["strategy"] == "modify"])
         check("paste", case, expected, actual, evidence=proof)
 
-    for case, text, total in [
-        ("complete", BOW, 444.36), ("missing-aps", BOW.replace("1.38", "?"), None),
-        ("inverted", BOW.replace("206-326", "326-206"), None),
-        ("mixed", BOW.replace("44-68", "44-68, 10-"), None),
-        ("partial-phys", BOW.replace("206-326", "206-"), None),
-        ("empty-phys", BOW.replace("206-326 (augmented)", ""), None),
-        ("missing-phys", BOW.replace("Physical Damage: 206-326 (augmented)\n", ""), None),
-        ("conditional-aps", BOW.replace("1.38 (augmented)", "1.38 while focused"), None)]:
+    # Pure damage types and ranges are in the pinned PoB base records.
+    pure = "Rarity: Normal\n{}\n--------\n{} Damage: {}\nAttacks per Second: {}\n--------\nItem Level: 82"
+    no_phys = ["partial", None, 77.28, 0, None]
+    unavailable = ["unavailable", None, None, None, None]
+    for case, text, expected in [
+        ("complete", BOW, ["complete", 367.08, 77.28, 0, 444.36]),
+        ("missing-aps", BOW.replace("1.38", "?"), unavailable),
+        ("inverted", BOW.replace("206-326", "326-206"), no_phys),
+        ("mixed", BOW.replace("44-68", "44-68, 10-"), ["partial", 367.08, None, 0, None]),
+        ("partial-phys", BOW.replace("206-326", "206-"), no_phys),
+        ("empty-phys", BOW.replace("206-326 (augmented)", ""), no_phys),
+        ("missing-phys", BOW.replace("Physical Damage: 206-326 (augmented)\n", ""), no_phys),
+        ("conditional-aps", BOW.replace("1.38 (augmented)", "1.38 while focused"), unavailable),
+        ("pure-chaos", pure.format("Runeforged Crude Bow", "Chaos", "42-62", "1.2"),
+         ["complete", 0, 0, 62.4, 62.4]),
+        ("pure-elemental", pure.format("Runeforged Gothic Quarterstaff", "Elemental", "72-120", "1.4"),
+         ["complete", 0, 134.4, 0, 134.4])]:
         parsed = c.post("/api/parse-item", json={"text": text}).json
-        check("dps", case, total, (parsed.get("dps") or {}).get("total"),
+        dps = parsed.get("dps") or {}
+        actual = [parsed.get("dps_status"), *(dps.get(k) for k in ("physical", "elemental", "chaos", "total"))]
+        check("dps", case, expected, actual,
               evidence=dict(properties=text.split("--------")[1], dps=parsed.get("dps"), warnings=parsed.get("warnings")))
 
 
