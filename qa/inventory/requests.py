@@ -8,8 +8,10 @@ from wsgi import app
 from .cases import (ACTIONS, BASES, DATA, EXPECTED, INDEX, SETTINGS, SPENDS, copy_item,
                     disposition, fixture, goals, roll, table)
 from .freeze import digest
+from qa.provenance import HISTORY
 
 CLIENT = app.test_client()
+AUDITED = json.loads((HISTORY / "inventory/results/pools.json").read_text(encoding="utf8"))
 
 
 def api(route, body=None, expected=200):
@@ -75,16 +77,23 @@ def catalog(token, spec, registry, row):
 
 
 def essence_tiers(token, row):
-    """Necessary, deliberately permissive check for an advertised forced tier.
-
-    Even granting every effect in the group, some tiers cannot reach the
-    advertised level. Distinguish a too-low tier from a withheld source.
-    """
+    """Keep the original ceiling check and require positive, named sources too."""
     ceilings = EXPECTED["ceilings"].get(row["item_class"], {})
     result = api("mods/" + token)
     bad = {}
     count = 0
+    # In this pinned export the independently extracted ceilings and audited
+    # source registry give an exact positive control. A future effect split
+    # needs a reviewed fixture update. Never derive the expected list from the API.
+    audited = AUDITED[token]
+    permitted = set(audited["registry"])
     for m in result["prefixes"] + result["suffixes"]:
+        expected = {name: grade for grade in ("normal", "greater", "perfect")
+                    for name, level in ceilings.get(m["group"] + "|" + grade, {}).items()
+                    if name in permitted and level >= m["level"]}
+        if (m["essence_sources"] != sorted(expected) or m["essence_ok"] != bool(expected)
+                or m["essence_tiers"] != sorted(set(expected.values()))):
+            bad[m["id"]] = "wrong_grade_or_source"
         for tier in m["essence_tiers"]:
             count += 1
             sources = ceilings.get(m["group"] + "|" + tier, {})
@@ -92,6 +101,7 @@ def essence_tiers(token, row):
             if not set(row["registry"]).intersection(reachable):
                 bad[m["id"] + "|" + tier] = "source_withheld" if reachable else "tier_too_low"
     row.update(advertised_tiers=count, unsupported_tiers=bad)
+    assert count == audited["advertised_tiers"] - len(audited["unsupported_tiers"]), token
     if not count:
         assert not ceilings, "Review a newly empty Essence inventory"
     assert not bad, Counter(bad.values())

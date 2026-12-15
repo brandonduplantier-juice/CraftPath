@@ -1,6 +1,7 @@
 """CraftPath web, desktop and public WSGI entry routes."""
 from __future__ import annotations
 import json, os
+from decimal import Decimal, InvalidOperation
 from flask import Flask, jsonify, request, send_from_directory
 
 import solver as solver_mod
@@ -9,8 +10,8 @@ import math
 import threading
 import prices
 from catalog import table, pool
-from crafting_rules import FLOORS
-from item_parser import import_item
+from crafting_rules import FLOORS, methods
+from item_parser import _norm, import_item
 from types import SimpleNamespace
 
 from respath import resource_root, resource_path
@@ -210,19 +211,26 @@ def workspace():
     return jsonify(workspace_data())
 
 
-def _checked(fn):
+def _checked(fn, *, money_fields=()):
     try:
-        return jsonify(fn(request.get_json()))
+        body = request.get_json()
+        if money_fields:
+            # Read amount tokens before float conversion can erase a positive
+            # sub-tick payment or hide unsupported extra fractional digits.
+            raw = json.loads(request.get_data(), parse_float=Decimal)
+            body = {**body, **{key: raw[key] for key in money_fields if key in raw}}
+        return jsonify(fn(body))
     except ValueError as exc:
         return jsonify(error=str(exc), status="invalid", msg=str(exc)), 400
-    except (TypeError, KeyError, AttributeError, OverflowError):
+    except (TypeError, KeyError, AttributeError, OverflowError, InvalidOperation):
         return jsonify(error="Check field types and numerical inputs.", status="invalid"), 400
 
 
 @app.route("/api/plan", methods=["POST"])
 def plan():
     from guided import plan_item
-    return _checked(plan_item)
+    return _checked(plan_item, money_fields=("budget", "spent", "max_attempt", "base_price",
+                                             "partial_price", "finished_price"))
 
 
 @app.route("/api/item-art")
@@ -244,33 +252,33 @@ def api_mods(base):
         mods, wsource = _load_mod_pool(base)
     except FileNotFoundError as e:
         return jsonify({"error": str(e)}), 404
-    # Which mods can an ESSENCE force? Build the set of (group -> best essence
-    # tier level) this item class's essences can guarantee, so the UI can grey
-    # out mods no essence reaches when "Use Essence" is checked.
+    # Only supported sources forcing an ordinary row in this pool can meet
+    # an ordinary goal. A stronger grade cannot raise another source's ceiling.
     item_class = _class_for_token(base)
     md = {m.mod_id: m for m in mods}
-    ess_reach = {}   # group -> highest forced mod level available via essence
-    ess_tier_by_group = {}   # group -> set of tiers ('normal'/'greater') available
+    allowed = set(methods(item_class))
+    sources = {}
+
+    def effect(mod):
+        return mod.affix_type, mod.group, tuple(_norm(line) for line in mod.text)
+
     for e in _essences_by_class().get(item_class, []):
-        fm = e.get("mod")
-        if fm in md:
-            g = md[fm].group
-            lvl = md[fm].level
-            ess_reach[g] = max(ess_reach.get(g, 0), lvl)
-            nm = e["name"].lower()
-            tier = "greater" if nm.startswith("greater") else (
-                   "perfect" if nm.startswith("perfect") else "normal")
-            ess_tier_by_group.setdefault(g, set()).add(tier)
+        forced = md.get(e["mod"])
+        name = e["name"]
+        if not forced or name not in allowed or "Display" in e["mod"]:
+            continue
+        tier = ("greater" if name.startswith("Greater ") else
+                "perfect" if name.startswith("Perfect ") else "normal")
+        sources.setdefault(effect(forced), []).append((name, tier, forced.level))
+
     def row(m):
-        # essence can hit this mod if an essence forces its group at a tier
-        # whose level >= this mod's level (a lower-tier essence can't reach it)
-        ess_ok = m.group in ess_reach and ess_reach[m.group] >= m.level
+        eligible = {name: tier for name, tier, level in sources.get(effect(m), ()) if level >= m.level}
         return {"id": m.mod_id, "type": m.affix_type, "group": m.group,
                 "level": m.level, "weight": m.weight,
                 "text": " / ".join(m.text) or m.mod_id, "tier": m.tier, "ranges": m.ranges,
                 "source": getattr(m, "source", "base"),
-                "essence_ok": ess_ok,
-                "essence_tiers": sorted(ess_tier_by_group.get(m.group, set())) if ess_ok else []}
+                "essence_ok": bool(eligible), "essence_sources": sorted(eligible),
+                "essence_tiers": sorted(set(eligible.values()))}
     pre = [row(m) for m in mods if m.affix_type == "Prefix"]
     suf = [row(m) for m in mods if m.affix_type == "Suffix"]
     return jsonify({"base": base, "weights_source": wsource,
@@ -482,7 +490,7 @@ def api_solve():
     if not _solver_slot.acquire(blocking=False):
         return jsonify(status="limited", error="Another solve is running. Retry shortly."), 429
     try:
-        return _checked(experiment)
+        return _checked(experiment, money_fields=("budget",))
     finally:
         _solver_slot.release()
 
@@ -497,8 +505,13 @@ def experiment(body):
         return dict(status="unsupported", expected_cost=None,
                     msg="Request experimental uniform weights explicitly or use the guided planner.")
     base, ilvl = body["base"], body["item_level"]
-    if not isinstance(base, str) or type(ilvl) is not int or not _class_for_token(base):
+    info = next((b for b in table("bases_index") if b["token"] == base), None)
+    if not info or type(ilvl) is not int:
         raise ValueError("Unknown pool or item level.")
+    if info.get("availability") == "unconfirmed":
+        return dict(status="unsupported", expected_cost=None,
+                    msg="Availability of this pool is unconfirmed in the current league.")
+    budget = prices.amount(body.get("budget"), "budget")
     mods, _ = _load_mod_pool(base)
     targets = []
     for side in ("prefixes", "suffixes"):
@@ -516,7 +529,7 @@ def experiment(body):
     if len(targets) > 3:
         return dict(status="unsupported", not_viable_by_slamming=True,
                     msg="The experimental search supports at most three targets.")
-    cls = _class_for_token(base)
+    cls = info["class_name"]
     # A supplied scenario must be reproducible independent of worker market state.
     rates = prices.validated(body["prices"]) if "prices" in body else _prices()["prices"]
     sv = Solver(mods, base, ilvl, targets, rates, item_class=cls,
@@ -546,14 +559,14 @@ def experiment(body):
         if current == solver_mod.FRESH and len(targets) == 1 and sv.base_cost:
             hit = math.fsum(p for p, ns in outs if sv.is_goal(ns))
             if 0 < hit <= 1 and all(sv.is_goal(ns) or policy.get(ns) == solver_mod.RESTART for _, ns in outs):
-                cycle = cost + sv.base_cost
+                first_cost = Decimal(str(cost))
+                cycle = first_cost + Decimal(str(sv.base_cost))
                 def percentile(q):
                     attempts = 1 if hit == 1 else math.ceil(math.log1p(-q) / math.log1p(-hit))
-                    return cost + (attempts - 1) * cycle
+                    return float(first_cost + (attempts - 1) * cycle)
                 distribution = dict(median=percentile(.5), p90=percentile(.9), per_attempt=hit)
-                budget = body.get("budget")
-                if type(budget) in (float, int) and 0 <= budget <= 1e10:
-                    n = 0 if cost > budget else 1 + math.floor((budget - cost) / cycle)
+                if budget is not None:
+                    n = 0 if first_cost > budget else 1 + int((budget - first_cost) // cycle)
                     distribution["within_budget"] = (float(n > 0) if hit == 1 else
                                                      -math.expm1(n * math.log1p(-hit)))
         steps.append(dict(action=label, cost=cost,
