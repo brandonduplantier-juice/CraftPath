@@ -1,350 +1,291 @@
-"""
-item_parser.py; parse a copied PoE2 item (in-game Ctrl+C or trade format) into
-a starting-item spec CraftPath can use.
-
-HONESTY:
-  - The pasted text gives displayed mod lines with rolled values, plus rarity,
-    item class, and item level. It does NOT label mods as prefix/suffix; we
-    infer that by matching each line to a mod in CraftPath's pool and reading
-    that mod's affix_type. So prefix/suffix is only as good as the match.
-  - Matching is best-effort: we normalize numbers out and compare text patterns.
-    Lines we cannot confidently match are returned in `unmatched` so the caller
-    can flag them to the user and log them for later data correction.
-  - Implicit mods, corrupted/crafted/unique mods, and mods from mechanics
-    CraftPath doesn't model will typically not match; that's expected.
-"""
-from __future__ import annotations
+"""Parse English clipboard and trade text without silently discarding uncertain affixes."""
 import re
+from collections import defaultdict
+from dataclasses import asdict
 
-# normalize a mod line: lowercase, strip rolled numbers/ranges to a placeholder
-_NUM = re.compile(r'[+\-]?\d+(?:\.\d+)?')
-_RANGE = re.compile(r'\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)')
-# advanced copy format glues the rolled value to its range: "163(155-169)",
-# "97(73-97)", "8.62(8-8.9)". Collapse the whole token to one placeholder.
-_VAL_RANGE = re.compile(r'\d+(?:\.\d+)?\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)')
+from catalog import bases, pool, table
+from item_state import ItemState, RolledAffix
 
-def _first_number(text: str):
-    # first standalone number in a line, used to pick the right tier.
-    # In advanced format "163(155-169)" the FIRST number is the rolled value.
-    m = re.search(r'(\d+(?:\.\d+)?)', text)
-    return float(m.group(1)) if m else None
-
-def _norm(text: str) -> str:
-    t = text.strip().lower()
-    t = _VAL_RANGE.sub('#', t)      # "163(155-169)" -> "#"  (advanced format)
-    t = _RANGE.sub('#', t)          # "(5-8)" -> "#"
-    t = _NUM.sub('#', t)            # "+7" / "42" -> "#"
-    # collapse any sign that survived in front of the placeholder so pasted
-    # "+22" and pool "+(5-8)" normalize identically
-    t = re.sub(r'[+\-]\s*#', '#', t)
-    t = t.replace('+#', '#').replace('-#', '#')
-    # collapse repeated placeholders ("# #" or "##") from multi-number rolls
-    t = re.sub(r'#[\s#]*#', '#', t)
-    t = re.sub(r'\s+', ' ', t)
-    t = t.strip(' .')
-    return t
-
-# rarity line variants from both formats
-_RARITY_RE = re.compile(r'^\s*rarity:\s*(normal|magic|rare|unique)\s*$', re.I)
-_ILVL_RE = re.compile(r'item\s*level:\s*(\d+)', re.I)
+_NUMBER = r"\d+(?:\.\d+)?"
+_SPEC = re.compile(rf"\(({_NUMBER})[-–—]({_NUMBER})\)|({_NUMBER})")
+_SUFFIX = re.compile(r"\s*\((crafted|fractured|desecrated|forgemark(?:ed)?|implicit|rune|enchant|augmented)\)$", re.I)
+_META = re.compile(
+    r"^(?:item class|rarity|item level|requires? level|requirements?|requires?|level|str|dex|int|"
+    r"quality|sockets|physical damage|elemental damage|chaos damage|critical (?:hit|strike) chance|"
+    r"attacks per second|weapon range|reload time|armour|energy shield|evasion(?: rating)?|"
+    r"block chance|spirit|note|price|asking price|buyout|(?:physical |elemental |total )?dps)\s*:"
+    r"|^(?:~price|~b/o|listed |verified$|requires level |online$|offline$)", re.I)
+_FLAGS = ("crafted", "fractured", "desecrated", "forgemark")
 
 
-def _attr_suffix(has_ar, has_ev, has_es):
-    # STR=Armour, DEX=Evasion, INT=Energy Shield; tokens use order str,dex,int
-    parts = []
-    if has_ar: parts.append("str")
-    if has_ev: parts.append("dex")
-    if has_es: parts.append("int")
-    return "_".join(parts) if parts else None
+def _clean(text):
+    return re.sub(r"(?<=\d)\(\d+(?:\.\d+)?[-–—]\d+(?:\.\d+)?\)", "", text)
 
-_ARMOUR_SLOTS = {
-    "gloves": "gloves", "glove": "gloves",
-    "boots": "boots", "boot": "boots",
-    "helmet": "helmet", "helm": "helmet", "helmets": "helmet",
-    "body armour": "body", "body armours": "body",
-    "shield": "shield", "shields": "shield",
-}
-_DIRECT_CLASS = {
-    "amulet": "amulet", "amulets": "amulet", "belt": "belt", "belts": "belt",
-    "ring": "ring", "rings": "ring", "quiver": "quiver", "quivers": "quiver",
-    "focus": "focus", "foci": "focus", "talisman": "talisman", "talismans": "talisman",
-    "claw": "claw", "claws": "claw", "dagger": "dagger", "daggers": "dagger",
-    "flail": "flail", "flails": "flail", "spear": "spear", "spears": "spear",
-    "bow": "bow", "bows": "bow", "crossbow": "crossbow", "crossbows": "crossbow",
-    "staff": "staff", "staves": "staff", "sceptre": "sceptre", "sceptres": "sceptre",
-    "quarterstaff": "quarterstaff", "quarterstaves": "quarterstaff",
-    "wand": "wand", "wands": "wand",
-    "one hand axe": "one_hand_axe", "one hand mace": "one_hand_mace",
-    "one hand sword": "one_hand_sword", "two hand axe": "two_hand_axe",
-    "two hand mace": "two_hand_mace", "two hand sword": "two_hand_sword",
-    "one hand axes": "one_hand_axe", "one hand maces": "one_hand_mace",
-    "one hand swords": "one_hand_sword", "two hand axes": "two_hand_axe",
-    "two hand maces": "two_hand_mace", "two hand swords": "two_hand_sword",
-}
 
-def detect_base(raw, valid_tokens):
-    """Best-effort detect the CraftPath base token from pasted item text.
-    Uses item-class / base-type name + defence stats to pick attribute variants.
-    Returns a token in valid_tokens or None."""
-    if not raw:
+def _norm(text):
+    return " ".join(_SPEC.sub("#", _clean(text)).replace("+#", "#").strip(" .").casefold().split())
+
+
+def limits(text):
+    return [(float(a or c), float(b or c)) for a, b, c in _SPEC.findall(text)]
+
+
+def rolls(line):
+    return tuple(float(x) for x in re.findall(_NUMBER, _clean(line)))
+
+
+def _fits(line, canonical):
+    values, pairs = rolls(line), limits(canonical)
+    return (_norm(line) == _norm(canonical) and len(values) == len(pairs)
+            and all(lo <= v <= hi for v, (lo, hi) in zip(values, pairs)))
+
+
+def _field(raw, key, pattern=r"[^\n]+"):
+    found = re.search(rf"^{key}:[ \t]*({pattern})", raw, re.M | re.I)
+    return found[1].strip() if found else ""
+
+
+def _dps(raw):
+    aps = _field(raw, "Attacks per Second", _NUMBER)
+    if not aps:
         return None
-    low = raw.lower()
-    lines = [l.strip() for l in low.replace('\r','').split('\n') if l.strip()]
-    has_ar = 'armour' in low
-    has_ev = 'evasion' in low
-    has_es = 'energy shield' in low
-    cls_line = next((l for l in lines if l.startswith('item class:')), None)
-    cls = cls_line.split(':',1)[1].strip() if cls_line else None
-    search_space = cls if cls else " ".join(lines[:6])
-    for word, slot in _ARMOUR_SLOTS.items():
-        if re.search(r'\b'+re.escape(word)+r'\b', search_space):
-            suf = _attr_suffix(has_ar, has_ev, has_es)
-            if suf:
-                tok = f"{slot}_{suf}"
-                if tok in valid_tokens:
-                    return tok
-            cand = next((t for t in valid_tokens if t.startswith(slot+"_")), None)
-            if cand:
-                return cand
-    for word, tok in _DIRECT_CLASS.items():
-        if re.search(r'\b'+re.escape(word)+r'\b', search_space) and tok in valid_tokens:
-            return tok
-    # known item classes CraftPath has no data for yet; return a sentinel so the
-    # caller can tell the user honestly rather than silently mismatching.
-    # (quarterstaff is now supported via warstaff-tagged pool; no sentinel needed.)
+    result = {"aps": float(aps)}
+    for tag in ("Physical", "Elemental", "Chaos"):
+        line = _field(raw, tag + " Damage")
+        pairs = re.findall(r"(\d+)\s*(?:[-–—]|to)\s*(\d+)", line)
+        if line and not pairs:
+            return None
+        result[tag.lower()] = round(sum((int(a) + int(b)) / 2 for a, b in pairs) * result["aps"], 2)
+    result["total"] = round(sum(result[k] for k in ("physical", "elemental", "chaos")), 2)
+    return result if result["total"] else None
+
+
+def _header(raw):
+    head = re.split(r"^-{3,}|^Item Level:", raw, flags=re.M | re.I)[0]
+    return [s for s in head.splitlines() if s and not _META.match(s)]
+
+
+def exact_base(raw):
+    header = _header(raw)
+    index = {name.casefold(): name for name in bases()}
+    for line in reversed(header):
+        if line.casefold() in index:
+            return index[line.casefold()]
+    if _field(raw, "Rarity").lower() == "magic" and header:
+        # Magic items often put the prefix and suffix around the base name.
+        padded = " " + header[-1].casefold() + " "
+        matches = [n for n in index if " " + n + " " in padded]
+        if matches:
+            longest = max(matches, key=len)
+            if all(x in longest for x in matches):
+                return index[longest]
     return None
 
 
-def parse_item(raw: str, pool_mods, base_token=None):
-    """
-    raw: the pasted item text.
-    pool_mods: list of mod objects/dicts with .text (list), .affix_type, .mod_id, .group
-    base_token: optional CraftPath base token (used to identify jewellery, which
-                always carries an implicit).
-    returns dict: {rarity, item_level, matched:[{mod_id,affix_type,text,line}],
-                   implicits:[...], unmatched:[lines], sections_seen:int, ok:bool, note}
-    """
-    if not raw or not raw.strip():
-        return {"ok": False, "note": "empty paste"}
+def detect_base(raw, valid_tokens):
+    name = exact_base(raw)
+    token = bases()[name]["token"] if name else None
+    return token if token in valid_tokens else None
 
-    # build a normalized lookup from the pool: norm_text -> list of (mod_id, affix_type, canonical_text)
-    lookup = {}
-    # Multi-line (hybrid) mods occupy ONE affix slot but display as 2+ lines
-    # (e.g. increased Physical Damage + Accuracy Rating). Index them by the
-    # tuple of their normalized lines so we can match them as a single affix
-    # instead of counting each line as its own mod.
-    multi_sigs = {}  # sig tuple -> list of (mid, aff, [canon texts], [(lo,hi)|None per line])
-    for m in pool_mods:
-        texts = m["text"] if isinstance(m, dict) else getattr(m, "text", None)
-        if not texts:
-            continue
-        mid = m["mod_id"] if isinstance(m, dict) else m.mod_id
-        aff = m["affix_type"] if isinstance(m, dict) else m.affix_type
-        for t in texts:
-            lookup.setdefault(_norm(t), []).append((mid, aff, t))
-        if len(texts) > 1:
-            sig = tuple(_norm(t) for t in texts)
-            ranges = []
-            for t in texts:
-                rng = _RANGE.search(t)
-                ranges.append((float(rng.group(1)), float(rng.group(2))) if rng else None)
-            multi_sigs.setdefault(sig, []).append((mid, aff, list(texts), ranges))
 
-    lines = [ln.rstrip() for ln in raw.replace('\r', '').split('\n')]
-    rarity = None
-    item_level = None
-    # both formats use "--------" divider lines between sections
-    # explicit mods are generally after the last divider that follows requirements
-    matched, unmatched = [], []
-    mod_lines = []   # candidate mod lines, matched after the loop (see below)
-    mod_blocks = []  # divider-block index for each mod line (implicit vs explicit)
-    seen_divider = 0
-    for ln in lines:
-        if not ln.strip():
+def _lines(raw, header, innate):
+    explicit, implicit, runes, locks = [], [], [], []
+    section = annotation = ""
+    block = 0
+    for line in raw.splitlines():
+        low = line.casefold()
+        if not line or (block == 0 and line in header) or _META.search(line):
             continue
-        if set(ln.strip()) == {'-'}:
-            seen_divider += 1
+        if set(line) == {"-"}:
+            section = annotation = ""
+            block += 1
             continue
-        rm = _RARITY_RE.match(ln)
-        if rm:
-            rarity = rm.group(1).capitalize()
+        if low in ("corrupted", "duplicated", "unidentified", "mirrored", "split", "sanctified"):
+            locks.append(line)
             continue
-        il = _ILVL_RE.search(ln)
-        if il:
-            item_level = int(il.group(1))
+        if low.rstrip(":") in ("implicit", "implicits", "prefixes", "suffixes", "explicit", "explicits"):
+            section = low.rstrip(":")
+            annotation = ""
+            block += 1
             continue
-        # skip obvious non-mod metadata lines (strip leading space first!)
-        low = ln.strip().lower()
-        if low.startswith('{'):
-            continue  # advanced-format annotation: { Prefix Modifier ... }
-        # any line carrying a profile URL or markdown account link is trade cruft
-        if 'pathofexile.com/account' in low or 'view-profile' in low or '](http' in low:
+        if low.startswith("{") and low.endswith("}") and "modifier" in low:
+            annotation = low
+            block += 1
             continue
-        if any(low.startswith(p) for p in (
-            "item class:", "rarity:", "requirements:", "requires:", "level:",
-            "str:", "dex:", "int:", "sockets:", "item level:", "quality:",
-            "armour:", "evasion:", "energy shield:", "ward:", "{", "note:",
-            "price ", "corrupted", "unidentified", "~price", "~b/o", "~", "exact price",
-            "listed ", "online", "offline", "ign:",
-            # trade listing cruft
-            "asking price", "acc:", "account:", "fee:", "buyout", "b/o",
-            "verified", "travel to", "ignore player", "whisper", "showing ",
-            # weapon properties (not mods)
-            "physical damage:", "elemental damage:", "chaos damage:",
-            "critical hit chance:", "critical strike chance:", "attacks per second:",
-            "weapon range:", "reload time:", "spirit:", "block chance:", "stack size:",
-            "radius:", "limited to:", "tags:", "allocates", "grants skill")):
+        basic = line.removeprefix("- ").strip(" .")
+        tags = set()
+        while suffix := _SUFFIX.search(basic):
+            tags.add(suffix[1].lower().replace("forgemarked", "forgemark"))
+            basic = basic[:suffix.start()].strip()
+        tags.update(flag for flag in _FLAGS if flag in annotation)
+        if tags & {"rune", "enchant"} or "enchant" in annotation:
+            runes.append(line)
             continue
-        # "listed N minutes/hours/days ago" anywhere in the line
-        if re.search(r'listed .* ago', low) or re.search(r'\d+ (minute|hour|day|second)s? ago', low):
+        if ("implicit" in tags or section.startswith("implicit") or "implicit" in annotation
+                or (not tags and not annotation and not section and
+                    any(_fits(basic, t) for t in innate) and not explicit and
+                    any(x.startswith("---") for x in raw.split(line, 1)[-1].splitlines()))):
+            implicit.append(basic)
             continue
-        # runic enchant lines copied as "... (rune)" / "... (implicit)" / "(crafted)"
-        if low.endswith('(rune)') or low.endswith('(implicit)') \
-           or low.endswith('(crafted)') or low.endswith('(enchant)'):
-            continue
-        # trade-site stat junk like "Armour16Energy Shield7" (concatenated stats,
-        # no spaces between word and number) - not a real mod line
-        if re.match(r'^(armour|evasion|energy\s*shield|ward)\d', low.replace(' ', '')):
-            continue
-        if re.match(r'^\s*(armour|evasion|energy shield|ward)\d+', low):
-            continue
-        # "X at max Quality: N" trade display lines
-        if 'at max quality' in low:
-            continue
-        # weapon DPS display readouts: "DPS37.7", "Physical DPS12.33",
-        # "Elemental DPS25.38", "DPS: 37.7"; derived stats, never mods.
-        if re.match(r'^(physical |elemental |chaos |total )?dps[:\s]*[\d.]+$', low):
-            continue
-        if 'dps' in low and re.search(r'dps[:\s]*[\d.]+', low) and len(low) < 30:
-            continue
-        # collect this as a candidate mod line; matching happens after the loop
-        # so multi-line (hybrid) mods can be matched as a single affix instead
-        # of once per displayed line.
-        mod_lines.append(ln.strip())
-        mod_blocks.append(seen_divider)
+        side = "Prefix" if "prefix" in section + annotation else "Suffix" if "suffix" in section + annotation else None
+        explicit.append((basic, line, tags, block, side, annotation))
+    return explicit, implicit, runes, locks
 
-    # --- match collected mod lines (multi-line hybrids first) ---
-    norm_lines = [_norm(x) for x in mod_lines]
-    vals = [_first_number(x) for x in mod_lines]
+
+def _match(lines, mods, level):
+    by_text = defaultdict(list)
+    for mod in mods:
+        if mod.get("text") and mod.get("level", 0) <= level:
+            by_text[_norm(mod["text"][0])].append(mod)
+    matched, unknown = [], []
     i = 0
-    while i < len(mod_lines):
-        hit = False
-        # try to consume consecutive lines as ONE hybrid affix. Only collapse
-        # when every line's rolled value fits the SAME hybrid tier, so two
-        # genuinely separate mods on a Rare are not merged by accident.
-        for L in (3, 2):
-            if i + L > len(mod_lines):
+    while i < len(lines):
+        basic, original, tags, block, side, annotation = lines[i]
+        options = []
+        for m in by_text[_norm(basic)]:
+            if m.get("source") == "desecrated" and "desecrated" not in tags:
                 continue
-            sig = tuple(norm_lines[i:i + L])
-            for mid, aff, canon, ranges in multi_sigs.get(sig, []):
-                ok = True
-                for k in range(L):
-                    rng, v = ranges[k], vals[i + k]
-                    if rng is not None and (v is None or not (rng[0] <= v <= rng[1])):
-                        ok = False
-                        break
-                if ok:
-                    matched.append({"mod_id": mid, "affix_type": aff,
-                                    "text": " / ".join(canon),
-                                    "line": " / ".join(mod_lines[i:i + L]),
-                                    "ambiguous": False, "hybrid": True,
-                                    "block": mod_blocks[i]})
-                    i += L
-                    hit = True
-                    break
-            if hit:
-                break
-        if hit:
+            if m.get("source") == "essence" and "crafted" not in tags:
+                continue
+            texts = m["text"]
+            chunk = lines[i:i + len(texts)]
+            if annotation and (i + len(texts) < len(lines)
+                               and lines[i + len(texts)][3] == block):
+                continue
+            if side and side != m["affix_type"]:
+                continue
+            if len(chunk) == len(texts) and all(
+                    row[3] == block and _fits(row[0], spec) for row, spec in zip(chunk, texts)):
+                options.append((m, chunk))
+        # Never guess between a hybrid and two plausible independent affixes.
+        if len(options) > 1:
+            viable = [(m, chunk) for m, chunk in options if len(chunk) > 1 or
+                      i + 1 == len(lines) or any(len(n["text"]) == 1 and _fits(lines[i+1][0], n["text"][0])
+                                                 for n in by_text[_norm(lines[i+1][0])])]
+            if viable:
+                options = viable
+        if len(options) != 1:
+            unknown.append(original)
+            i += 1
             continue
-        # single-line match
-        ln = mod_lines[i]
-        key = norm_lines[i]
-        if key in lookup:
-            cands = lookup[key]
-            # disambiguate tier by the rolled value when possible: pick the tier
-            # whose (lo-hi) range contains the pasted number.
-            rolled = vals[i]
-            chosen = None
-            if rolled is not None and len(cands) > 1:
-                for mid, aff, canon in cands:
-                    rng = _RANGE.search(canon)
-                    if rng and float(rng.group(1)) <= rolled <= float(rng.group(2)):
-                        chosen = (mid, aff, canon)
-                        break
-            if chosen is None:
-                chosen = cands[0]
-            mid, aff, canon = chosen
-            ambiguous = len({c[1] for c in cands}) > 1  # spans both affix types
-            matched.append({"mod_id": mid, "affix_type": aff, "text": canon,
-                            "line": ln, "ambiguous": ambiguous,
-                            "block": mod_blocks[i]})
-        else:
-            # only treat plausible mod lines as unmatched (has a number or %),
-            # to avoid flagging flavor text / names
-            if _NUM.search(ln) or '%' in ln:
-                unmatched.append(ln)
-        i += 1
+        m, chunk = options[0]
+        flags = {k: any(k in row[2] for row in chunk) for k in _FLAGS}
+        affix = RolledAffix.from_row(m, **flags, line=" / ".join(row[1] for row in chunk),
+                                     values=tuple(v for row in chunk for v in rolls(row[0])))
+        matched.append(affix)
+        i += len(chunk)
+    return matched, unknown
 
-    # --- separate implicit (intrinsic base) mods from explicit affixes ---
-    # PoE2 rules: implicits sit ABOVE the explicit mods (separated by a divider),
-    # they are intrinsic to the base, and a Normal item has NO explicit mods. So:
-    #   (a) if rarity is stated Normal, every matched line is an implicit;
-    #   (b) any matched mod in an earlier divider block than the last mod block is
-    #       an implicit (the explicit affixes are the last mod block);
-    #   (c) jewellery always has an implicit, so a single lone matched mod on a
-    #       jewellery base of unknown rarity (with nothing unmatched) is that
-    #       implicit, not an affix.
-    implicits = []
-    if matched:
-        for m in matched:
-            m.setdefault("block", 0)
-        last_block = max(m["block"] for m in matched)
-        bt = (base_token or "").split("_")[0]
-        is_jewellery = bt in ("amulet", "ring", "belt")
-        explicit = []
-        for m in matched:
-            if rarity == "Normal" or m["block"] < last_block:
-                implicits.append(m)
-            else:
-                explicit.append(m)
-        if (rarity is None and is_jewellery and len(explicit) == 1
-                and not implicits and not unmatched):
-            implicits, explicit = explicit, []
-        matched = explicit
-        for m in matched + implicits:
-            m.pop("block", None)
 
-    # If the format had no explicit Rarity line (common in trade copies), infer
-    # the MINIMUM rarity that fits the matched mods: 0 mods => Normal, fits
-    # 1 prefix + 1 suffix => Magic, otherwise Rare. (app.py still auto-promotes
-    # from kept/junk counts, so this is only the starting dropdown value.) If any
-    # mod line failed to match, stay conservative with Rare, since the item may
-    # carry more affixes than we resolved.
-    if rarity is None:
-        n_pre = sum(1 for m in matched if m["affix_type"] == "Prefix")
-        n_suf = sum(1 for m in matched if m["affix_type"] == "Suffix")
-        if n_pre == 0 and n_suf == 0 and not unmatched:
-            rarity = "Normal"  # no mods at all => white base
-        elif n_pre <= 1 and n_suf <= 1 and not unmatched:
-            rarity = "Magic"   # one prefix + one suffix fits Magic
-        else:
+def parse_item(raw, pool_mods, base_token=None, *, base_name="", info=None, source="clipboard"):
+    info = info or {}
+    raw = "\n".join(s.strip() for s in raw.splitlines())
+    head = _header(raw)
+    # Only the actual name and base may be ignored. Unknown text before
+    # the first divider must not turn into free slots.
+    name_lines = []
+    if base_name:
+        pos = next((i for i, line in enumerate(head)
+                    if base_name.casefold() in line.casefold()), None)
+        if pos is not None:
+            name_lines = head[max(0, pos-1):pos+1]
+    head = name_lines
+    innate = info.get("implicit", "").splitlines()
+    lines, implicit, runes, locks = _lines(raw, head, innate)
+    level = int(_field(raw, "Item Level", r"\d+") or 0)
+    mods = [m if isinstance(m, dict) else vars(m) for m in pool_mods]
+    matched, unknown = _match(lines, mods, level or 100)
+    warnings = []
+    rarity = _field(raw, "Rarity").capitalize()
+    inferred = not rarity
+    if inferred:
+        if len(matched) > 2 or any(sum(a.affix_type == side for a in matched) > 1 for side in ("Prefix", "Suffix")):
             rarity = "Rare"
-        rarity_inferred = True
-    else:
-        rarity_inferred = False
+        else:
+            rarity = "Magic" if matched else "Normal"
+            warnings.append("Add a Rarity line to confirm the item's crafting limits.")
+    if info.get("availability") == "unconfirmed":
+        warnings.append("This base is not confirmed available in this league.")
+    if "{variant:" in info.get("implicit", ""):
+        warnings.append("This base has variant-dependent implicits. Confirm the variant.")
+    item_class = _field(raw, "Item Class").casefold()
+    cls = info.get("class_name", "").casefold()
+    aliases = {"warstaff": "quarterstaves", "staff": "staves", "focus": "foci",
+               "traptool": "traps", "crestshield": "shields", "towershield": "shields",
+               "targe": "shields"}
+    if cls and item_class and item_class not in (cls, cls + "s", aliases.get(cls)):
+        warnings.append("The copied item class and exact base do not agree.")
+    if len(re.findall(r"^item level:", raw, re.M | re.I)) > 1 or len(re.findall(r"^rarity:", raw, re.M | re.I)) > 1:
+        warnings.append("Paste only one item at a time.")
+    if info.get("ambiguous"):
+        warnings.append("Multiple base variants share this name. Verify the exact variant.")
+    if unknown:
+        warnings.append("Unresolved modifiers. Edit the paste or copy advanced item text before modifying.")
+    if locks:
+        warnings.append("Item locked or unsupported: " + ", ".join(locks))
+    if any(a.forgemark for a in matched):
+        warnings.append("Pending Forgemark. Paste the reforged result before planning.")
+    if any("forgemark" in s.lower() for s in unknown):
+        locks.append("Unresolved Forgemark")
+    quality = int(_field(raw, "Quality", r"\+?\d+") or 0)
+    name = head[0] if head else base_name
+    params = dict(base_token=base_token, item_level=level, rarity=rarity, affixes=matched,
+                  base_name=base_name, item_class=info.get("class_name", _field(raw, "Item Class")),
+                  name=name, quality=quality, implicits=tuple(implicit), sockets=_field(raw, "Sockets"),
+                  runes=tuple(runes), corrupted="corrupted" in (s.lower() for s in locks),
+                  locks=tuple(locks), unknown=tuple(unknown), source=source,
+                  prefix_delta=info.get("prefix_delta", 0), suffix_delta=info.get("suffix_delta", 0))
+    try:
+        state = ItemState(**params)
+    except ValueError as exc:
+        warnings.append(str(exc))
+        state = None
+    safe = bool(state and state.editable() and not warnings)
+    response = {**params, "matched": [dict(asdict(a), text=a.line, hybrid=" / " in a.line,
+                                            ambiguous=False) for a in matched],
+                "unmatched": unknown, "implicits": [{"line": s} for s in implicit],
+                "n_matched": len(matched), "n_implicit": len(implicit), "n_unmatched": len(unknown),
+                "safe": safe, "warnings": warnings, "ok": True, "note": " ".join(warnings),
+                "rarity_inferred": inferred, "detected_base": base_token, "used_base": base_token,
+                "confidence": "matched" if safe else "review", "dps": _dps(raw),
+                "open_prefixes": state.open_pre() if state and not unknown else None,
+                "open_suffixes": state.open_suf() if state and not unknown else None}
+    del response["affixes"]
+    return response
 
-    return {
-        "ok": True,
-        "rarity": rarity,
-        "rarity_inferred": rarity_inferred,
-        "item_level": item_level,
-        "matched": matched,
-        "implicits": implicits,
-        "unmatched": unmatched,
-        "n_matched": len(matched),
-        "n_implicit": len(implicits),
-        "n_unmatched": len(unmatched),
-        "note": "Prefix/suffix inferred from CraftPath's mod pool via text match. "
-                "Unmatched lines need manual entry (implicits, crafted, unique, or "
-                "mods not yet in the pool).",
-    }
+
+def import_item(body):
+    text = body.get("text", "")
+    if not isinstance(text, str) or len(text) > 12000 or len(text.splitlines()) > 140:
+        raise ValueError("Paste one item of up to 12,000 characters.")
+    text = "\n".join(s.strip() for s in text.strip().splitlines())
+    source = "clipboard" if text else "scratch"
+    base = exact_base(text) if text else body.get("base_name")
+    if not isinstance(base, str) or base not in bases():
+        raise ValueError("Include a supported exact base name, such as Serrated Quiver.")
+    info = bases()[base]
+    token = info["token"]
+    if not text:
+        lvl = body.get("item_level")
+        if type(lvl) is not int or not 1 <= lvl <= 100:
+            raise ValueError("Choose an item level from 1 to 100.")
+        text = f"Rarity: Normal\n{base}\nItem Level: {lvl}\n"
+        text += "\n".join(f"{s} (implicit)" for s in info.get("implicit", "").splitlines())
+    mods = pool(token).copy()
+    if "crafted" in text.lower():
+        special = table("essence_mods")
+        for e in table("essences_by_class").get(info["class_name"], []):
+            if e["mod"] in special:
+                mods.setdefault(e["mod"], special[e["mod"]])
+    if "desecrated" in text.lower():
+        from build_weights import weight_for_base
+        for m in table("desecrated_mods")["mods"]:
+            if (weight_for_base(m["tags"], token) or 0) > 0:
+                mods.setdefault(m["mod_id"], dict(m, text=m["lines"]))
+    result = parse_item(text, mods.values(), token, base_name=base, info=info, source=source)
+    if not result["safe"]:
+        return result, None
+    affixes = tuple(RolledAffix.from_row(m) for m in result["matched"])
+    props = {key: result[key] for key in ItemState.__dataclass_fields__ if key in result}
+    props.update(affixes=affixes, implicits=tuple(i["line"] for i in result["implicits"]))
+    return result, ItemState(**props)
