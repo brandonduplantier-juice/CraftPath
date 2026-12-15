@@ -43,6 +43,10 @@ class CapacityAndOrigins(unittest.TestCase):
         c = app.test_client()
         self.assertEqual(c.post("/api/plan", json=dict(body, goals=goals[:2])).status_code, 200)
         self.assertEqual(c.post("/api/plan", json=dict(body, goals=goals)).status_code, 400)
+        unlabelled = "Dusk Ring\nItem Level: 82\n+10 to maximum Life\n+10 to maximum Mana"
+        self.assertIsNone(import_item(dict(text=unlabelled))[1])
+        rare = import_item(dict(text=unlabelled + "\n+5 to Dexterity"))[1]
+        self.assertEqual(rare.rarity, "Rare")
 
     def test_unverified_magic_and_variants(self):
         for base in ("Tenebrous Ring", "Penumbra Ring", "Tenebrous Amulet", "Penumbra Amulet"):

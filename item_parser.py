@@ -154,7 +154,9 @@ def _lines(raw, header, innate):
         divider = set(line) == {"-"}
         locked = low in ("corrupted", "duplicated", "unidentified", "mirrored", "split", "sanctified")
         heading = category in ("implicit", "implicits", "prefixes", "suffixes", "explicit", "explicits")
-        advanced = line.startswith("{") or line.endswith("}")
+        # Pinned variant-dependent implicit rows begin with "{variant:N}".
+        # Keep them visible even though a variant is required for planning.
+        advanced = line.endswith("}") or (line.startswith("{") and not low.startswith("{variant:"))
         if divider or locked or heading or advanced or _META.search(line):
             if annotation and not attached:
                 locks.append("Missing modifier after " + annotation[0])
@@ -289,7 +291,15 @@ def parse_item(raw, pool_mods, base_token=None, *, base_name="", info=None, sour
     matched, unknown = _match(lines, mods, level or 100)
     inferred = not rarity
     if inferred:
-        if len(matched) > 2 or any(sum(a.affix_type == side for a in matched) > 1 for side in ("Prefix", "Suffix")):
+        # A two-prefix Dusk could still be Magic. Only infer Rare when a
+        # verified Magic layout rules out the observed occupancy.
+        try:
+            limits_by_side = capacity(base_name, "Magic")
+        except ValueError as exc:
+            warnings.append(str(exc))
+            limits_by_side = None
+        if limits_by_side and any(sum(a.affix_type == side for a in matched) > limit
+                                  for side, limit in zip(("Prefix", "Suffix"), limits_by_side)):
             rarity = "Rare"
         else:
             rarity = "Magic" if matched else "Normal"
