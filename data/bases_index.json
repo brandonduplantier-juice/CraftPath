@@ -1,338 +1,69 @@
 [
- {
-  "token": "amulet",
-  "label": "Amulet",
-  "count": 209,
-  "desecrated": 0
- },
- {
-  "token": "belt",
-  "label": "Belt",
-  "count": 135,
-  "desecrated": 0
- },
- {
-  "token": "body_dex",
-  "label": "Body Armour (DEX)",
-  "count": 156,
-  "desecrated": 0
- },
- {
-  "token": "body_dex_int",
-  "label": "Body Armour (DEX/INT)",
-  "count": 164,
-  "desecrated": 0
- },
- {
-  "token": "body_int",
-  "label": "Body Armour (INT)",
-  "count": 153,
-  "desecrated": 0
- },
- {
-  "token": "body_str",
-  "label": "Body Armour (STR)",
-  "count": 156,
-  "desecrated": 0
- },
- {
-  "token": "body_str_dex",
-  "label": "Body Armour (STR/DEX)",
-  "count": 167,
-  "desecrated": 0
- },
- {
-  "token": "body_str_dex_int",
-  "label": "Body Armour (STR/DEX/INT)",
-  "count": 203,
-  "desecrated": 0
- },
- {
-  "token": "body_str_int",
-  "label": "Body Armour (STR/INT)",
-  "count": 164,
-  "desecrated": 0
- },
- {
-  "token": "boots_dex",
-  "label": "Boots (DEX)",
-  "count": 152,
-  "desecrated": 0
- },
- {
-  "token": "boots_dex_int",
-  "label": "Boots (DEX/INT)",
-  "count": 160,
-  "desecrated": 0
- },
- {
-  "token": "boots_int",
-  "label": "Boots (INT)",
-  "count": 149,
-  "desecrated": 0
- },
- {
-  "token": "boots_str",
-  "label": "Boots (STR)",
-  "count": 152,
-  "desecrated": 0
- },
- {
-  "token": "boots_str_dex",
-  "label": "Boots (STR/DEX)",
-  "count": 163,
-  "desecrated": 0
- },
- {
-  "token": "boots_str_dex_int",
-  "label": "Boots (STR/DEX/INT)",
-  "count": 200,
-  "desecrated": 0
- },
- {
-  "token": "boots_str_int",
-  "label": "Boots (STR/INT)",
-  "count": 160,
-  "desecrated": 0
- },
- {
-  "token": "bow",
-  "label": "Bow",
-  "count": 144,
-  "desecrated": 0
- },
- {
-  "token": "claw",
-  "label": "Claw",
-  "count": 150,
-  "desecrated": 0
- },
- {
-  "token": "crossbow",
-  "label": "Crossbow",
-  "count": 150,
-  "desecrated": 0
- },
- {
-  "token": "dagger",
-  "label": "Dagger",
-  "count": 158,
-  "desecrated": 0
- },
- {
-  "token": "flail",
-  "label": "Flail",
-  "count": 158,
-  "desecrated": 0
- },
- {
-  "token": "focus",
-  "label": "Focus",
-  "count": 110,
-  "desecrated": 0
- },
- {
-  "token": "gloves_dex",
-  "label": "Gloves (DEX)",
-  "count": 197,
-  "desecrated": 0
- },
- {
-  "token": "gloves_dex_int",
-  "label": "Gloves (DEX/INT)",
-  "count": 205,
-  "desecrated": 0
- },
- {
-  "token": "gloves_int",
-  "label": "Gloves (INT)",
-  "count": 202,
-  "desecrated": 0
- },
- {
-  "token": "gloves_str",
-  "label": "Gloves (STR)",
-  "count": 205,
-  "desecrated": 0
- },
- {
-  "token": "gloves_str_dex",
-  "label": "Gloves (STR/DEX)",
-  "count": 208,
-  "desecrated": 0
- },
- {
-  "token": "gloves_str_dex_int",
-  "label": "Gloves (STR/DEX/INT)",
-  "count": 245,
-  "desecrated": 0
- },
- {
-  "token": "gloves_str_int",
-  "label": "Gloves (STR/INT)",
-  "count": 213,
-  "desecrated": 0
- },
- {
-  "token": "helmet_dex",
-  "label": "Helmet (DEX)",
-  "count": 153,
-  "desecrated": 0
- },
- {
-  "token": "helmet_dex_int",
-  "label": "Helmet (DEX/INT)",
-  "count": 153,
-  "desecrated": 0
- },
- {
-  "token": "helmet_int",
-  "label": "Helmet (INT)",
-  "count": 142,
-  "desecrated": 0
- },
- {
-  "token": "helmet_str",
-  "label": "Helmet (STR)",
-  "count": 153,
-  "desecrated": 0
- },
- {
-  "token": "helmet_str_dex",
-  "label": "Helmet (STR/DEX)",
-  "count": 164,
-  "desecrated": 0
- },
- {
-  "token": "helmet_str_dex_int",
-  "label": "Helmet (STR/DEX/INT)",
-  "count": 193,
-  "desecrated": 0
- },
- {
-  "token": "helmet_str_int",
-  "label": "Helmet (STR/INT)",
-  "count": 153,
-  "desecrated": 0
- },
- {
-  "token": "one_hand_axe",
-  "label": "One Hand Axe",
-  "count": 180,
-  "desecrated": 0
- },
- {
-  "token": "one_hand_mace",
-  "label": "One Hand Mace",
-  "count": 180,
-  "desecrated": 0
- },
- {
-  "token": "one_hand_sword",
-  "label": "One Hand Sword",
-  "count": 188,
-  "desecrated": 0
- },
- {
-  "token": "quarterstaff",
-  "label": "Quarterstaff",
-  "count": 158,
-  "desecrated": 0
- },
- {
-  "token": "quiver",
-  "label": "Quiver",
-  "count": 100,
-  "desecrated": 0
- },
- {
-  "token": "ring",
-  "label": "Ring",
-  "count": 203,
-  "desecrated": 0
- },
- {
-  "token": "sceptre",
-  "label": "Sceptre",
-  "count": 257,
-  "desecrated": 0
- },
- {
-  "token": "shield_dex",
-  "label": "Shield (DEX)",
-  "count": 56,
-  "desecrated": 0
- },
- {
-  "token": "shield_dex_int",
-  "label": "Shield (DEX/INT)",
-  "count": 56,
-  "desecrated": 0
- },
- {
-  "token": "shield_int",
-  "label": "Shield (INT)",
-  "count": 56,
-  "desecrated": 0
- },
- {
-  "token": "shield_str",
-  "label": "Shield (STR)",
-  "count": 61,
-  "desecrated": 0
- },
- {
-  "token": "shield_str_dex",
-  "label": "Shield (STR/DEX)",
-  "count": 66,
-  "desecrated": 0
- },
- {
-  "token": "shield_str_int",
-  "label": "Shield (STR/INT)",
-  "count": 67,
-  "desecrated": 0
- },
- {
-  "token": "spear",
-  "label": "Spear",
-  "count": 162,
-  "desecrated": 0
- },
- {
-  "token": "staff",
-  "label": "Staff",
-  "count": 276,
-  "desecrated": 0
- },
- {
-  "token": "talisman",
-  "label": "Talisman",
-  "count": 239,
-  "desecrated": 0
- },
- {
-  "token": "two_hand_axe",
-  "label": "Two Hand Axe",
-  "count": 180,
-  "desecrated": 0
- },
- {
-  "token": "two_hand_mace",
-  "label": "Two Hand Mace",
-  "count": 180,
-  "desecrated": 0
- },
- {
-  "token": "two_hand_sword",
-  "label": "Two Hand Sword",
-  "count": 188,
-  "desecrated": 0
- },
- {
-  "token": "wand",
-  "label": "Wand",
-  "count": 276,
-  "desecrated": 0
- }
+ {"token": "amulet", "label": "Amulet", "class_name": "Amulet", "tags": ["amulet", "default"], "count": 212, "desecrated": 31},
+ {"token": "belt", "label": "Belt", "class_name": "Belt", "tags": ["belt", "default", "genesis_tree_caster", "genesis_tree_minion"], "count": 218, "desecrated": 21},
+ {"token": "body_dex", "label": "Body Armour (DEX)", "class_name": "Body Armour", "tags": ["armour", "body_armour", "default", "dex_armour"], "count": 144, "desecrated": 12},
+ {"token": "body_dex_int", "label": "Body Armour (DEX/INT)", "class_name": "Body Armour", "tags": ["armour", "body_armour", "default", "dex_int_armour"], "count": 152, "desecrated": 13},
+ {"token": "body_int", "label": "Body Armour (INT)", "class_name": "Body Armour", "tags": ["armour", "body_armour", "default", "int_armour"], "count": 141, "desecrated": 11},
+ {"token": "body_str", "label": "Body Armour (STR)", "class_name": "Body Armour", "tags": ["armour", "body_armour", "default", "str_armour"], "count": 144, "desecrated": 10},
+ {"token": "body_str_dex", "label": "Body Armour (STR/DEX)", "class_name": "Body Armour", "tags": ["armour", "body_armour", "default", "str_dex_armour"], "count": 155, "desecrated": 12},
+ {"token": "body_str_dex_int", "label": "Body Armour (STR/DEX/INT)", "class_name": "Body Armour", "tags": ["armour", "body_armour", "default", "str_dex_int_armour"], "count": 203, "desecrated": 13},
+ {"token": "body_str_dex_int_ring", "label": "Body Armour (STR/DEX/INT) with ring modifiers", "class_name": "Body Armour", "tags": ["armour", "body_armour", "default", "genesis_tree_caster", "genesis_tree_minion", "ring", "str_dex_int_armour"], "count": 407, "desecrated": 29},
+ {"token": "body_str_int", "label": "Body Armour (STR/INT)", "class_name": "Body Armour", "tags": ["armour", "body_armour", "default", "str_int_armour"], "count": 152, "desecrated": 11},
+ {"token": "boots_dex", "label": "Boots (DEX)", "class_name": "Boots", "tags": ["armour", "boots", "default", "dex_armour"], "count": 129, "desecrated": 15},
+ {"token": "boots_dex_int", "label": "Boots (DEX/INT)", "class_name": "Boots", "tags": ["armour", "boots", "default", "dex_int_armour"], "count": 135, "desecrated": 15},
+ {"token": "boots_int", "label": "Boots (INT)", "class_name": "Boots", "tags": ["armour", "boots", "default", "int_armour"], "count": 125, "desecrated": 15},
+ {"token": "boots_str", "label": "Boots (STR)", "class_name": "Boots", "tags": ["armour", "boots", "default", "str_armour"], "count": 129, "desecrated": 15},
+ {"token": "boots_str_dex", "label": "Boots (STR/DEX)", "class_name": "Boots", "tags": ["armour", "boots", "default", "str_dex_armour"], "count": 139, "desecrated": 15},
+ {"token": "boots_str_dex_int", "label": "Boots (STR/DEX/INT)", "class_name": "Boots", "tags": ["armour", "boots", "default", "str_dex_int_armour"], "count": 172, "desecrated": 15},
+ {"token": "boots_str_int", "label": "Boots (STR/INT)", "class_name": "Boots", "tags": ["armour", "boots", "default", "str_int_armour"], "count": 135, "desecrated": 15},
+ {"token": "bow", "label": "Bow", "class_name": "Bow", "tags": ["bow", "default", "ranged", "two_hand_weapon", "twohand", "weapon"], "count": 144, "desecrated": 17},
+ {"token": "claw", "label": "Claw", "class_name": "Claw", "availability": "unconfirmed", "tags": ["claw", "default", "one_hand_weapon", "onehand", "weapon"], "count": 144, "desecrated": 6},
+ {"token": "crossbow", "label": "Crossbow", "class_name": "Crossbow", "tags": ["crossbow", "default", "ranged", "two_hand_weapon", "twohand", "weapon"], "count": 151, "desecrated": 15},
+ {"token": "crossbow_cannon", "label": "Crossbow (cannon)", "class_name": "Crossbow", "tags": ["cannon", "crossbow", "default", "ranged", "two_hand_weapon", "twohand", "weapon"], "count": 158, "desecrated": 15},
+ {"token": "dagger", "label": "Dagger", "class_name": "Dagger", "tags": ["dagger", "default", "one_hand_weapon", "onehand", "weapon"], "count": 157, "desecrated": 18},
+ {"token": "flail", "label": "Flail", "class_name": "Flail", "availability": "unconfirmed", "tags": ["default", "flail", "one_hand_weapon", "onehand", "weapon"], "count": 152, "desecrated": 6},
+ {"token": "focus", "label": "Focus", "class_name": "Focus", "tags": ["armour", "default", "focus", "int_armour"], "count": 108, "desecrated": 18},
+ {"token": "gloves_dex", "label": "Gloves (DEX)", "class_name": "Gloves", "tags": ["armour", "default", "dex_armour", "gloves"], "count": 174, "desecrated": 10},
+ {"token": "gloves_dex_int", "label": "Gloves (DEX/INT)", "class_name": "Gloves", "tags": ["armour", "default", "dex_int_armour", "gloves"], "count": 180, "desecrated": 13},
+ {"token": "gloves_int", "label": "Gloves (INT)", "class_name": "Gloves", "tags": ["armour", "default", "gloves", "int_armour"], "count": 178, "desecrated": 11},
+ {"token": "gloves_str", "label": "Gloves (STR)", "class_name": "Gloves", "tags": ["armour", "default", "gloves", "str_armour"], "count": 182, "desecrated": 8},
+ {"token": "gloves_str_dex", "label": "Gloves (STR/DEX)", "class_name": "Gloves", "tags": ["armour", "default", "gloves", "str_dex_armour"], "count": 184, "desecrated": 10},
+ {"token": "gloves_str_dex_int", "label": "Gloves (STR/DEX/INT)", "class_name": "Gloves", "tags": ["armour", "default", "gloves", "str_dex_int_armour"], "count": 217, "desecrated": 13},
+ {"token": "gloves_str_int", "label": "Gloves (STR/INT)", "class_name": "Gloves", "tags": ["armour", "default", "gloves", "str_int_armour"], "count": 188, "desecrated": 11},
+ {"token": "helmet_dex", "label": "Helmet (DEX)", "class_name": "Helmet", "tags": ["armour", "default", "dex_armour", "helmet"], "count": 137, "desecrated": 13},
+ {"token": "helmet_dex_int", "label": "Helmet (DEX/INT)", "class_name": "Helmet", "tags": ["armour", "default", "dex_int_armour", "helmet"], "count": 135, "desecrated": 14},
+ {"token": "helmet_int", "label": "Helmet (INT)", "class_name": "Helmet", "tags": ["armour", "default", "helmet", "int_armour"], "count": 125, "desecrated": 12},
+ {"token": "helmet_str", "label": "Helmet (STR)", "class_name": "Helmet", "tags": ["armour", "default", "helmet", "str_armour"], "count": 137, "desecrated": 14},
+ {"token": "helmet_str_dex", "label": "Helmet (STR/DEX)", "class_name": "Helmet", "tags": ["armour", "default", "helmet", "str_dex_armour"], "count": 147, "desecrated": 16},
+ {"token": "helmet_str_dex_int", "label": "Helmet (STR/DEX/INT)", "class_name": "Helmet", "tags": ["armour", "default", "helmet", "str_dex_int_armour"], "count": 171, "desecrated": 17},
+ {"token": "helmet_str_int", "label": "Helmet (STR/INT)", "class_name": "Helmet", "tags": ["armour", "default", "helmet", "str_int_armour"], "count": 135, "desecrated": 15},
+ {"token": "one_hand_axe", "label": "One Hand Axe", "class_name": "One Hand Axe", "availability": "unconfirmed", "tags": ["axe", "default", "one_hand_weapon", "onehand", "weapon"], "count": 144, "desecrated": 6},
+ {"token": "one_hand_mace", "label": "One Hand Mace", "class_name": "One Hand Mace", "tags": ["default", "mace", "one_hand_weapon", "onehand", "weapon"], "count": 155, "desecrated": 17},
+ {"token": "one_hand_sword", "label": "One Hand Sword", "class_name": "One Hand Sword", "tags": ["default", "one_hand_weapon", "onehand", "sword", "weapon"], "count": 161, "desecrated": 18},
+ {"token": "quarterstaff", "label": "Quarterstaff", "class_name": "Warstaff", "tags": ["default", "two_hand_weapon", "twohand", "warstaff", "weapon"], "count": 153, "desecrated": 12},
+ {"token": "quiver", "label": "Quiver", "class_name": "Quiver", "tags": ["default", "quiver"], "count": 97, "desecrated": 8},
+ {"token": "ring", "label": "Ring", "class_name": "Ring", "tags": ["default", "genesis_tree_caster", "genesis_tree_minion", "ring"], "count": 282, "desecrated": 22},
+ {"token": "sceptre", "label": "Sceptre", "class_name": "Sceptre", "tags": ["default", "onehand", "sceptre"], "count": 150, "desecrated": 0},
+ {"token": "shield_dex", "label": "Shield (DEX)", "class_name": "Buckler", "tags": ["armour", "buckler", "default", "dex_armour", "dex_shield", "shield"], "count": 118, "desecrated": 14},
+ {"token": "shield_str", "label": "Shield (STR)", "class_name": "TowerShield", "tags": ["armour", "default", "shield", "str_armour", "str_shield"], "count": 123, "desecrated": 17},
+ {"token": "shield_str_dex", "label": "Shield (STR/DEX)", "class_name": "Targe", "tags": ["armour", "default", "shield", "str_dex_armour", "str_dex_shield", "targe"], "count": 134, "desecrated": 19},
+ {"token": "shield_str_int", "label": "Shield (STR/INT)", "class_name": "CrestShield", "tags": ["armour", "crest", "default", "shield", "str_int_armour", "str_int_shield"], "count": 132, "desecrated": 19},
+ {"token": "spear", "label": "Spear", "class_name": "Spear", "tags": ["default", "one_hand_weapon", "onehand", "spear", "weapon"], "count": 160, "desecrated": 17},
+ {"token": "staff", "label": "Staff", "class_name": "Staff", "tags": ["default", "staff", "twohand"], "count": 158, "desecrated": 14},
+ {"token": "staff_chaos", "label": "Staff (chaos)", "class_name": "Staff", "tags": ["chaos_implicit_skill", "default", "no_cold_spell_mods", "no_fire_spell_mods", "no_lightning_spell_mods", "no_physical_spell_mods", "staff", "twohand"], "count": 118, "desecrated": 14},
+ {"token": "staff_cold", "label": "Staff (cold)", "class_name": "Staff", "tags": ["cold_implicit_skill", "default", "no_chaos_spell_mods", "no_fire_spell_mods", "no_lightning_spell_mods", "no_physical_spell_mods", "staff", "twohand"], "count": 123, "desecrated": 14},
+ {"token": "staff_fire", "label": "Staff (fire)", "class_name": "Staff", "tags": ["default", "fire_implicit_skill", "no_chaos_spell_mods", "no_cold_spell_mods", "no_lightning_spell_mods", "no_physical_spell_mods", "staff", "twohand"], "count": 123, "desecrated": 14},
+ {"token": "staff_lightning", "label": "Staff (lightning)", "class_name": "Staff", "tags": ["default", "lightning_implicit_skill", "no_chaos_spell_mods", "no_cold_spell_mods", "no_fire_spell_mods", "no_physical_spell_mods", "staff", "twohand"], "count": 123, "desecrated": 14},
+ {"token": "staff_physical", "label": "Staff (physical)", "class_name": "Staff", "tags": ["default", "no_chaos_spell_mods", "no_cold_spell_mods", "no_fire_spell_mods", "no_lightning_spell_mods", "physical_implicit_skill", "staff", "twohand"], "count": 115, "desecrated": 14},
+ {"token": "talisman", "label": "Talisman", "class_name": "Talisman", "tags": ["default", "talisman", "two_hand_weapon", "twohand", "weapon"], "count": 161, "desecrated": 18},
+ {"token": "trap", "label": "Trap", "class_name": "TrapTool", "tags": ["default", "ranged", "trap", "two_hand_weapon", "twohand", "weapon"], "count": 149, "desecrated": 18},
+ {"token": "two_hand_axe", "label": "Two Hand Axe", "class_name": "Two Hand Axe", "availability": "unconfirmed", "tags": ["axe", "default", "two_hand_weapon", "twohand", "weapon"], "count": 144, "desecrated": 6},
+ {"token": "two_hand_mace", "label": "Two Hand Mace", "class_name": "Two Hand Mace", "tags": ["default", "mace", "two_hand_weapon", "twohand", "weapon"], "count": 155, "desecrated": 17},
+ {"token": "two_hand_sword", "label": "Two Hand Sword", "class_name": "Two Hand Sword", "tags": ["default", "sword", "two_hand_weapon", "twohand", "weapon"], "count": 161, "desecrated": 18},
+ {"token": "wand", "label": "Wand", "class_name": "Wand", "tags": ["default", "onehand", "wand"], "count": 152, "desecrated": 15},
+ {"token": "wand_chaos", "label": "Wand (chaos)", "class_name": "Wand", "tags": ["chaos_implicit_skill", "default", "no_cold_spell_mods", "no_fire_spell_mods", "no_lightning_spell_mods", "no_physical_spell_mods", "onehand", "wand"], "count": 116, "desecrated": 15},
+ {"token": "wand_cold", "label": "Wand (cold)", "class_name": "Wand", "tags": ["cold_implicit_skill", "default", "no_chaos_spell_mods", "no_fire_spell_mods", "no_lightning_spell_mods", "no_physical_spell_mods", "onehand", "wand"], "count": 121, "desecrated": 15},
+ {"token": "wand_fire", "label": "Wand (fire)", "class_name": "Wand", "tags": ["default", "fire_implicit_skill", "no_chaos_spell_mods", "no_cold_spell_mods", "no_lightning_spell_mods", "no_physical_spell_mods", "onehand", "wand"], "count": 121, "desecrated": 15},
+ {"token": "wand_lightning", "label": "Wand (lightning)", "class_name": "Wand", "tags": ["default", "lightning_implicit_skill", "no_chaos_spell_mods", "no_cold_spell_mods", "no_fire_spell_mods", "no_physical_spell_mods", "onehand", "wand"], "count": 121, "desecrated": 15},
+ {"token": "wand_physical", "label": "Wand (physical)", "class_name": "Wand", "tags": ["default", "no_chaos_spell_mods", "no_cold_spell_mods", "no_fire_spell_mods", "no_lightning_spell_mods", "onehand", "physical_implicit_skill", "wand"], "count": 113, "desecrated": 15}
 ]
