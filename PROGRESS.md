@@ -7,11 +7,26 @@ Preserve Flask, Python, static assets, WSGI public gate and desktop resource pat
 Render CraftPath tracks main with automatic deploy enabled and start command `gunicorn wsgi:app`.
 Do not merge or deploy without owner approval.
 
-## Work in progress
+## Implementation and evidence
 
-- Regenerate PoB v0.26.0 data, verify source fingerprints and compare eligibility.
-- Preserve complete pasted items. Reject uncertainty and impossible states.
-- Fix MDP transitions, costs and reachability. Restrict stochastic claims to explicit models.
-- Add rules, market quotes, guided planning, history and responsive workspace.
-- Verify both acceptance cases, browser flows, bounded and full regression suites and CI.
-- Document unsupported combinations, update and rollback before review.
+Review is tracked in [PR #5](https://github.com/brandonduplantier-juice/CraftPath/pull/5). The executable revision and browser evidence at 686e59a passed [GitHub validation](https://github.com/brandonduplantier-juice/CraftPath/actions/runs/49651900691). Recheck the latest PR head before release.
+
+| Area | Result |
+| --- | --- |
+| Game catalog | PoB2 v0.26.0, 3d6df1a6600976d50131baa5698e606f31e51db5. Checked online regeneration and offline source comparison to 113e9d2. 1,510 names, 67 ordinary pools, 10,279 eligible pool rows. Bow 144, quiver 97. |
+| Import | Exact names, rolled values, flags, implicit separation, ambiguous and corrupted guards. Demo quiver matched 3/3 occupied with zero open. |
+| Engine | Ordered tags, losing tiers, slot and removal checks, proper cyclic policies, exact synthetic cases and fixed-seed simulation. Real odds unavailable. |
+| Prices | December 15 live exchange probe returned 53 normalized rates. Scout returned non-JSON. Manual rates, stale exclusion and throttling tested. |
+| Guided planner | Conditional first actions, protection, constraints, comparison, paste/replan and private export. No guaranteed total-cost optimization. |
+| Local checks | Python 3.13 isolated install passed dependency compatibility. pip-audit reported no known vulnerabilities in resolved requirements. 49 unit tests, bounded 27 and full 108 crafts with method probes passed. |
+| Performance | Flask test client with two warmups then 30 plans per sample. Quiver median 5.32 ms and p95 6.68 ms. Bow median 8.64 ms and p95 12.19 ms. Local timings exclude browser and network. |
+| UI | Edge Chromium acceptance passed at 1440, 768 and 390 CSS px. Additional visual checks at 320 and 1024. Axe default checks found no violations in six desktop and two mobile views. These checks do not establish full WCAG conformance. |
+| Preview | Waitress on loopback, public WSGI mode. Home returned 200, hosted trade disabled, refresh succeeded. No production deploy, release tag or merge. |
+
+[Desktop](docs/screenshots/item-1440.png) · [Strategy comparison](docs/screenshots/comparison-1440.png) · [Mobile execution](docs/screenshots/execute-390.png) · [Mobile bow](docs/screenshots/bow-390.png). All screenshot prices are test inputs.
+
+## Remaining work and boundaries
+
+- Review [unsupported mechanics](MECHANICS.md) and [catalog limitations](DATA_UPDATE.md) before approving the scoped web build. Probabilities for real gameplay, automatic live listing discovery, full multistep optimization, all specialty interactions and character-specific DPS remain unresolved.
+- Desktop packaging, signed-in trade, physical devices, assistive technology, production load and post-deploy smoke checks were not run. The active website still serves the prior build.
+- Review current CI for the exact head. After explicit owner approval, follow [release and rollback](DEPLOY.md). No branch protection or hosting settings were changed.

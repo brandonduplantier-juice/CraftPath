@@ -1,3 +1,17 @@
+# Unreleased · Guided CraftPath for PoE2 1.0
+
+Reviewed through 1.0.0b Hotfix 2 on 2026-12-15. PoB2 v0.26.0 at 3d6df1a6600976d50131baa5698e606f31e51db5 supplies the eligibility catalog. See the [comparison](data/DATA_DIFF.md).
+
+- A guided workspace replaces the old web entry. Protect rolls, compare a purchase, partial, owned or normal start, record costs, replan from a fresh paste and export JSON. Two Ice Shot examples are included.
+- Corrected ordered tag exclusions, crafted affix loss, losing tiers in denominators, accepted-tier occupancy, forced removal/addition legality and improper cyclic policies.
+- New price snapshots expire. Unavailable rates stay unknown. Hypothetical odds and expected costs require explicit consent.
+- API migration required. Older automatic profit recommendations and unverified guides are disabled. No database migration. The desktop binary is unchanged.
+- See [mechanics and limits](MECHANICS.md), [checks](PROGRESS.md) and [release instructions](DEPLOY.md). No production publication is implied.
+
+## Historical release below
+
+The following notes describe the earlier game data and desktop package.
+
 # CraftPath v1.0.0; first release
 
 A Path of Exile 2 crafting cost & path optimizer for the Runes of Aldur league (patch 0.5).

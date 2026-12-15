@@ -1,3 +1,7 @@
+# Current work
+
+Follow [the implementation record](PROGRESS.md) and [remaining limitations](MECHANICS.md). The entries below describe past work and historical assumptions. In particular, PoB weights indicate eligibility only.
+
 # CraftPath; Backlog / TODO
 
 Running list of things to add or fix, captured as they come up so nothing gets lost.

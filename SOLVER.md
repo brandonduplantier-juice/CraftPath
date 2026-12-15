@@ -29,9 +29,11 @@ Neither experiment predicts the game's true selection distribution.
 A step's progress probability is the chance of adding any acceptable target.
 It does not describe the probability of the entire example route. Inverse
 probabilities and geometric budget formulas apply only to independent
-identical repeated trials. A real craft often changes the next pool. The
-experiment reports no median, tail costs or chance of completing within a
-budget.
+identical repeated trials. A real craft often changes the next pool. The lab reports median, 90th percentile and chance within budget only when
+a single-target fresh policy restarts after every miss. With action cost C,
+restart price R and success probability p, n attempts cost nC + (n−1)R.
+For the largest affordable n, the chance of finishing is 1 − (1−p)^n.
+The initial base is already owned. Other policies withhold these metrics.
 
 ## State and scope
 
