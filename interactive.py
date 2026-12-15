@@ -1,24 +1,6 @@
-"""
-interactive.py
-Drives the optimizing solver as a step-by-step crafting assistant.
-
-Flow (the original spec):
-  1. You describe the item: base class, item level, target mods, budget.
-  2. The solver computes the optimal policy (cheapest expected cost, which also
-     minimizes risky Annul use).
-  3. At each step it tells you the recommended currency, the odds of the useful
-     outcomes, the expected remaining cost, and whether you're within budget.
-  4. You tell it what actually rolled; it re-locates your true state in the
-     policy and gives the next step; or says DONE or BUDGET-EXCEEDED.
-
-This module is UI-agnostic: `next_step()` and `apply_outcome()` are pure
-functions over solver state, so the same engine backs the CLI here and a future
-GUI. No network and no game knowledge is hardcoded beyond the solver.
-"""
+"""Legacy experimental fresh-item session. All random roll weights are assumed uniform."""
 from __future__ import annotations
-import json
-from solver import Solver, State, _load_prices
-from essences import parse_essences
+from solver import Solver, FRESH
 
 
 class Session:
@@ -29,8 +11,8 @@ class Session:
                              essence_prices=essence_prices)
         self.by_id = {m.mod_id: m for m in mods}
         self.budget = budget
-        self.E, self.policy = self.solver.solve(State("Normal", frozenset(), 0, 0))
-        self.state = State("Normal", frozenset(), 0, 0)
+        self.E, self.policy = self.solver.solve(FRESH)
+        self.state = FRESH
         self.spent = 0.0
 
     # ---- core API (UI-agnostic) ----------------------------------------
@@ -38,13 +20,13 @@ class Session:
         sv, s = self.solver, self.state
         if sv.is_goal(s):
             return {"status": "done",
-                    "msg": "Target met. Optionally Divine to perfect numeric rolls.",
+                    "msg": "Target met. Review the rolled values before continuing.",
                     "spent": round(self.spent, 2)}
         exp_remaining = self.E.get(s, float("inf"))
         if exp_remaining == float("inf"):
             return {"status": "bricked",
                     "msg": "No path to target from the current state under the "
-                           "modeled methods. Item is bricked for this goal.",
+                           "modeled methods. Review missing prices or alternative strategies.",
                     "spent": round(self.spent, 2)}
         if self.budget is not None and self.spent + exp_remaining > self.budget:
             return {"status": "over_budget",
@@ -62,16 +44,19 @@ class Session:
         for p, ns in outs:
             new = ns.secured - s.secured
             for mid in new:
-                useful.append({"mod": mid,
-                               "text": self.by_id[mid].text[0] if self.by_id[mid].text else "",
-                               "p": round(p, 4)})
-        p_useful = sum(u["p"] for u in useful)
+                target = next(i for i in sv.wanted if sv.mods[i].group == sv.mods[mid].group)
+                text = self.by_id[target].text
+                useful.append({"mod": target, "text": text[0] if text else "",
+                               "or_better": True, "p": round(p, 4)})
+        p_useful = sum(p for p, ns in outs if ns.secured - s.secured)
         return {
             "status": "step",
+            "probability_source": sv.provenance.value,
+            "restricted_policy": sv.restricted,
             "action": action,
             "cost_each": round(cost, 4),
             "p_useful": round(p_useful, 4),
-            "expected_attempts": (round(1 / p_useful, 1) if p_useful > 0 else None),
+            "expected_attempts": None,
             "useful_outcomes": useful,
             "expected_remaining_cost": round(exp_remaining, 2),
             "within_budget": (self.budget is None or
@@ -82,74 +67,36 @@ class Session:
 
     def apply_outcome(self, *, secured_add=None, secured_remove=None,
                       junk_pre_delta=0, junk_suf_delta=0,
-                      new_rarity=None, paid=None):
-        """Update the true state after you report what actually happened."""
+                      new_rarity=None, paid=None, result=None):
+        """Only advance through a modeled outcome. A full State disambiguates misses."""
         s = self.state
-        sec = set(s.secured)
-        if secured_add:
-            sec |= ({secured_add} if isinstance(secured_add, str) else set(secured_add))
-        if secured_remove:
-            sec -= ({secured_remove} if isinstance(secured_remove, str) else set(secured_remove))
-        self.state = State(new_rarity or s.rarity, frozenset(sec),
-                           max(0, s.junk_pre + junk_pre_delta),
-                           max(0, s.junk_suf + junk_suf_delta))
-        if paid is not None:
-            self.spent += paid
-
-
-# --------------------------------------------------------------------------
-def _simulate_cli():
-    """Auto-simulated walkthrough (no input()) so it runs non-interactively."""
-    import random
-    raw = json.load(open("data/dagger_mods.json"))["mods"]
-    class M:
-        def __init__(s, d): s.__dict__.update(d)
-        def weight_for(s, _): return s.weight
-        def weight_for_tags(s, _): return s.weight
-    mods = [M(d) for d in raw]
-    by_id = {m.mod_id: m for m in mods}
-    prices, league = _load_prices()
-    ess = parse_essences("/home/claude/pob2/src/Data/Essence.lua")
-    ess_prices = {"Essence of Flames": 4.5, "Essence of Haste": 7.0}
-
-    wanted = ["LocalAddedFireDamage5", "LocalIncreasedAttackSpeed5"]
-    sess = Session(mods, "dagger", 81, wanted, prices, budget=2000,
-                   essences=ess, item_class="Dagger", essence_prices=ess_prices)
-    print(f"Prices: {league} | budget: {sess.budget} ex")
-    print("TARGET:", {w: by_id[w].text[0] for w in wanted}, "\n")
-
-    step = 0
-    while step < 30:
-        info = sess.next_step()
-        if info["status"] != "step":
-            print(f"[{info['status'].upper()}] {info['msg']} (spent ~{info['spent']} ex)")
-            break
-        step += 1
-        print(f"step {step}: {info['state']['rarity']:<6} "
-              f"secured={info['state']['secured']} junk={info['state']['junk']}")
-        print(f"   -> {info['action']}  (cost {info['cost_each']} ex each, "
-              f"E[remaining]={info['expected_remaining_cost']} ex)")
-        if info["useful_outcomes"]:
-            print(f"   useful: {info['p_useful']*100:.1f}% "
-                  f"(~{info['expected_attempts']} tries) -> "
-                  f"{[u['mod'] for u in info['useful_outcomes']]}")
-
-        # simulate the actual roll using the action's real probabilities
-        sv, s = sess.solver, sess.state
-        action = info["action"]
-        outs = next(o for n, c, o in sv.actions(s) if n == action)
-        cost = next(c for n, c, o in sv.actions(s) if n == action)
-        r, acc, chosen = random.random(), 0.0, outs[-1][1]
-        for p, ns in outs:
-            acc += p
-            if r <= acc:
-                chosen = ns; break
-        sess.state = chosen
-        sess.spent += cost
-
-    print(f"\nFinished in {step} steps, ~{sess.spent:.1f} ex spent "
-          f"(optimal expected was {sess.E[State('Normal', frozenset(), 0, 0)]:.1f} ex).")
+        action = self.policy.get(s)
+        if action is None:
+            raise ValueError("No current step.")
+        _, cost, outcomes = next(a for a in self.solver.actions(s) if a[0] == action)
+        if result is None:
+            sec = set(s.secured)
+            for delta, update in ((secured_add, sec.update), (secured_remove, sec.difference_update)):
+                if delta:
+                    update([delta] if isinstance(delta, str) else delta)
+            matches = [ns for _, ns in outcomes if ns.rarity == (new_rarity or s.rarity)
+                       and ns.secured == sec and ns.junk_pre == s.junk_pre + junk_pre_delta
+                       and ns.junk_suf == s.junk_suf + junk_suf_delta]
+            if len(matches) != 1:
+                raise ValueError("Supply an exact modeled result State.")
+            result = matches[0]
+        if not any(ns == result for _, ns in outcomes):
+            raise ValueError("Result does not match this operation.")
+        if paid is not None and not 0 <= paid <= 1e12:
+            raise ValueError("Invalid expenditure.")
+        self.spent += cost if paid is None else paid
+        self.state = result
 
 
 if __name__ == "__main__":
-    _simulate_cli()
+    from app import _load_mod_pool
+    mods, _ = _load_mod_pool("bow")
+    print("Example only. Synthetic costs and uniform roll weights.")
+    session = Session(mods, "bow", 82, [mods[0].mod_id],
+                      {"Orb of Transmutation": 1, "White Base": 1})
+    print(session.next_step())
