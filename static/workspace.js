@@ -56,7 +56,7 @@ function sources() {
     <span>${icon('data')} PoE2 ${esc(data.patch)}</span>
     <span>PoB ${esc(data.revision)}</span>
     <span>Odds · ${probabilities()}</span>
-    <button data-action="prices" class="link">${icon('money')} Prices · ${staleMarket() ? 'Stale ' : ''}${esc(sourceTime())}</button>`;
+    <button data-action="prices" class="link">${icon('money')} Prices · ${Object.keys(state.config.overrides).length ? "Manual · " : ""}${staleMarket() ? 'Stale ' : ''}${esc(sourceTime())}</button>`;
 }
 function notice(message) {
   const box = modal.open ? $('#dialog-error') : $('#error');
@@ -403,13 +403,21 @@ function planView() {
         <p>Costs are minimums or asking prices. Random outcomes can add expense. Total cost, percentiles and the chance of finishing within budget are unknown.</p>
         <div>${p.strategies.map(strategy => `<section class="strategy">
           <div><small>${esc(strategy.status)}</small><h3>${esc(strategy.title)}</h3>
-          <p>${esc(strategy.detail)}</p></div>
+          <p>${esc(strategy.detail)}</p>
+          ${strategy.next_currency ? `<p>First action · ${esc(strategy.next_currency)}
+            ${strategy.id !== 'modify' ? `<br>Base plus first action · ${money(strategy.entry_with_step)}` : ''}</p>` : ''}</div>
           <div class="price">${money(strategy.cost)}
           ${stepsFor(strategy.id).length ?
             `<button type="button" data-action="execute" data-id="${esc(strategy.id)}" aria-label="View steps for ${esc(strategy.title)}">View steps ${icon('next')}</button>`
             : ['partial','buy'].includes(strategy.id) ? tradeLink() : ''}</div>
         </section>`).join('')}</div>
         ${p.utility?.length ? `<details><summary>Quality and socket options</summary><p>Reference only. Check limits and cost in game before use.</p>${bullets(p.utility)}</details>` : ''}
+        ${p.reference?.length ? `<details><summary>Other mechanics on this item</summary>
+          <p>Reference only. These do not directly advance your selected goals.</p>
+          ${p.reference.map(r => `<h3>${esc(r.currency)} · ${money(r.cost)}</h3><p>${esc(r.reason)}</p>
+          ${r.risks.length ? `<p>Modifiers at risk or subject to permanent locks</p>${bullets(r.risks)}` : ''}`).join('')}</details>` : ''}
+        <details><summary>Unsupported mechanics</summary>
+          ${bullets(Object.entries(p.unsupported).map(([k,v]) => k + ' · ' + v))}</details>
         ${p.blocked.length ? `<details><summary>Blocked actions (${p.blocked.length})</summary>${bullets(p.blocked)}</details>` : ''}
         <div class="bar">${btn('previous','Constraints','back','link')}${btn('track','Paste result and replan','paste')}</div>
       </div>
@@ -715,6 +723,7 @@ document.addEventListener('submit', e => {
       const rates = new FormData(e.target);
       state.config.overrides = Object.fromEntries([...rates].filter(([,v]) => v).map(([k,v]) => [k,Number(v)]));
       modal.close();
+      sources();
       if (state.step >= 3) go(2);
     }
   }

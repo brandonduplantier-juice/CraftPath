@@ -50,7 +50,7 @@ def marks(cls):
 def methods(cls):
     return [*ORB, *EXTRAS, *marks(cls), *OMENS,
             *(e["name"] for e in table("essences_by_class").get(cls, [])
-              if e["mod"] and e["name"] not in ("Essence of Delirium", "Essence of Insanity",
+              if e["mod"] and e["mod"] in table("essence_mods") and e["name"] not in ("Essence of Delirium", "Essence of Insanity",
                                                 "Essence of Hysteria", "Essence of Horror"))]
 
 
@@ -114,13 +114,14 @@ def candidates(item: ItemState):
                     if floor:
                         desc += f" Level {floor} floor, with the last-tier exception."
                     yield Option(name, desc, rows, omen=omen)
-    if item.rarity == "Normal" and not item.affixes:
+    if item.rarity == "Normal" and not item.affixes and not (item.prefix_delta or item.suffix_delta):
         yield Option("Orb of Alchemy", "Upgrade to Rare with four random modifiers. "
                      "The pool shows first-roll eligibility.", additions(replace(item, rarity="Rare")),
                      irreversible=True, repeat=4, uncertain=True)
-    if removable:
+    if removable and any("(" in t for a in removable for t in pool(item.base_token).get(a.mod_id, {}).get("text", [])):
         yield Option("Divine Orb", "Reroll numeric values within their tiers. Good rolls can decrease.",
                      at_risk=removable, irreversible=True, uncertain=True)
+    if removable:
         for omen, side in [("", None)] + [(o, s) for o, (f, s) in OMENS.items() if f == "Annulment"]:
             risk = tuple(a for a in removable if not side or a.affix_type == side)
             if risk:
@@ -152,7 +153,7 @@ def candidates(item: ItemState):
                 continue
             breach = name == "Essence of the Breach"
             special = name.startswith("Perfect ") or breach
-            if entry["lvl"] == 1 and not breach:
+            if name not in methods(item.item_class) or (entry["lvl"] == 1 and not breach):
                 continue
             if special:
                 if item.rarity != "Rare" or not removable or (breach and len(removable) < len(item.affixes)):

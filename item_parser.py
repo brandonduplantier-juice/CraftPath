@@ -37,7 +37,8 @@ def rolls(line):
 def _fits(line, canonical):
     values, pairs = rolls(line), limits(canonical)
     return (_norm(line) == _norm(canonical) and len(values) == len(pairs)
-            and all(lo <= v <= hi for v, (lo, hi) in zip(values, pairs)))
+            and all(lo <= v <= hi and (v.is_integer() or not lo.is_integer() or not hi.is_integer())
+                    for v, (lo, hi) in zip(values, pairs)))
 
 
 def _field(raw, key, pattern=r"[^\n]+"):
@@ -47,13 +48,13 @@ def _field(raw, key, pattern=r"[^\n]+"):
 
 def _dps(raw):
     aps = _field(raw, "Attacks per Second", _NUMBER)
-    if not aps:
+    if not aps or not 0 < float(aps) < 1000:
         return None
     result = {"aps": float(aps)}
     for tag in ("Physical", "Elemental", "Chaos"):
         line = _field(raw, tag + " Damage")
         pairs = re.findall(r"(\d+)\s*(?:[-–—]|to)\s*(\d+)", line)
-        if line and not pairs:
+        if line and (not pairs or any(len(b) > 10 or int(a) > int(b) for a, b in pairs)):
             return None
         result[tag.lower()] = round(sum((int(a) + int(b)) / 2 for a, b in pairs) * result["aps"], 2)
     result["total"] = round(sum(result[k] for k in ("physical", "elemental", "chaos")), 2)
@@ -157,6 +158,18 @@ def _match(lines, mods, level):
             if len(chunk) == len(texts) and all(
                     row[3] == block and _fits(row[0], spec) for row, spec in zip(chunk, texts)):
                 options.append((m, chunk))
+        if len(options) > 1:
+            # Advanced clipboard ranges can distinguish overlapping damage tiers.
+            def consistent(option):
+                mod, chunk = option
+                for row, spec in zip(chunk, mod["text"]):
+                    hints = re.findall(r"(?<=\d)\(([\d.]+)[-–—]([\d.]+)\)", row[0])
+                    if hints and [(float(a), float(b)) for a, b in hints] != [
+                            (a, b) for a, b in limits(spec) if a != b]:
+                        return False
+                quoted = re.search(r'["“]([^"”]+)["”]', annotation)
+                return not quoted or quoted[1] == mod.get("affix_name", "").casefold()
+            options = [option for option in options if consistent(option)]
         # Never guess between a hybrid and two plausible independent affixes.
         if len(options) > 1:
             viable = [(m, chunk) for m, chunk in options if len(chunk) > 1 or
@@ -204,6 +217,8 @@ def parse_item(raw, pool_mods, base_token=None, *, base_name="", info=None, sour
         else:
             rarity = "Magic" if matched else "Normal"
             warnings.append("Add a Rarity line to confirm the item's crafting limits.")
+    if source == "clipboard" and info and any(not any(_fits(line, t) for t in innate) for line in implicit):
+        warnings.append("An implicit is outside this base's recorded values. Check the item text.")
     if info.get("availability") == "unconfirmed":
         warnings.append("This base is not confirmed available in this league.")
     if "{variant:" in info.get("implicit", ""):

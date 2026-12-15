@@ -79,7 +79,7 @@ def quotes(names, overrides=None, unit=EX, snapshot=None):
         raise ValueError("Select Divine, Exalted or Chaos Orbs.")
     overrides = validated({} if overrides is None else overrides)
     snap = load_prices() if snapshot is None else snapshot
-    rates = snap["prices"] | overrides
+    rates = ({EX: 1} if snap["stale"] else snap["prices"]) | overrides
     result = {}
     for name in names:
         factor = rates.get(unit)
@@ -88,10 +88,13 @@ def quotes(names, overrides=None, unit=EX, snapshot=None):
         kind = ("identity" if name == unit else "stale" if value is None and snap["stale"]
                 else "unavailable" if value is None else "manual" if manual else
                 "derived" if unit != EX else "observed")
+        sources = {k: ("denomination" if k == EX else "manual" if k in overrides else
+                       snap["source"] if k in rates else "unavailable") for k in (name, unit)}
         result[name] = dict(currency=name, league=LEAGUE, denomination=unit, value=value,
                             available=value is not None, provenance=kind, ex_per_unit=factor,
-                            ex_per_currency=rates.get(name), retrieved_at=snap["retrieved_at"],
-                            source="Manual override" if manual else snap["source"])
+                            ex_per_currency=rates.get(name), retrieved_at=snap["retrieved_at"] if snap["source"] in sources.values() else None,
+                            rate_sources=sources,
+                            source=" + ".join(sorted(set(sources.values()))))
     return result
 
 

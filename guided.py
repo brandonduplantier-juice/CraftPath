@@ -1,0 +1,322 @@
+"""One decision at a time, using real affix identities and user-entered opportunities."""
+from functools import lru_cache
+from math import inf
+
+from catalog import table, bases, pool
+from crafting_rules import PATCH, ORB, EXTRAS, OMENS, UNSUPPORTED, candidates, marks, methods, utility
+from examples import QUIVER, BOW, PARTIAL, PRESETS
+from item_parser import import_item, limits, _norm
+from prices import LEAGUE, quotes
+
+
+@lru_cache(maxsize=1)
+def workspace_data():
+    return dict(patch=PATCH, revision=table("provenance")["revision"][:7], league=LEAGUE,
+                bases=[dict(name=name, **{k: info[k] for k in
+                        ("token", "class_name", "implicit", "prefix_delta", "suffix_delta")})
+                       for name, info in bases().items() if not info.get("ambiguous") and "{variant:" not in info["implicit"] and
+                       info.get("availability") != "unconfirmed"],
+                currencies=[*ORB, *EXTRAS, *OMENS],
+                methods={b["token"]: methods(b["class_name"]) for b in table("bases_index")},
+                examples=dict(quiver=QUIVER, bow=BOW, partial=PARTIAL), presets=PRESETS)
+
+
+def number(value, label, default=None):
+    if value is None:
+        return default
+    if type(value) not in (int, float) or not 0 <= value <= 1e10:
+        raise ValueError(f"Check {label}. Use a non-negative, finite amount.")
+    return value
+
+
+def read_goals(raw, item):
+    mods = pool(item["used_base"])
+    if not isinstance(raw, list) or not 1 <= len(raw) <= 6:
+        raise ValueError("Choose one to six goals.")
+    result = {}
+    for g in raw:
+        m = mods.get(g["id"])
+        if not m or m["level"] > item["item_level"]:
+            raise ValueError("A goal is unavailable for this base or item level.")
+        if g["status"] not in ("required", "preferred", "optional"):
+            raise ValueError("Choose a valid goal priority.")
+        if m["group"] in result:
+            raise ValueError("Goals in the same modifier group conflict.")
+        threshold = number(g.get("min_roll"), "minimum roll")
+        signature = tuple(_norm(t) for t in m["text"])
+        eligible = {}
+        for row in mods.values():
+            if (m["group"] != row["group"] or row["affix_type"] != m["affix_type"]
+                    or not m["level"] <= row["level"] <= item["item_level"]
+                    or tuple(_norm(t) for t in row["text"]) != signature):
+                continue
+            ranges = limits(" ".join(row["text"]))
+            if threshold is None or (ranges and threshold <= ranges[0][1]):
+                eligible[row["mod_id"]] = threshold is None or threshold <= ranges[0][0]
+        if not eligible:
+            raise ValueError("Minimum roll exceeds the available tiers.")
+        result[m["group"]] = dict(g, row=m, eligible=eligible)
+    if not any(g["status"] == "required" for g in result.values()):
+        raise ValueError("Choose at least one required modifier.")
+    verify_capacity(result, item)
+    return result
+
+
+def verify_capacity(goals, item):
+    for side, delta in (("Prefix", "prefix_delta"), ("Suffix", "suffix_delta")):
+        if sum(g["row"]["affix_type"] == side for g in goals.values()) > 3 + item[delta]:
+            raise ValueError(f"Too many {side.lower()} goals for {item['base_name']}.")
+
+
+def missing(goals, state):
+    result = goals.copy()
+    for a in state.affixes:
+        g = goals.get(a.group)
+        if g and a.mod_id in g["eligible"] and (g.get("min_roll") is None or
+                                                  a.values and a.values[0] >= g["min_roll"]):
+            result.pop(a.group)
+    return result
+
+
+def _step(option, strategy, needed, prices, experimental):
+    materials = [option.omen, option.currency] if option.omen else [option.currency]
+    costs = [prices[c]["value"] for c in materials]
+    cost = sum(costs) if None not in costs else None
+    hits = [r for r in option.rolls if r["group"] in needed
+            and r["mod_id"] in needed[r["group"]]["eligible"]]
+    p = None
+    exact = all(needed[m["group"]]["eligible"][m["mod_id"]] for m in hits)
+    if hits and exact and not option.uncertain and (option.forced or experimental):
+        p = len(hits) / len(option.rolls)
+    goal_text = list(dict.fromkeys(" / ".join(needed[m["group"]]["row"]["text"]) for m in hits))
+    reason = option.reason
+    if option.omen:
+        reason = f"Activate {option.omen} first. Then use {option.currency}. " + reason
+    if strategy != "modify":
+        reason = "Acquire and verify the starting base first. " + reason
+    return dict(strategy=strategy, currency=" + ".join(materials), cost=cost, conditional=cost is None,
+                reason=reason, risks=[a.line for a in option.at_risk], irreversible=option.irreversible,
+                pool=[f"{r['affix_type']} · " + " / ".join(r["text"]) for r in option.rolls],
+                probability=p, forced=bool(option.forced and p == 1), materials=materials,
+                success=("Check for " + " or ".join(goal_text) + " or better. " if goal_text else
+                         "Confirm the intended modifier changed. ") +
+                        "Check retained rolls, paste the result and stop if required goals are met.",
+                alternative="Keep a useful alternative if it fits. Review remaining slots before another roll.",
+                miss="Stop. Compare resale or a new base against the remaining budget before risking another modifier.")
+
+
+def actions(state, strategy, goals, config, protected, rates, available, blocked):
+    if state is None or available <= 0:
+        return []
+    need = missing(goals, state)
+    required = {k: g for k, g in need.items() if g["status"] == "required"}
+    # Even perfect future rolls cannot dislodge an immutable lower tier or
+    # make room on an over-subscribed side.
+    can_risk = strategy == "modify" and config.get("risk") is True
+    fixed = [a for a in state.affixes if a.fractured or (a.mod_id in protected and not can_risk)]
+    for group, goal in required.items():
+        if not any(pool(state.base_token)[mid]["level"] <= state.item_level for mid in goal["eligible"]):
+            blocked.add(f"{state.base_name} is too low level for {group}.")
+            return []
+        if any(a.group == group for a in fixed):
+            blocked.add(f"{state.base_name} has a protected or locked roll blocking {group}.")
+            return []
+    for side, limit in (("Prefix", 3 + state.prefix_delta), ("Suffix", 3 + state.suffix_delta)):
+        slots = {a.group for a in fixed if a.affix_type == side}
+        slots.update(k for k, g in goals.items() if g["row"]["affix_type"] == side and g["status"] == "required")
+        if len(slots) > limit:
+            blocked.add(f"{state.base_name} needs a free {side.lower()} slot. Review protected modifiers.")
+            return []
+    desired = required or {k: g for k, g in need.items() if g["status"] == "preferred"}
+    if not desired:
+        return []
+    allowed = set(config.get("allowed", rates))
+    cap = min(number(config.get("max_attempt"), "cost per step", inf), available)
+    if cap <= 0:
+        return []
+    steps = []
+    for option in candidates(state):
+        if option.currency not in allowed or (option.omen and option.omen not in allowed):
+            continue
+        risk = {a.mod_id for a in option.at_risk}
+        if risk & protected and (strategy != "modify" or config.get("risk") is not True):
+            blocked.add(option.currency + " could change a protected modifier.")
+            continue
+        if option.currency == "Fracturing Orb":
+            continue  # permanent locks are not by themselves an improvement
+        if option.currency == "Divine Orb":
+            if not any(a.group in desired and a.mod_id in desired[a.group]["eligible"]
+                       and desired[a.group].get("min_roll") is not None for a in option.at_risk):
+                continue
+        elif option.currency == "Orb of Annulment":
+            if not any(a.group in desired or any(a.affix_type == g["row"]["affix_type"]
+                       and not (state.open_pre() if a.affix_type == "Prefix" else state.open_suf())
+                       for g in desired.values()) for a in option.at_risk):
+                continue
+        elif not any(r["group"] in desired and r["mod_id"] in desired[r["group"]]["eligible"]
+                     for r in option.rolls):
+            continue
+        step = _step(option, strategy, desired, rates, config.get("experimental") is True)
+        known = sum(rates[name]["value"] or 0 for name in step["materials"])
+        if known > cap:
+            blocked.add(step["currency"] + " exceeds the remaining budget or attempt cap.")
+            continue
+        steps.append(step)
+    def rank(s):
+        guarded = sum(a.line in s["risks"] and a.mod_id in protected for a in state.affixes)
+        return (guarded, len(s["risks"]), not s["forced"], s["cost"] is None, s["cost"] or 0,
+                s["irreversible"], len(s["materials"]))
+    return sorted(steps, key=rank)
+
+
+def plan_item(body):
+    item, state = import_item(body)
+    goals = read_goals(body["goals"], item)
+    token, lvl = item["used_base"], item["item_level"]
+    if not 1 <= lvl <= 100:
+        raise ValueError("Supply a valid Item Level before planning.")
+    target = body.get("alternative") or item["base_name"]
+    if target not in bases() or bases()[target]["token"] != token:
+        raise ValueError("Choose an alternative with the same modifier pool.")
+    if bases()[target].get("availability") == "unconfirmed":
+        raise ValueError("Availability of this base is unconfirmed in the current league.")
+    scratch, fresh = import_item(dict(base_name=target, item_level=lvl))
+    verify_capacity(goals, scratch)
+    budget = number(body.get("budget"), "budget", 100)
+    spent = number(body.get("spent"), "spending", 0)
+    remaining = max(0, budget - spent)
+    unit = body.get("unit", "Divine Orb")
+    names = methods(item["item_class"])
+    allowed = body.get("allowed", names)
+    if not isinstance(allowed, list) or not all(isinstance(n, str) for n in allowed):
+        raise ValueError("Check your allowed currencies.")
+    rates = quotes(names, body.get("overrides"), unit)
+    warnings = list(item["warnings"])
+    blocked, steps, strategies = set(), [], []
+    if remaining <= 0:
+        warnings.append("No budget remains. Stop and review the item.")
+    if target.startswith("Runeforged "):
+        warnings.append("Use an already Runeforged base. Conversion costs and recipes are excluded.")
+    if state and state.item_level and state.rarity == "Rare" and not state.open_slots():
+        warnings.append("Full item. No seventh explicit modifier can be added.")
+        blocked.add("Exalted Orb requires an open slot.")
+    if state and any(a.fractured for a in state.affixes):
+        blocked.add("An existing fracture prevents ordinary Forgemarks.")
+    if state and any(a.mod_id == "GlobalProjectileSkillGemLevel1" and not a.fractured for a in state.affixes):
+        warnings.append("Protect +1 Projectile Skills. Random removal can lose this valuable suffix.")
+    if state and state.has_crafted():
+        blocked.add("A crafted modifier already occupies the crafted slot.")
+    if not state:
+        blocked.add("Resolve the imported item's warnings before modifying it.")
+    supplied = set(body.get("sacrificable", []))
+    protected = set(body.get("protected", []))
+    if state:
+        present = {a.mod_id for a in state.affixes}
+        if not (protected | supplied) <= present or protected & supplied:
+            raise ValueError("Review protected and sacrificial modifiers.")
+        protected |= present - supplied
+    finished, partial, blank = (number(body.get(k + "_price"), k + " price")
+                                for k in ("finished", "partial", "base"))
+    def add(key, title, detail, cost, status):
+        if cost is not None and cost > remaining:
+            status = "Over budget"
+        strategies.append(dict(id=key, title=title, detail=detail, cost=cost, status=status))
+
+    add("buy", "Buy finished", f"Verify every required tier on {target} before paying. "
+        "An asking price does not establish a sale.", finished,
+        "Enter asking price" if finished is None else "Within budget")
+    partial_hint = ("Look for +1 Projectile Skills and 14–16% attack speed with open prefixes."
+                    if token == "quiver" else "Look for the hardest required rolls with open slots.")
+    partial_item = None
+    partial_status = "Paste partial item"
+    if body.get("partial_text"):
+        partial_item, part = import_item({"text": body["partial_text"]})
+        if partial_item["base_name"] != target:
+            raise ValueError(f"The partial listing must match {target}.")
+        if not part:
+            partial_status = "Check import"
+            partial_hint = " ".join(partial_item["warnings"])
+        else:
+            missing_here = missing(goals, part)
+            done = not any(g["status"] == "required" for g in missing_here.values())
+            partial_status = "Meets requirements" if done else "Verify slots"
+            partial_hint = f"{part.open_pre()} prefix and {part.open_suf()} suffix slots open. All present modifiers protected."
+            options = actions(part, "partial", goals, body, {a.mod_id for a in part.affixes},
+                              rates, remaining - (partial or 0), blocked)
+            steps.extend(options)
+            if not done:
+                partial_status = "Conditional" if options else "No eligible improvement"
+    add("partial", "Finish a partial " + target, partial_hint + " Price excludes finishing.", partial, partial_status)
+    current = state and state.source != "scratch"
+    done = bool(current and not any(g["status"] == "required" for g in missing(goals, state).values()))
+    existing = actions(state, "modify", goals, body, protected, rates, remaining, blocked) if current else []
+    steps.extend(existing)
+    suffixes = [a.line for a in state.affixes if a.affix_type == "Suffix" and not a.fractured] if current else []
+    modify = "Paste the item you own." if not current else "Recheck every roll after one action."
+    if suffixes and not state.open_suf():
+        modify += " Occupied suffixes: " + " / ".join(suffixes) + "."
+    if current and not existing and not done:
+        modify += " No permitted improvement. Keep it or compare a replacement."
+    add("modify", "Modify " + item["base_name"], modify, existing[0]["cost"] if existing else None,
+        "Requirements met" if done else "Next step" if existing else "On hold")
+    if current:
+        forge = [s for s in existing if s["currency"] in marks(item["item_class"])]
+        add("forge", "Replace with a Forgemark",
+            "Choose one expendable affix, then reforge. The random result locks permanently. "
+            + ("Review the mark under Modify." if forge else "No eligible, permitted target. Review protection and budget."),
+            forge[0]["cost"] if forge else None, "Irreversible" if forge else "On hold")
+        add("keep", "Keep " + item["name"], "Preserve the current rolls while you compare listings.", 0, "No risk")
+    scratch_steps = actions(fresh, "scratch", goals, body, set(), rates, remaining - (blank or 0), blocked)
+    steps.extend(scratch_steps)
+    hint = bases()[target].get("implicit") or "No recorded implicit"
+    add("scratch", "Start a new " + target, f"Normal, item level {lvl}. {hint}. Base price only. "
+        "Restart only after pricing another base.", blank, "Conditional" if scratch_steps else "No eligible step")
+    # Make the initial commitment comparable without representing it as a
+    # completion cost. Stop early if buying already dominates a priced route.
+    for strategy in strategies:
+        key = strategy["id"]
+        if key not in ("modify", "partial", "scratch"):
+            continue
+        options = [s for s in steps if s["strategy"] == key]
+        if not options:
+            continue
+        first = options[0]
+        initial = 0 if key == "modify" else strategy["cost"]
+        combined = None if initial is None or first["cost"] is None else initial + first["cost"]
+        strategy.update(next_currency=first["currency"], entry_with_step=combined)
+        if combined is not None and finished is not None and combined >= finished and finished <= remaining:
+            strategy["detail"] += " Verify the finished listing first. Its ask is at or below this opening spend."
+    reference = []
+    if current:
+        for op in candidates(state):
+            if op.currency not in allowed or (op.omen and op.omen not in allowed):
+                continue
+            if not (op.forced or op.currency in ("Fracturing Orb", "Divine Orb")):
+                continue
+            risks = [a.line for a in op.at_risk]
+            if any(a.mod_id in protected for a in op.at_risk):
+                continue
+            if not any(s["currency"] == op.currency for s in existing):
+                reference.append(dict(currency=op.currency, reason=op.reason, risks=risks,
+                                      irreversible=op.irreversible, cost=rates[op.currency]["value"]))
+    if not remaining:
+        summary = "Stop here. Your budget is exhausted."
+    elif done:
+        summary = "Required goals met. Stop before risking a useful item."
+    elif current and not existing:
+        summary = "Keep the current item while you compare replacements."
+    elif finished is not None and finished <= remaining:
+        summary = "The finished listing fits your budget. Verify it before risking a random craft."
+    elif existing and existing[0]["forced"]:
+        summary = "A guaranteed modifier is available. Check the cost and roll range."
+    else:
+        summary = "Compare the next action with a verified asking price."
+    if token == "bow":
+        warnings.append("Weapon DPS uses displayed properties. Ice Shot and Snipe character damage can differ.")
+    if any(s["conditional"] for s in steps):
+        warnings.append("Unpriced steps require a cost check before spending. No completion price is known.")
+    return dict(summary=summary, warnings=warnings, remaining=remaining, strategies=strategies,
+                reference=reference, unsupported=UNSUPPORTED,
+                steps=steps, starts=dict(scratch=scratch, partial=partial_item), blocked=sorted(blocked), quotes=rates, utility=utility(state) if state else [],
+                unit=unit, spent=spent, budget=budget, patch=PATCH, league=LEAGUE,
+                provenance="assumed_uniform" if body.get("experimental") is True else "eligibility_only")

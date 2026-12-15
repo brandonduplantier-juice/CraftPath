@@ -16,7 +16,7 @@ def _fetch(type_, league):
 
 
 def valid(value):
-    return type(value) in (float, int) and 0 < value <= 1e12 and math.isfinite(value)
+    return type(value) in (float, int) and 1e-10 <= value <= 1e12 and math.isfinite(value)
 
 
 def normalize(data):
