@@ -42,26 +42,133 @@ let data;
 let market = {prices: {}};
 let task;
 const modal = $('#modal');
+const SCALE = 100000000;
+const MAX_AMOUNT = 10000000;
+// Inputs are decimal strings. Check digits before conversion so even a value
+// just beyond the supported precision (or a tiny exponent) cannot round away.
+function amount(value) {
+  const parts = /^(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(value);
+  if (!parts || !(parts[1] || parts[2])) return null;
+  const digits = (parts[1] + (parts[2] || '')).replace(/^0+/, '');
+  if (!digits) return 0;
+  const significant = digits.replace(/0+$/, '');
+  const places = (parts[2] || '').length - Number(parts[3] || 0) - (digits.length - significant.length);
+  const n = Number(value);
+  return places <= 8 && n > 0 && n <= MAX_AMOUNT ? n : null;
+}
+const ticks = n => Math.round(n * SCALE);
+const remaining = c => c.budget == null ? null : Math.max(0, ticks(c.budget) - ticks(c.spent)) / SCALE;
+const amountError = 'Use an amount from 0 to 10,000,000 with at most 8 decimal places.';
 const money = (n, unit = state.config.unit) => n == null ? 'Unknown' :
-  (n > 0 && n < .0001 ? '<0.0001' : Number(n).toLocaleString('en-US', {maximumFractionDigits: 4})) + ' ' + units[unit];
+  Number(n).toLocaleString('en-US', {maximumFractionDigits: 8}) + ' ' + units[unit];
 const mod = id => state.mods.find(m => m.id === id);
 const tradeLink = () => `<a href="https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(data.league)}" target="_blank" rel="noopener">Search trade ↗</a>`;
-const staleMarket = () => market.stale ||
-  (market.retrieved_at && Date.now() - Date.parse(market.retrieved_at) >= 15 * 60 * 1000);
+const TTL = 900000;
+const expired = stamp => stamp && !(Date.now() - Date.parse(stamp) < TTL && Date.now() >= Date.parse(stamp));
+const staleMarket = () => market.stale || expired(market.retrieved_at);
 const sourceTime = () => market.retrieved_at ? new Date(market.retrieved_at).toLocaleString() : 'Unavailable';
 const currencies = () => data.methods?.[state.item?.used_base] || data.currencies;
-const probabilities = () => state.config.experimental ? 'Assumed uniform · Experimental' : 'Eligibility only';
-function sources() {
-  $('#sources').innerHTML = `
+function sourceView(state) {
+  return `
     <span>${icon('data')} PoE2 ${esc(data.patch)}</span>
     <span>PoB ${esc(data.revision)}</span>
-    <span>Odds · ${probabilities()}</span>
+    <span>Odds · ${state.config.experimental ? 'Assumed uniform · Experimental' : 'Eligibility only'}</span>
     <button data-action="prices" class="link">${icon('money')} Prices · ${Object.keys(state.config.overrides).length ? "Manual · " : ""}${staleMarket() ? 'Stale ' : ''}${esc(sourceTime())}</button>`;
+}
+function sources() {
+  $('#sources').innerHTML = sourceView(state);
 }
 function notice(message) {
   const box = modal.open ? $('#dialog-error') : $('#error');
   box.textContent = message;
   if (message) box.focus();
+}
+const recordLike = obj => obj !== null && typeof obj === 'object' && !Array.isArray(obj);
+const string = value => typeof value === 'string';
+const strings = list => Array.isArray(list) && list.every(string);
+const bool = value => typeof value === 'boolean';
+const price = n => n === null || (Number.isFinite(n) && n >= 0);
+function expectResponse(valid) {
+  if (!valid) throw new Error('Incomplete or inconsistent server response. No changes saved. Try again.');
+}
+function checkItem(it) {
+  expectResponse(recordLike(it) && it.ok === true && bool(it.safe) && it.used_base && it.base_name &&
+    [it.used_base,it.base_name,it.name,it.rarity,it.item_class,it.sockets].every(string) &&
+    Number.isInteger(it.item_level) && Number.isFinite(it.quality) && bool(it.corrupted) &&
+    string(it.original_text) && ((!it.safe && it.rare_capacity === null) ||
+      [it.rare_capacity?.Prefix,it.rare_capacity?.Suffix].every(Number.isInteger)) &&
+    [it.prefix_delta,it.suffix_delta].every(Number.isInteger) &&
+    [it.open_prefixes,it.open_suffixes].every(v => (!it.safe && v === null) || Number.isInteger(v)) &&
+    strings(it.warnings) && strings(it.unmatched) && strings(it.runes) &&
+    Array.isArray(it.implicits) && it.implicits.every(i => string(i?.line)) &&
+    Array.isArray(it.matched) && it.n_matched === it.matched.length && it.matched.every(a =>
+      a?.mod_id && string(a.mod_id) && string(a.line) && ['Prefix','Suffix'].includes(a.affix_type) &&
+      (a.tier === null || Number.isInteger(a.tier)) && Array.isArray(a.values) && a.values.every(Number.isFinite) &&
+      [a.crafted,a.fractured,a.desecrated,a.forgemark].every(bool)));
+  checkDps(it);
+}
+function checkDps(it) {
+  const d = it.dps;
+  expectResponse(it.dps_status === 'unavailable' ? d === null :
+    recordLike(d) && Number.isFinite(d.aps) &&
+    (it.dps_status === 'complete' ? [d.physical,d.elemental,d.chaos,d.total].every(Number.isFinite) :
+      it.dps_status === 'partial' && d.total === null && [d.physical,d.elemental,d.chaos].every(price)));
+}
+function checkPlan(p, input) {
+  expectResponse(recordLike(p) && p.unit === input.unit && p.spent === input.spent &&
+    p.budget === input.budget && p.remaining === remaining(input) && p.league === data.league &&
+    p.patch === data.patch && string(p.summary) && strings(p.warnings) && strings(p.blocked) &&
+    strings(p.utility) && recordLike(p.unsupported) && recordLike(p.starts) && recordLike(p.quotes) &&
+    Array.isArray(p.strategies) && Array.isArray(p.steps) && Array.isArray(p.reference));
+  checkDps(p);
+  checkItem(p.starts.scratch);
+  expectResponse(p.starts.scratch.used_base === state.item.used_base && Object.keys(p.quotes).length);
+  if (input.partial_text) {
+    checkItem(p.starts.partial);
+    expectResponse(p.starts.partial.original_text === input.partial_text &&
+      p.starts.partial.base_name === p.starts.scratch.base_name);
+  }
+  else expectResponse(p.starts.partial === null);
+  for (const [key,q] of Object.entries(p.quotes)) {
+    expectResponse(q?.currency === key && q.denomination === input.unit && q.league === data.league &&
+      (q.value === null || (q.value > 0 && amount(q.value) === q.value)) &&
+      q.available === (q.value !== null) && string(q.source) &&
+      (key === input.unit ? q.provenance === 'identity' && q.value === 1 :
+        q.available ? ['manual','derived','observed'].includes(q.provenance) : ['stale','unavailable'].includes(q.provenance)) &&
+      price(q.ex_per_currency) && price(q.ex_per_unit) && recordLike(q.rate_sources) &&
+      [key,input.unit].every(k => string(q.rate_sources[k]) && q.rate_sources[k]) &&
+      (q.retrieved_at === null || (string(q.retrieved_at) && Number.isFinite(Date.parse(q.retrieved_at)))));
+    if (q.available && key !== input.unit && Object.values(q.rate_sources).some(
+      origin => !['manual','denomination'].includes(origin))) expectResponse(q.retrieved_at);
+  }
+  const ids = new Set(p.strategies.map(a => a?.id));
+  expectResponse(ids.size === p.strategies.length && ['modify','buy','partial','scratch'].every(id => ids.has(id)));
+  for (const s of p.steps) {
+    expectResponse(ids.has(s?.strategy) && (s.strategy === 'modify' || p.starts[s.strategy]) &&
+      [s.currency,s.reason,s.success,s.alternative,s.miss].every(string) && strings(s.materials) &&
+      s.materials.length && s.materials.every(k => Object.hasOwn(p.quotes,k)) &&
+      strings(s.risks) && strings(s.pool) && [s.conditional,s.irreversible,s.forced].every(bool) &&
+      price(s.cost) && s.conditional === (s.cost === null) && price(s.probability) && s.probability <= 1);
+    const components = s.materials.map(k => p.quotes[k].value);
+    expectResponse(s.currency === s.materials.join(' + ') &&
+      s.cost === (components.includes(null) ? null : components.reduce((sum,n) => sum + ticks(n),0) / SCALE));
+  }
+  for (const a of p.strategies) {
+    expectResponse([a.id,a.title,a.detail,a.status].every(string) && price(a.cost) &&
+      (!Object.hasOwn(a,'opening_advice') || string(a.opening_advice)));
+    const first = firstStep(p,a);
+    const priceField = {scratch:'base_price',partial:'partial_price',buy:'finished_price'}[a.id];
+    if (priceField) expectResponse(a.cost === (input[priceField] ?? null));
+    if (first) {
+      const ask = priceField ? a.cost : 0;
+      if (!priceField) expectResponse(first.cost === a.cost);
+      expectResponse(first.currency === a.next_currency && a.entry_with_step ===
+        (ask === null || first.cost === null ? null : (ticks(ask) + ticks(first.cost)) / SCALE));
+    }
+    else expectResponse(!a.next_currency);
+  }
+  expectResponse(p.reference.every(r => string(r?.currency) && Object.hasOwn(p.quotes,r.currency) &&
+    string(r.reason) && r.cost === p.quotes[r.currency].value && strings(r.risks) && bool(r.irreversible)));
 }
 async function api(path, body) {
   const options = {signal: task.signal};
@@ -69,8 +176,15 @@ async function api(path, body) {
     Object.assign(options, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   }
   const response = await fetch('/api/' + path, options);
-  const obj = await response.json().catch(() => ({}));
-  if (!response.ok || !Object.keys(obj).length) throw new Error(obj.error || 'No usable response. Check the connection and retry.');
+  const obj = await response.json().catch(() => null);
+  task.signal.throwIfAborted();
+  if (!response.ok || !recordLike(obj) || !Object.keys(obj).length) throw new Error(obj?.error || 'No usable response. Check the connection and retry.');
+  if (path === 'parse-item') {
+    checkItem(obj);
+    expectResponse(body.text ? obj.original_text === body.text :
+      obj.base_name === body.base_name && obj.item_level === body.item_level);
+  }
+  if (path === 'plan') checkPlan(obj, body);
   return obj;
 }
 async function run(message, action) {
@@ -100,22 +214,40 @@ async function run(message, action) {
     if (scope === $('#stage') && !$('#error').textContent) $('h1')?.focus({preventScroll:true});
   }
 }
-function go(step) {
-  state.step = step;
-  $('#error').textContent = '';
-  $('#tools').innerHTML = btn('prices','Prices','money','link') + btn('history','History','history','link') +
-    btn('help','Help','help','link') + (state.item ? btn('reset','New craft','plus') : '');
-  $('#progress').innerHTML = stages.map((name, i) => `
+function go(step, next = state) {
+  if (step === 3 || step === 4) expireQuotes(next);
+  const tools = btn('prices','Prices','money','link') + btn('history','History','history','link') +
+    btn('help','Help','help','link') + (next.item ? btn('reset','New craft','plus') : '');
+  const progress = stages.map((name, i) => `
     <li><button data-action="go" data-to="${i}" ${i > step ? 'disabled' : ''}
       ${i === step ? 'aria-current="step"' : ''}>
       <span>${i < step ? icon('check') : i + 1}</span>${name}</button></li>`).join('');
-  sources();
-  $('#stage').innerHTML = [startView, goalView, optionsView, planView, executeView][step]();
-  if (step === 1) { targets(); filterMods(); }
-  if (step === 0 && state.mode !== 'paste') previewBase();
-  document.title = stages[step] + ' · CraftPath';
-  window.scrollTo(0, 0);
-  $('h1').focus({preventScroll: true});
+  // Render the plan from the candidate session, without installing it. Retain
+  // the actual old nodes (including the form controls) until rendering succeeds.
+  const view = [startView, goalView, optionsView, planView, executeView][step](next);
+  const panels = [['#stage',view],['#tools',tools],['#progress',progress],['#sources',sourceView(next)]]
+    .map(([id,html]) => {
+      const target = $(id);
+      const prepared = target.cloneNode(false);
+      prepared.innerHTML = html;
+      return {target, prepared, previous:[...target.childNodes]};
+    });
+  const oldTitle = document.title;
+  try {
+    for (const {target,prepared} of panels) target.replaceChildren(...prepared.childNodes);
+    if (step === 1) { targets(); filterMods(); }
+    if (step === 0 && next.mode !== 'paste') previewBase();
+    document.title = stages[step] + ' · CraftPath';
+    window.scrollTo(0, 0);
+    $('h1').focus({preventScroll: true});
+  } catch (error) {
+    for (const {target,previous} of panels) target.replaceChildren(...previous);
+    document.title = oldTitle;
+    throw error;
+  }
+  $('#error').textContent = '';
+  next.step = step;
+  state = next;
 }
 const title = (text, info = '') => `<div class="heading"><h1 tabindex="-1">${text}</h1>${info}</div>`;
 function startView() {
@@ -182,8 +314,7 @@ async function loadItem(entry, sample) {
   state.entry = entry;
   state.item = item;
   state.lost = [];
-  state.plan = null;
-  state.lastRequest = null;
+  invalidatePlan();
   state.mods = mods;
   state.protected = item.matched.filter(a => !same || state.protected.includes(a.mod_id) ||
     !state.lastIds?.includes(a.mod_id)).map(a => a.mod_id);
@@ -202,12 +333,12 @@ function applyPreset(token) {
   if (token === 'quiver' && state.item.base_name !== 'Primed Quiver') state.config.alternative = 'Primed Quiver';
 }
 
-function itemView(edit = false, it = state.item) {
+function itemView(edit = false, it = state.item, session = state) {
   const token = it.used_base;
   const dps = it.dps;
   function affix(a) {
     const special = ['crafted','fractured','desecrated','forgemark'].filter(k => a[k]);
-    const locked = it !== state.item || state.protected.includes(a.mod_id);
+    const locked = it !== session.item || session.protected.includes(a.mod_id);
     const line = `<span>${esc(a.line)}${special.length ? `<small>${esc(special.join(' · '))}</small>` : ''}</span>`;
     return `<div class="affix"><b>${a.tier != null ? 'T' + esc(a.tier) : '?'}</b>${line}
       ${edit ? `<label class="guard"><input type="checkbox" data-protect="${esc(a.mod_id)}"
@@ -227,7 +358,11 @@ function itemView(edit = false, it = state.item) {
       ${it.quality || it.sockets?.length ? `<div>Quality ${esc(it.quality || 0)}% ${it.sockets?.length ? ' · Sockets ' + esc(it.sockets) : ''}</div>` : ''}
       ${it.runes?.length ? `<div><h3>Runes</h3>${bullets(it.runes)}</div>` : ''}
       ${it.implicits.length ? `<div><h3>Implicit</h3>${it.implicits.map(i => esc(i.line)).join('<br>')}</div>` : ''}
-      ${dps ? `<div><h3>Weapon DPS</h3>${esc(dps.physical)} physical · ${esc(dps.elemental)} elemental<br>${dps.chaos ? esc(dps.chaos) + ' chaos · ' : ''}${esc(dps.total)} total · ${esc(dps.aps)} attacks/s</div>` : ''}
+      ${dps ? `<div><h3>Weapon DPS${it.dps_status === 'partial' ? ' · Partial' : ''}</h3>
+        ${['physical','elemental','chaos'].filter(k => dps[k] != null && (k !== 'chaos' || dps[k]))
+          .map(k => esc(dps[k]) + ' ' + k).join(' · ')}<br>
+        ${dps.total == null ? 'Total unavailable' : esc(dps.total) + ' total'} · ${esc(dps.aps)} attacks/s</div>` :
+        token === 'bow' ? '<p>Weapon DPS unavailable. Check the displayed weapon properties.</p>' : ''}
       ${edit && it.matched.length ? '<p>Keep protection on for valuable modifiers. Uncheck one to allow its removal.</p>' : ''}
       ${['Prefix','Suffix'].map(side => `
         <div class="${side}"><h3>${side}es <small>${it.safe ? esc(side === 'Prefix' ? it.open_prefixes : it.open_suffixes) + ' open' : 'Check slots'}</small></h3>
@@ -264,6 +399,7 @@ function goalView() {
     </div>`;
 }
 function targets() {
+  clearRequiredError();
   $('#targets').innerHTML = state.goals.map((goal,i) => {
     const m = mod(goal.id);
     return `<div class="target ${m.type}">
@@ -278,9 +414,7 @@ function targets() {
   if (state.goals.length) $('#targets').insertAdjacentHTML('beforeend', '<p class="hint">Min roll is optional and applies to the first value.</p>');
 }
 function sideCapacity(type) {
-  const base = data.bases.find(b => b.name === state.item.base_name) || {};
-  const field = type === 'Prefix' ? 'prefix_delta' : 'suffix_delta';
-  return 3 + (state.item[field] ?? base[field] ?? 0);
+  return state.item.rare_capacity?.[type] ?? 0;
 }
 function conflict(m) {
   if (m.level > state.item.item_level) return 'Level too low';
@@ -299,16 +433,17 @@ function filterMods() {
       <span>${esc(m.text)}${modInfo(m)}</span>${reason ? `<small>${reason}</small>` : icon('plus')}</button>`;
   }).join('');
 }
-function budget() {
-  const c = state.config;
+function budget(c = state.config) {
+  const over = c.budget != null && c.spent > c.budget;
   return `<div class="budget">
-    <span>Budget <b>${money(c.budget)}</b></span>
-    <span>Spent <b>${money(c.spent)}</b></span>
-    <span>${c.spent > c.budget ? 'Over budget' : 'Remaining'} <b>${money(Math.abs(c.budget - c.spent))}</b></span>
+    <span>Budget <b>${money(c.budget,c.unit)}</b></span>
+    <span>Spent <b>${money(c.spent,c.unit)}</b></span>
+    <span>Remaining <b>${money(remaining(c),c.unit)}</b></span>
+    ${over ? `<span>Over budget <b>${money((ticks(c.spent)-ticks(c.budget))/SCALE,c.unit)}</b></span>` : ''}
   </div>`;
 }
 function numberField(name, label, required = false) {
-  return `<label>${label}<input type="number" min="0" max="10000000000" step="any" name="${name}" id="${name}" ${required ? 'required' : ''} placeholder="Unknown" value="${esc(state.config[name])}"></label>`;
+  return `<label>${label}<input type="number" min="0" max="${MAX_AMOUNT}" step="any" name="${name}" id="${name}" ${required ? 'required' : ''} placeholder="Unknown" value="${esc(state.config[name])}"></label>`;
 }
 function optionsView() {
   const c = state.config;
@@ -355,8 +490,11 @@ function readOptions() {
   const form = new FormData($('#options'));
   const c = state.config;
   for (const k of ['budget','max_attempt','partial_price','base_price','finished_price']) {
-    if (form.get(k) === '') delete c[k];
-    else c[k] = Number(form.get(k));
+    const value = form.get(k);
+    const n = amount(value);
+    $('#' + k).setCustomValidity(value && n == null ? amountError : '');
+    if (n == null) delete c[k];
+    else c[k] = n;
   }
   c.unit = $('#unit').value;
   c.allowed = form.getAll('allowed');
@@ -368,6 +506,7 @@ function readOptions() {
     else delete c[k];
   }
   $('.budget').outerHTML = budget();
+  invalidateIfChanged();
   sources();
 }
 function planRequest(s = state) {
@@ -377,12 +516,26 @@ function planRequest(s = state) {
 async function plan() {
   readOptions();
   if (!state.config.allowed.length) throw new Error('Select at least one currency under Allowed currencies and risk.');
-  state.plan = await api('plan', planRequest());
-  state.lastRequest = structuredClone(planRequest());
-  go(3);
+  await calculate({...state});
 }
-
-function planWarnings() {
+async function calculate(next) {
+  next.lastRequest = structuredClone(planRequest(next));
+  next.plan = await api('plan', next.lastRequest);
+  expectResponse(next.plan.dps_status === next.item.dps_status &&
+    JSON.stringify(next.plan.dps) === JSON.stringify(next.item.dps) &&
+    next.plan.starts.scratch.base_name === (next.config.alternative || next.item.base_name) &&
+    next.plan.starts.scratch.item_level === next.item.item_level);
+  next.historical = null;
+  go(3,next);
+}
+function invalidatePlan() {
+  if (state.plan) state.historical ??= {input:state.lastRequest, plan:state.plan};
+  state.plan = state.lastRequest = null;
+}
+function invalidateIfChanged() {
+  if (state.plan && JSON.stringify(planRequest()) !== JSON.stringify(state.lastRequest)) invalidatePlan();
+}
+function planWarnings(state) {
   const c = state.config;
   return warning([
     ...(c.spent >= c.budget ? ['Budget exhausted. Stop crafting or revise your limit before proceeding.'] : []),
@@ -392,40 +545,106 @@ function planWarnings() {
     ...state.plan.warnings
   ]);
 }
-const stepsFor = id => state.plan.steps.filter(step => step.strategy === id);
-function planView() {
+const stepsFor = (id, p = state.plan) => p.steps.filter(step => step.strategy === id);
+function firstStep(plan, strategy) {
+  return strategy.id === 'forge' ?
+    plan.steps.find(s => s.strategy === 'modify' && s.currency === strategy.next_currency) :
+    plan.steps.find(s => s.strategy === strategy.id);
+}
+function expireQuote(q) {
+  const independent = key => ['manual','denomination'].includes(q.rate_sources[key]);
+  if (!independent(q.denomination)) q.ex_per_unit = null;
+  if (!independent(q.currency)) q.ex_per_currency = null;
+  Object.assign(q, {value:null, available:false, provenance:'expired'});
+}
+function currentMarket() {
+  if (!staleMarket()) return market;
+  const snapshot = structuredClone(market);
+  snapshot.stale = true;
+  snapshot.prices = {'Exalted Orb':1};
+  for (const q of Object.values(snapshot.quotes || {})) {
+    if (q.retrieved_at && q.provenance !== 'identity') expireQuote(q);
+  }
+  return snapshot;
+}
+function expireQuotes(session) {
+  const p = session.plan;
+  if (!p) return false;
+  const due = Object.values(p.quotes).filter(q =>
+    !['identity','expired'].includes(q.provenance) && expired(q.retrieved_at));
+  if (!due.length) return false;
+  session.historical ??= {input: session.lastRequest, plan: structuredClone(p)};
+  for (const q of due) expireQuote(q);
+  for (const s of p.steps) {
+    if (s.materials.some(k => p.quotes[k].provenance === 'expired')) {
+      Object.assign(s, {cost:null, conditional:true, expired:true});
+    }
+  }
+  for (const a of p.strategies) {
+    if (!firstStep(p,a)?.expired) continue;
+    if (['modify','forge'].includes(a.id)) a.cost = null;
+    a.entry_with_step = null;
+    delete a.opening_advice;
+    a.status = 'Quote expired · Recheck cost';
+  }
+  for (const r of p.reference) {
+    if (p.quotes[r.currency].provenance === 'expired') r.cost = null;
+  }
+  // The original plan can also contain budget exclusions and rankings based
+  // on the old prices. Keep those in the historical snapshot only.
+  p.blocked = p.blocked.filter(line => !line.includes('exceeds the remaining budget or attempt cap'));
+  p.summary = 'Prices expired. Recalculate before comparing routes.';
+  p.warnings.push('Expired costs are unknown. Refresh prices before spending. You can still record a completed action.');
+  return true;
+}
+function quoteLabel(q) {
+  if (q.provenance === 'identity') return 'identity · same currency';
+  const rates = Object.entries(q.rate_sources).map(([name,origin]) => name + ' via ' + origin);
+  const age = q.retrieved_at ? ' · ' + new Date(q.retrieved_at).toLocaleString() +
+    ' (15 min validity, league ' + (q.provider_league ? 'confirmed' : 'configured only') + ')' : '';
+  return q.provenance + ' · ' + rates.join(' / ') + age;
+}
+function openingSource(p,a) {
+  const first = firstStep(p,a);
+  const ask = ['buy','partial','scratch'].includes(a.id) ?
+    (a.cost == null ? 'Ask unavailable' : 'User-entered ask') : a.id === 'keep' ? 'Already owned' : 'No purchase';
+  return `<p>${ask}${first ? `<br>First action · ${esc(first.currency)} · ${money(first.cost,p.unit)}
+    ${first.materials.map(k => `<br>${esc(quoteLabel(p.quotes[k]))}`).join('')}
+    ${['partial','scratch'].includes(a.id) ? `<br>Base plus first action · ${money(a.entry_with_step,p.unit)}` : ''}` : ''}
+    ${a.opening_advice ? `<br>${esc(a.opening_advice)}` : ''}</p>`;
+}
+function planView(state) {
   const p = state.plan;
   return title('Compare strategies',btn('export','Export plan','export')) + `
     <div class="split"><div class="stack">
       <div class="panel body stack">
         <h2>${esc(p.summary)}</h2>
-        ${planWarnings()}
+        ${planWarnings(state)}
         <p>Costs are minimums or asking prices. Random outcomes can add expense. Total cost, percentiles and the chance of finishing within budget are unknown.</p>
-        <div>${p.strategies.map(strategy => `<section class="strategy">
+        <div>${p.strategies.map(strategy => `<section class="strategy" data-strategy="${esc(strategy.id)}">
           <div><small>${esc(strategy.status)}</small><h3>${esc(strategy.title)}</h3>
           <p>${esc(strategy.detail)}</p>
-          ${strategy.next_currency ? `<p>First action · ${esc(strategy.next_currency)}
-            ${strategy.id !== 'modify' ? `<br>Base plus first action · ${money(strategy.entry_with_step)}` : ''}</p>` : ''}</div>
-          <div class="price">${money(strategy.cost)}
-          ${stepsFor(strategy.id).length ?
+          ${openingSource(p,strategy)}</div>
+          <div class="price">${money(strategy.cost,p.unit)}
+          ${stepsFor(strategy.id,p).length ?
             `<button type="button" data-action="execute" data-id="${esc(strategy.id)}" aria-label="View steps for ${esc(strategy.title)}">View steps ${icon('next')}</button>`
             : ['partial','buy'].includes(strategy.id) ? tradeLink() : ''}</div>
         </section>`).join('')}</div>
         ${p.utility?.length ? `<details><summary>Quality and socket options</summary><p>Reference only. Check limits and cost in game before use.</p>${bullets(p.utility)}</details>` : ''}
         ${p.reference?.length ? `<details><summary>Other mechanics on this item</summary>
           <p>Reference only. These do not directly advance your selected goals.</p>
-          ${p.reference.map(r => `<h3>${esc(r.currency)} · ${money(r.cost)}</h3><p>${esc(r.reason)}</p>
+          ${p.reference.map(r => `<h3>${esc(r.currency)} · ${money(r.cost,p.unit)}</h3><p>${esc(r.reason)}</p>
           ${r.risks.length ? `<p>Modifiers at risk or subject to permanent locks</p>${bullets(r.risks)}` : ''}`).join('')}</details>` : ''}
         <details><summary>Unsupported mechanics</summary>
           ${bullets(Object.entries(p.unsupported).map(([k,v]) => k + ' · ' + v))}</details>
         ${p.blocked.length ? `<details><summary>Blocked actions (${p.blocked.length})</summary>${bullets(p.blocked)}</details>` : ''}
         <div class="bar">${btn('previous','Constraints','back','link')}${btn('track','Paste result and replan','paste')}</div>
       </div>
-    </div><div class="stack context">${budget()}${itemView()}${goalSummary()}</div></div>`;
+    </div><div class="stack context">${budget(state.config)}${itemView(false,state.item,state)}${goalSummary(state)}</div></div>`;
 }
-function goalSummary() {
+function goalSummary(state) {
   return `<section class="panel body"><h2>Your goal</h2>${bullets(state.goals.map(g =>
-    g.status + ' · ' + mod(g.id).text + (g.min_roll == null ? '' : ' · minimum ' + g.min_roll)))}</section>`;
+    g.status + ' · ' + state.mods.find(m => m.id === g.id).text + (g.min_roll == null ? '' : ' · minimum ' + g.min_roll)))}</section>`;
 }
 function executionItem() {
   return state.plan.starts?.[state.strategy] || state.item;
@@ -435,12 +654,12 @@ function executeView() {
   const s = steps[state.actionIndex];
   const strategy = state.plan.strategies.find(a => a.id === state.strategy);
   const c = state.config;
-  const over = s && (c.spent >= c.budget || (s.cost != null && (s.cost > c.budget - c.spent || s.cost > c.max_attempt)));
+  const over = s && (c.spent >= c.budget || (s.cost != null && (s.cost > remaining(c) || s.cost > c.max_attempt)));
   return title('Execute and replan',btn('export','Export plan','export')) + `
     <div class="split">
       <div class="stack">
-        ${!s || state.strategy === 'modify' ? planWarnings() : ''}
-        ${s ? `<section class="panel body stack">
+        ${!s || state.strategy === 'modify' ? planWarnings(state) : ''}
+        ${s ? `<section class="panel body stack" id="step-info">
           <div><small>${esc(strategy.title)}</small><h2>${esc(s.currency)}</h2><p>${esc(strategy.detail)}</p></div>
           ${steps.length > 1 ? `<label>Choose one next action<select id="action">
             ${steps.map((a,i) => option(i, a.currency + ' · ' + money(a.cost) + (a.risks.length === 1 ? ' · ' + a.risks[0] : ''), state.actionIndex)).join('')}
@@ -450,11 +669,12 @@ function executeView() {
           <div class="bar"><strong>Step cost · ${money(s.cost)}</strong>
           <span>${s.forced ? 'Guaranteed modifier' : s.probability == null ? 'Chance unknown' :
             (s.probability * 100).toPrecision(3) + '% · Experimental uniform weights'}</span></div>
-          ${(s.conditional || s.cost == null) ? warning(['Unpriced. Confirm the cost fits your budget before proceeding.']) : ''}
+          ${s.expired ? warning(['Quote expired. Check the cost before spending. You can still record a completed action.']) :
+            (s.conditional || s.cost == null) ? warning(['Unpriced. Confirm the cost fits your budget before proceeding.']) : ''}
           <details><summary>Materials and price sources</summary>
             ${bullets(s.materials.map(k => {
               const q = state.plan.quotes[k];
-              return k + ' · ' + money(q.value) + ' · ' + q.provenance + (q.available ? ' · ' + q.source : '');
+              return k + ' · ' + money(q.value) + ' · ' + quoteLabel(q);
             }))}</details>
           <div><h3>At risk</h3>${s.risks.length ? warning(s.risks) : 'No removal risk identified.'}
           ${s.irreversible ? '<p class="risk">This action is irreversible.</p>' : ''}</div>
@@ -470,19 +690,23 @@ function executeView() {
           <label>New item text<textarea id="result-text" required rows="5" maxlength="12000" spellcheck="false">${esc(state.result)}</textarea></label>
           <div class="fields">
             <label>Action taken<input id="performed" required maxlength="120" value="${esc(state.performed ?? s?.currency ?? '')}" placeholder="What changed?"></label>
-            <label>Spent this step (${units[c.unit]})<input id="paid" required type="number" step="any" min="0" max="10000000000" value="${esc(state.paid)}"></label>
+            <label>Spent this step (${units[c.unit]})<input id="paid" required type="number" step="any" min="0" max="${MAX_AMOUNT}" value="${esc(state.paid)}"></label>
           </div>
           <div class="bar">${btn('previous','Plan','back','link')}${forward('Paste result and replan')}</div>
         </form>
       </div>
-      <div class="stack context">${budget()}${itemView(false, executionItem())}${goalSummary()}</div>
+      <div class="stack context">${budget()}${itemView(false, executionItem())}${goalSummary(state)}</div>
     </div>`;
 }
 async function replan() {
+  if (state.resultContext !== resultContext()) throw new Error('Reopen the selected action before recording it.');
+  const payment = amount($('#paid').value);
+  if (payment == null) throw new Error(amountError);
+  const spent = (ticks(state.config.spent) + ticks(payment)) / SCALE;
+  if (spent > MAX_AMOUNT) throw new Error('Total payments cannot exceed 10,000,000.');
   const entry = {text: $('#result-text').value.trim()};
   const item = await api('parse-item', entry);
   if (item.used_base !== state.item.used_base) throw new Error('Choose another item of the same type, or start a new craft.');
-  const payment = Number($('#paid').value);
   const start = executionItem();
   const current = start.matched;
   const protectedBefore = start === state.item ? state.protected : current.map(a => a.mod_id);
@@ -495,17 +719,15 @@ async function replan() {
     protected: [...protectedBefore], goals: structuredClone(state.goals), unit: state.config.unit
   };
   const next = {...state, item, entry, history: [...state.history, record], protected: protectedIds,
-    config: {...state.config, spent: Number((state.config.spent + payment).toFixed(10)), risk: false},
+    config: {...state.config, spent, risk: false},
     lost: current.filter(a => protectedBefore.includes(a.mod_id) && !protectedIds.includes(a.mod_id)).map(a => a.line),
     mode: 'paste', draft:null, lastIds: item.matched.map(a => a.mod_id), paid: '', performed: null, result: ''};
   if (state.strategy === 'partial') {
     delete next.config.partial_text;
     delete next.config.partial_price;
   }
-  next.plan = await api('plan', planRequest(next));
-  next.lastRequest = structuredClone(planRequest(next));
-  state = next;
-  go(3);
+  if (next.config.alternative === item.base_name) delete next.config.alternative;
+  await calculate(next);
 }
 function showDialog(label, html) {
   modal.innerHTML = `
@@ -521,7 +743,7 @@ function priceDialog(draft = state.config.overrides) {
   const keys = [...new Set([...Object.keys(units), ...currencies(), ...Object.keys(draft)])].filter(k => k !== 'Exalted Orb');
   showDialog('Currency prices', `
     <form id="rates" class="stack">
-      <div class="bar"><p>${esc(data.league)}<br>${esc(market.source || 'No provider data')} · ${esc(sourceTime())}</p>
+      <div class="bar"><p>${esc(data.league)} · ${market.provider_league ? 'Provider confirmed' : 'Configured league'}<br>${esc(market.source || 'No provider data')} · ${esc(sourceTime())}</p>
         ${btn('refresh','Refresh','undo')}</div>
       ${warning([...(market.error ? [market.error] : []),...(staleMarket() ? ['Stale prices. Enter a current rate instead.'] : [])])}
       ${market.retry_after > 0 ? `<p>Next refresh available in about ${Math.ceil(market.retry_after / 60)} min.</p>` : ''}
@@ -529,15 +751,19 @@ function priceDialog(draft = state.config.overrides) {
       <div class="rates">
         <div><strong>Currency</strong><strong>Provider</strong><strong>Manual (Ex)</strong></div>
         ${keys.map(k => `<div><label for="rate-${keys.indexOf(k)}">${esc(k)}</label>
-          <span>${market.prices?.[k] != null ? money(market.prices[k],'Exalted Orb') : 'Unavailable'}</span>
-          <input name="${esc(k)}" id="rate-${keys.indexOf(k)}" type="number" step="any" min="0.00000001" value="${esc(draft[k])}"></div>`).join('')}
+          <span>${staleMarket() ? 'Stale' : market.prices?.[k] != null ? esc(market.prices[k]) + ' Ex' : 'Unavailable'}</span>
+          <input name="${esc(k)}" id="rate-${keys.indexOf(k)}" type="number" step="any" min="0.0000000001" max="1000000000000" value="${esc(draft[k])}"></div>`).join('')}
       </div>
       <div class="bar">${btn('close','Cancel',null,'link')}${forward('Save prices')}</div>
     </form>`);
 }
 function historyDialog() {
+  refreshPrices();
+  invalidateIfChanged();
   showDialog('Craft history', state.history.length ? `
     ${budget()}
+    ${state.historical ? `<p>Historical plan · ${money(state.historical.input.budget,state.historical.input.unit)} budget.
+      ${state.plan ? 'The original quotes are included for reference.' : 'Settings changed. Compare again for current recommendations.'}</p>` : ''}
     ${state.history.map((r,i) => `<details><summary>${i+1}. ${esc(r.action)} · ${money(r.spent,r.unit)}</summary>
       <h3>Before</h3><pre>${esc(r.before.text || (r.before.base_name + ' · ilvl ' + r.before.item_level))}</pre>
       <h3>After</h3><pre>${esc(r.after.text)}</pre>
@@ -546,8 +772,14 @@ function historyDialog() {
     ${btn('export','Export plan and history','export')}` : '<p>Record a result from the plan to see your steps here. Export before closing this tab to keep a copy.</p>');
 }
 function exportPlan() {
+  refreshPrices();
+  invalidateIfChanged();
+  const input = planRequest();
   const snapshot = {patch:data.patch, revision:data.revision, league:data.league,
-    probabilityModel:state.lastRequest?.experimental ? "assumed_uniform" : "eligibility_only", market, input:state.lastRequest ?? planRequest(), plan:state.plan, history:state.history};
+    probabilityModel:input.experimental ? "assumed_uniform" : "eligibility_only",
+    market:currentMarket(),
+    item:state.item, input, remaining:remaining(input), plan:state.plan,
+    historicalPlan:state.historical ?? null, history:state.history};
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)], {type:'application/json'}));
   a.download = 'craftpath-plan.json';
@@ -555,13 +787,30 @@ function exportPlan() {
   setTimeout(() => URL.revokeObjectURL(a.href),1000);
 }
 
-function enterExecution(id) {
+function resultContext() {
+  const s = stepsFor(state.strategy)[state.actionIndex];
+  const start = executionItem();
+  return JSON.stringify([state.entry, state.config.unit, state.strategy, start.base_name, start.item_level,
+    state.strategy === 'partial' ? [state.config.partial_text,state.config.partial_price] : null,
+    state.strategy === 'scratch' ? state.config.base_price : null, s?.currency, s?.materials, s?.risks]);
+}
+function enterExecution(id, index = 0) {
   state.strategy = id;
-  state.actionIndex = 0;
-  state.performed = null;
+  state.actionIndex = index;
+  const context = resultContext();
+  if (state.resultContext !== context) {
+    state.resultContext = context;
+    state.performed = null;
+    state.result = state.paid = '';
+  }
   go(4);
 }
+const requiredError = 'Choose at least one required modifier.';
+function clearRequiredError() {
+  if ($('#error').textContent === requiredError && state.goals.some(g => g.status === 'required')) notice('');
+}
 function updateGoals(focusIndex) {
+  invalidateIfChanged();
   targets();
   filterMods();
   const controls = document.querySelectorAll('[data-goal]');
@@ -580,7 +829,7 @@ function boot() {
 function confirmNew(start) {
   showDialog('Start a new craft?', `
     <p>This clears your item, goals, budget, prices and history in this tab.</p>
-    ${state.plan ? btn('export','Export current plan','export') : ''}
+    ${state.plan || state.history.length ? btn('export','Export session','export') : ''}
     <div class="bar">${btn('close','Cancel')}${btn('confirm','Start new craft','plus','primary')}</div>`);
   $('[data-action=confirm]').onclick = () => {
     modal.close();
@@ -662,6 +911,7 @@ const actions = {
   refresh: () => run('Refreshing rates…', async () => {
     const draft = Object.fromEntries(new FormData($('#rates')));
     market = await api('market', {});
+    invalidatePlan();
     sources();
     priceDialog(draft);
     if (state.step >= 3) go(2);
@@ -682,8 +932,13 @@ document.addEventListener('input', ({target:el}) => {
     case 'level': state.level = el.value; break;
     case 'search': state.search = el.value; filterMods(); break;
     case 'side': state.side = el.value; filterMods(); break;
-    case 'action': state.actionIndex = Number(el.value); state.performed = null; go(4); $('#action').focus(); break;
-    case 'performed': state.performed = el.value; break;
+    case 'action': enterExecution(state.strategy,Number(el.value)); $('#action').focus(); break;
+    case 'performed':
+      if ((state.performed || state.strategy) && state.performed !== el.value) {
+        state.result = state.paid = $('#paid').value = $('#result-text').value = '';
+      }
+      state.performed = el.value;
+      break;
     case 'paid': state.paid = el.value; break;
     case 'result-text': state.result = el.value; break;
   }
@@ -692,12 +947,16 @@ document.addEventListener('input', ({target:el}) => {
     state.protected = [...document.querySelectorAll('[data-protect]:checked')].map(i => i.dataset.protect);
     el.nextElementSibling.textContent = el.checked ? 'Protect' : 'Sacrifice';
   }
-  if (goal != null) state.goals[goal].status = el.value;
+  if (goal != null) {
+    state.goals[goal].status = el.value;
+    clearRequiredError();
+  }
   if (roll != null) {
     if (!el.value) delete state.goals[roll].min_roll;
     else state.goals[roll].min_roll = Number(el.value);
   }
   if (el.form?.id === 'options') readOptions();
+  if (protect != null || goal != null || roll != null) invalidateIfChanged();
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
@@ -715,13 +974,14 @@ document.addEventListener('submit', e => {
           return notice('Too many goals for this base. It allows ' + sideCapacity(side) + ' ' + side.toLowerCase() + 'es.');
         }
       }
-      if (!state.goals.some(g => g.status === 'required')) return notice('Choose at least one required modifier.');
+      if (!state.goals.some(g => g.status === 'required')) return notice(requiredError);
       return go(2);
     case 'options': return run('Checking legal actions and costs…', plan);
     case 'result': return run('Checking the result and updating your plan…', replan);
     case 'rates': {
       const rates = new FormData(e.target);
       state.config.overrides = Object.fromEntries([...rates].filter(([,v]) => v).map(([k,v]) => [k,Number(v)]));
+      invalidateIfChanged();
       modal.close();
       sources();
       if (state.step >= 3) go(2);
@@ -729,7 +989,31 @@ document.addEventListener('submit', e => {
   }
 });
 boot();
-// Recheck the displayed age locally. Only a user request contacts the provider.
-setInterval(() => {
-  if (data && !task && staleMarket() && !$('#sources button')?.matches(':focus')) sources();
-}, 60000);
+// Only a user request contacts the provider. Preserve live result controls,
+// cursor and open material details when an estimate expires mid-entry.
+function refreshPrices() {
+  if (!data || task) return;
+  if (staleMarket() && !$('#sources button')?.textContent.includes('Stale')) {
+    sources();
+    if (modal.open && $('#rates')) {
+      $('#rates').insertAdjacentHTML('afterbegin', warning(['Stale prices. Enter a current rate instead.']));
+      document.querySelectorAll('.rates span').forEach(el => el.textContent = 'Stale');
+    }
+  }
+  if (!expireQuotes(state)) return;
+  if (state.step === 3) $('#stage').innerHTML = planView(state);
+  if (state.step === 4 && $('#step-info')) {
+    const page = document.createElement('div');
+    page.innerHTML = executeView();
+    const replacement = page.querySelector('#step-info');
+    const focused = $('#action')?.matches(':focus');
+    $('#step-info').querySelectorAll('details').forEach((detail,i) => {
+      replacement.querySelectorAll('details')[i].open = detail.open;
+    });
+    $('#step-info').replaceWith(replacement);
+    if (focused) $('#action').focus({preventScroll:true});
+  }
+}
+setInterval(refreshPrices, 1000);
+window.addEventListener('focus', refreshPrices);
+document.addEventListener('visibilitychange', refreshPrices);

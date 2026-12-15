@@ -384,6 +384,18 @@ def expire(t):
     display = t.l("#stage").inner_text()
     t.details["execution"] = display[:750]
     t.details["exported_quote"] = t.export()["plan"]["quotes"][EX]
+    snapshot = t.export()
+    assert not t.details["exported_quote"]["available"] and t.details["exported_quote"]["value"] is None
+    assert snapshot["historicalPlan"]["plan"]["quotes"][EX] == prior
+    assert snapshot["market"]["stale"] and DIV not in snapshot["market"]["prices"]
+    assert snapshot["market"]["quotes"][EX]["value"] == 1
+    assert not snapshot["market"]["quotes"][DIV]["available"]
+    assert snapshot["market"]["quotes"][DIV]["ex_per_currency"] is None
+    assert t.details["exported_quote"]["ex_per_unit"] is None
+    assert snapshot["plan"]["quotes"][DIV]["value"] == 1
+    partial = next(a for a in snapshot["plan"]["strategies"] if a["id"] == "partial")
+    assert partial["cost"] == 20 and partial["entry_with_step"] is None and "expired" in partial["status"]
+    assert all(s["cost"] is None and s["conditional"] for s in snapshot["plan"]["steps"] if EX in s["materials"])
     t.shot("expired", "Expired conversion · Frost Nock · 16 min later")
     t.click("[data-action=prices]")
     expect(t.l("#rates")).to_contain_text("Stale prices")
@@ -489,27 +501,42 @@ def pending(t):
 def tiny(t):
     t.compare()
     t.execute()
-    t.record(COLD, "0.00000000004")
+    before = t.export()
+    t.draft(COLD, "0.00000000004")
+    t.submit("result")
+    expect(t.l("#error")).to_contain_text("8 decimal places")
+    expect(t.l("#paid")).to_have_value("0.00000000004")
+    assert t.export() == before
+    t.record(COLD, "0.00000001")
     doc = t.export()
     t.details.update(history=doc["history"][0]["spent"], spent=doc["input"]["spent"])
-    assert t.details["spent"] == t.details["history"], "Positive accepted payment lost to rounding"
+    assert t.details["spent"] == t.details["history"] == .00000001
+    assert doc["plan"]["remaining"] == 99.99999999
+    expect(t.l(".budget")).to_contain_text("0.00000001 Div")
 
 
 def stale_export(t):
     t.compare()
     t.execute()
     t.record()
+    prior = t.export()
     t.back(2)
     t.l("#budget").fill("21")
     t.click("[data-action=history]")
     expect(t.l("dialog .budget")).to_contain_text("21 Div")
     t.details["history"] = t.l("dialog .budget").inner_text()
-    if not t.l("dialog [data-action=export]:enabled").count():
-        return
+    expect(t.l("dialog .budget")).to_contain_text("0.99 Div")
+    expect(t.l("dialog")).to_contain_text("Historical plan · 100 Div budget")
     snap = t.export(modal=True)
-    t.details.update(exported_budget=snap["plan"]["budget"], exported_remaining=snap["plan"]["remaining"])
-    assert snap["plan"]["budget"] == 21 or "previous" in t.l("dialog").inner_text().lower(), (
-        "History offers stale plan export without a previous-plan label")
+    t.details.update(exported_budget=snap["input"]["budget"], exported_remaining=snap["remaining"])
+    assert snap["plan"] is None and snap["input"] == dict(prior["input"], budget=21)
+    assert snap["item"] == prior["item"] and snap["history"] == prior["history"]
+    assert snap["input"]["spent"] == 20.01 and snap["remaining"] == .99
+    assert snap["historicalPlan"] == {"input": prior["input"], "plan": prior["plan"]}
+    assert prior["plan"]["budget"] == 100 and prior["plan"]["remaining"] == 79.99
+    t.page.keyboard.press("Escape")
+    t.plan()
+    assert t.export()["plan"]["remaining"] == .99
 
 
 def navigation(t):
@@ -575,6 +602,14 @@ def complete(t):
 
 
 def extra():
+    for fault in ("parse", "affix", "start", "step", "quote", "cost", "dps", "prepare", "render"):
+        yield "malformed/" + fault, 1440, malformed, (fault,)
+    for change in ("action", "strategy", "partial", "item", "manual", "denomination"):
+        yield "pending/" + change, 1440, draft_context, (change,)
+    for trigger in ("focus", "visibility", "open", "export"):
+        yield "expire/" + trigger, 1440, freshness, (trigger,)
+    for fn in (repeated, partial_dps):
+        yield fn.__name__, 1440, fn, ()
     for fn in (expire, provenance, pending, tiny, stale_export, navigation, warn, complete):
         yield fn.__name__, 1440, fn, ()
     for kind in ("partial", "scratch"):
@@ -679,6 +714,8 @@ def layout(t):
     t.submit("goal")
     expect(t.l("#error")).to_contain_text("required")
     t.click("[data-action=preset]")
+    expect(t.l("#error")).to_be_empty()
+    assert t.l('[data-goal]').evaluate_all("rows => rows.filter(e=>e.value==='required').length") == 5
     t.l(f"[data-protect={MANA}]").uncheck()
     expect(t.l(".item")).to_contain_text("Demon Needle")
     expect(t.l("[data-goal]")).to_have_count(6)
@@ -820,13 +857,25 @@ def contrast(t):
     border, field, panel, fg = colors
     t.details.update(colors=colors, border_panel=ratio(border, panel), field_panel=ratio(field, panel),
                      text_field=ratio(fg, field), border_field=ratio(border, field))
+    t.l("#raw").focus()
+    assert t.l("#raw").evaluate("e=>parseFloat(getComputedStyle(e).outlineWidth)>=3")
+    t.shot("field-focus", "Shared field boundary and focus")
     t.page.emulate_media(forced_colors="active")
     assert t.page.evaluate("matchMedia('(forced-colors: active)').matches")
     t.compare()
     t.execute()
     inspect(t, "high contrast", "#result [type=submit]", scan=False)
+    t.l("#paid").focus()
+    t.shot("forced", "Forced colors · payment focus")
+    t.record()
+    t.back(2)
+    t.page.emulate_media(forced_colors="none")
+    assert t.l("#unit").is_disabled()
+    assert t.l("#unit").evaluate("e=>getComputedStyle(e).borderStyle==='dashed'")
+    t.l("#budget").focus()
+    t.shot("locked", "Budget focus · locked currency after a payment")
     assert not t.details.get("overflow")
-    assert max(t.details["field_panel"], t.details["border_panel"]) >= 3, "Field boundary contrast below 3:1"
+    assert min(t.details["border_field"], t.details["border_panel"]) >= 3, "Field boundary contrast below 3:1"
 
 
 def visual_checks():
@@ -844,18 +893,57 @@ def verify_axe(t):
     assert len(SCANS) == 24 and not any(scan["violations"] for scan in SCANS)
 
 
-def malformed(t):
+def canonical(doc):
+    return {key: doc[key] for key in ("input", "item", "plan", "history", "remaining", "historicalPlan")}
+
+
+def malformed(t, fault="unexpected"):
     t.compare()
     t.execute()
     t.draft()
     before = t.export()
-    t.page.route("**/api/plan", lambda r: r.fulfill(status=200, json={"unexpected": 1}), times=1)
+    def inject(route):
+        response = route.fetch()
+        assert response.status == 200
+        obj = response.json()
+        if fault in ("unexpected", "parse"):
+            obj = {"unexpected": 1}
+        elif fault == "affix":
+            obj["matched"][0]["mod_id"] = None
+        elif fault == "start":
+            obj["starts"]["scratch"]["item_level"] = "82"
+        elif fault == "step":
+            obj["steps"][0]["materials"] = ["unquoted"]
+        elif fault == "quote":
+            obj["quotes"][EX]["retrieved_at"] = None
+        elif fault == "cost":
+            obj["steps"][0]["cost"] = 1
+        elif fault == "dps":
+            obj["dps_status"] = "complete"
+        route.fulfill(status=200, json=obj)
+
+    if fault in ("prepare", "render"):
+        # One-shot fault before the swap and after inserting the candidate.
+        t.page.evaluate("""phase => {
+          const stage = document.querySelector('#stage');
+          const method = phase === 'prepare' ? 'cloneNode' : 'replaceChildren';
+          const original = stage[method];
+          stage[method] = function(...args) {
+            delete stage[method];
+            original.apply(this,args);
+            throw new Error('Injected ' + phase);
+          };
+        }""", fault)
+    else:
+        endpoint = "parse-item" if fault in ("parse", "affix") else "plan"
+        t.page.route("**/api/" + endpoint, inject, times=1)
     with t.page.expect_response("**/api/parse-item") as response:
         t.submit("result")
     assert response.value.status == 200
     t.l("#error").wait_for()
     after = t.export()
-    t.shot("malformed", "Frost Nock · simulated malformed response · before retry")
+    if fault == "unexpected":
+        t.shot("malformed", "Frost Nock · simulated malformed response · before retry")
     t.details.update(alert=t.l("#error").inner_text(), records_after=len(after["history"]),
                      spent_after=after["input"]["spent"], plan_keys=list(after["plan"]))
     expect(t.l("#paid")).to_have_value("20.01")
@@ -864,7 +952,7 @@ def malformed(t):
     t.l(".strategy").first.wait_for()
     retry = t.export()
     t.details.update(records_retry=len(retry["history"]), spent_retry=retry["input"]["spent"])
-    assert before == after and retry["input"]["spent"] == 20.01 and len(retry["history"]) == 1, (
+    assert canonical(before) == canonical(after) and retry["input"]["spent"] == 20.01 and len(retry["history"]) == 1, (
         "HTTP 200 wrong-shape response committed state before rendering failed")
 
 
@@ -877,10 +965,116 @@ def mixed(t):
     t.plan()
     quotes = t.export()["plan"]["quotes"]
     assert quotes[EX]["provenance"] == "derived" and quotes["Orb of Transmutation"]["provenance"] == "manual"
-    cards = t.l(".strategy").all_inner_texts()
+    cards = {kind: t.l(f'[data-strategy="{kind}"]').inner_text().lower() for kind in ("partial", "scratch")}
     t.details.update(footer=t.l("#sources").inner_text(), cards=cards)
-    assert "manual" in cards[-1].lower() and any(x in cards[1].lower() for x in ["provider", "ninja", "derived"]), (
-        "Global footer does not disambiguate derived versus manual opening commitments")
+    assert "20.01 div" in cards["partial"] and "derived" in cards["partial"] and "manual" not in cards["partial"]
+    assert "10.05 div" in cards["scratch"] and "transmutation via manual" in cards["scratch"]
+    for card in cards.values():
+        assert "user-entered ask" in card and "divine orb via poe.ninja" in card and "15 min" in card
+    t.age = 901
+    t.page.clock.fast_forward(901000)
+    expect(t.l('[data-strategy="scratch"]')).to_contain_text("Quote expired")
+    assert t.export()["plan"]["quotes"]["Orb of Transmutation"]["value"] is None
+
+
+def draft_context(t, change):
+    t.compare()
+    t.execute()
+    t.draft()
+    if change == "action":
+        t.l("#action").select_option(index=1)
+    elif change in ("strategy", "manual"):
+        t.back(3)
+        if change == "strategy":
+            t.execute("scratch")
+        else:
+            t.click("[data-action=track]")
+            expect(t.l("#paid")).to_have_value("")
+            expect(t.l("#result-text")).to_have_value("")
+            t.l("#performed").fill("Bought listing")
+            t.draft()
+            t.l("#performed").fill("Another action")
+    else:
+        if change == "item":
+            t.back(0)
+            t.l("#raw").fill(QUIVER.replace("Demon Needle", "New Needle"))
+            t.submit("start")
+            t.submit("goal")
+        else:
+            t.back(2)
+            if change == "partial":
+                t.l("#partial").fill(PARTIAL.replace("Frost Nock", "New Nock"))
+            else:
+                t.l("#unit").select_option(EX)
+        t.plan()
+        t.click("[data-action=execute][data-id=partial]")
+    expect(t.l("#paid")).to_have_value("")
+    expect(t.l("#result-text")).to_have_value("")
+    assert not t.export()["history"]
+
+
+def freshness(t, trigger):
+    t.setup()
+    t.constraints()
+    manual = trigger == "export"
+    if manual:
+        t.click("[data-action=prices]")
+        t.l('#rates [name="Orb of Transmutation"]').fill("5")
+        t.l('#rates [name="Divine Orb"]').fill("100")
+        t.submit("rates")
+    t.plan()
+    if trigger != "open":
+        t.execute()
+        t.draft()
+    t.age = 901
+    # Jump wall time without firing interval callbacks.
+    t.page.clock.set_fixed_time(STAMP.timestamp() + 901)
+    if trigger == "open":
+        t.execute()
+    elif trigger == "focus":
+        t.page.evaluate("window.dispatchEvent(new Event('focus'))")
+    elif trigger == "visibility":
+        t.page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    expect(t.l("#step-info")).to_contain_text("Step cost · " + ("0.01 Div" if manual else "Unknown"))
+    snap = t.export()
+    quotes = snap["plan"]["quotes"]
+    assert quotes[EX]["value"] == (.01 if manual else None) and quotes[DIV]["value"] == 1
+    assert quotes["Orb of Transmutation"]["value"] == (.05 if manual else None)
+    assert quotes["Chaos Orb"]["value"] is None
+    assert snap["historicalPlan"]["plan"]["quotes"]["Chaos Orb"]["value"] == .02
+    if trigger != "open":
+        expect(t.l("#paid")).to_have_value("20.01")
+        expect(t.l("#result-text")).to_have_value(COLD)
+    t.record()
+    assert t.export()["history"][0]["spent"] == 20.01
+
+
+def repeated(t):
+    t.compare()
+    for _ in range(2):
+        t.click("[data-action=track]")
+        t.l("#performed").fill("Paid for identical result")
+        t.record(COLD, "0.1")
+    doc = t.export()
+    assert [r["spent"] for r in doc["history"]] == [.1, .1]
+    assert doc["input"]["spent"] == .2 and doc["remaining"] == 99.8
+
+
+def partial_dps(t):
+    from examples import BOW
+    text = "\n".join(line for line in BOW.splitlines() if not line.startswith("Physical Damage:"))
+    t.l("#raw").fill(text)
+    t.submit("start")
+    expect(t.l(".item")).to_contain_text("Weapon DPS · Partial")
+    expect(t.l(".item")).to_contain_text("Total unavailable")
+    t.click("[data-action=preset]")
+    t.submit("goal")
+    t.plan()
+    expect(t.l(".item")).to_contain_text("Total unavailable")
+    doc = t.export()
+    for obj in (doc["item"], doc["plan"]):
+        assert obj["dps_status"] == "partial" and obj["dps"]["total"] is None
+        assert obj["dps"]["elemental"] == 77.28
 
 
 def combo(t):
