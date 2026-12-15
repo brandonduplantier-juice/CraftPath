@@ -55,6 +55,14 @@ jobs:
             core) python -m qa.core.run --output audit-output/results.json ;;
             journey) python -m qa.journey.run ;;
           esac
+      - name: Check transformed-base warning independently
+        if: ${{ !cancelled() && matrix.suite == 'inventory' }}
+        env:
+          QA_INVENTORY_OUT: audit-output
+        run: python -m qa.inventory.warning
+      - name: Verify zoomed pointer input independently
+        if: ${{ !cancelled() && matrix.suite == 'journey' }}
+        run: python -m qa.journey.pointer
       - name: Preserve runner results including failures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

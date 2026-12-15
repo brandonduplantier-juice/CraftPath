@@ -1,0 +1,141 @@
+{
+  "application": "caa8c5d50ffc9f620da6b043db386de955ae73e7",
+  "tree": "9c0fd130cd371b7eb1bea3786891df08a14e8cd5",
+  "data": "3d6df1a6600976d50131baa5698e606f31e51db5",
+  "currency_outcomes": "simulations",
+  "verdict": "hold",
+  "primary_cases": {
+    "inventory_api": {
+      "discovered": 6163,
+      "attempted": 6163,
+      "passed": 6092,
+      "failed": 71,
+      "blocked": 0,
+      "not_run": 0
+    },
+    "inventory_browser": {
+      "discovered": 67,
+      "attempted": 67,
+      "passed": 67,
+      "failed": 0,
+      "blocked": 0,
+      "not_run": 0
+    },
+    "transformed_browser": {
+      "discovered": 1,
+      "attempted": 1,
+      "passed": 0,
+      "failed": 1,
+      "blocked": 0,
+      "not_run": 0
+    },
+    "rules": {
+      "discovered": 5352,
+      "attempted": 5352,
+      "passed": 5330,
+      "failed": 22,
+      "blocked": 0,
+      "not_run": 0
+    },
+    "core": {
+      "discovered": 173,
+      "attempted": 173,
+      "passed": 161,
+      "failed": 12,
+      "blocked": 0,
+      "not_run": 0
+    },
+    "journey_edge": {
+      "discovered": 43,
+      "attempted": 43,
+      "passed": 36,
+      "failed": 7,
+      "blocked": 0,
+      "not_run": 0
+    }
+  },
+  "total_primary_cases": {
+    "discovered": 11799,
+    "attempted": 11799,
+    "passed": 11686,
+    "failed": 113,
+    "blocked": 0,
+    "not_run": 0
+  },
+  "core_by_group": {
+    "api": {
+      "pass": 33
+    },
+    "budget": {
+      "pass": 37,
+      "fail": 2
+    },
+    "dps": {
+      "pass": 4,
+      "fail": 4
+    },
+    "model": {
+      "pass": 34
+    },
+    "mutation": {
+      "pass": 3
+    },
+    "paste": {
+      "pass": 16,
+      "fail": 4
+    },
+    "performance": {
+      "pass": 5
+    },
+    "price": {
+      "pass": 29,
+      "fail": 2
+    }
+  },
+  "additional_browser_runs": {
+    "chrome": {
+      "discovered": 43,
+      "attempted": 43,
+      "passed": 36,
+      "failed": 7,
+      "blocked": 0,
+      "not_run": 0
+    },
+    "firefox": {
+      "discovered": 43,
+      "attempted": 9,
+      "passed": 9,
+      "failed": 0,
+      "blocked": 0,
+      "not_run": 34
+    },
+    "webkit": {
+      "discovered": 43,
+      "attempted": 9,
+      "passed": 9,
+      "failed": 0,
+      "blocked": 0,
+      "not_run": 34
+    }
+  },
+  "separate_manual_observation": "J08",
+  "blocked_followups": [],
+  "missing_guided_pools": [],
+  "restricted_pools": [
+    "claw",
+    "flail",
+    "one_hand_axe",
+    "two_hand_axe"
+  ],
+  "untested_live": [
+    "real crafting or trade",
+    "spawn weights",
+    "real price of finished listings",
+    "native assistive technologies",
+    "physical devices"
+  ],
+  "additional_pointer_probes": {
+    "Edge": "pass",
+    "Chrome": "pass"
+  }
+}

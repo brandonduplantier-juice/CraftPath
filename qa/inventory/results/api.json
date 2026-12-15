@@ -1,0 +1,513 @@
+{
+  "application": "caa8c5d50ffc9f620da6b043db386de955ae73e7",
+  "totals": {
+    "indexes": {
+      "pass": 1
+    },
+    "metadata_restricted": {
+      "pass": 72
+    },
+    "create_restricted": {
+      "pass": 72
+    },
+    "import_restricted": {
+      "pass": 72
+    },
+    "withheld": {
+      "pass": 72
+    },
+    "metadata_available": {
+      "pass": 1438
+    },
+    "create_available": {
+      "pass": 1438
+    },
+    "import_available": {
+      "pass": 1438
+    },
+    "special_full": {
+      "pass": 10
+    },
+    "transformed": {
+      "fail": 1,
+      "pass": 505
+    },
+    "reference_only": {
+      "pass": 332
+    },
+    "shared_unique": {
+      "pass": 2
+    },
+    "catalog": {
+      "pass": 67
+    },
+    "essence_tier_consistency": {
+      "fail": 66,
+      "pass": 1
+    },
+    "workflow": {
+      "pass": 63
+    },
+    "full_protected": {
+      "pass": 63
+    },
+    "full_risk": {
+      "pass": 63
+    },
+    "group": {
+      "pass": 63
+    },
+    "fractured": {
+      "pass": 63
+    },
+    "impossible": {
+      "pass": 63
+    },
+    "crafted": {
+      "pass": 63
+    },
+    "desecrated": {
+      "pass": 63
+    },
+    "forgemark": {
+      "pass": 63
+    },
+    "guided": {
+      "pass": 4
+    },
+    "lab": {
+      "fail": 4
+    },
+    "quiver_essence": {
+      "pass": 1
+    }
+  },
+  "failures": [
+    {
+      "check": "transformed",
+      "key": "Runefather's Grasping Mail",
+      "detail": "AssertionError: []",
+      "line": 215
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "amulet",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 4})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "belt",
+      "detail": "AssertionError: Counter({'tier_too_low': 10, 'source_withheld': 10})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "body_dex",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 6})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "body_dex_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 6})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "body_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 6})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "body_str",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 6})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "body_str_dex",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 6})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "body_str_dex_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 6})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "body_str_dex_int_ring",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 6})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "body_str_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 6})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "boots_dex",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "boots_dex_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "boots_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "boots_str",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "boots_str_dex",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "boots_str_dex_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "boots_str_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "bow",
+      "detail": "AssertionError: Counter({'tier_too_low': 10})",
+      "line": 97
+    },
+    {
+      "check": "lab",
+      "key": "claw",
+      "detail": "AssertionError: {'input': {'base': 'claw', 'prefixes': ['LocalIncreasedPhysicalDamagePercent1'], 'item_level': 82, 'prices': {'White Base': 1, 'Orb of Transmutation': 1}, 'experimental': True}, 'status': 'ok', 'cost': 34.99999999999994, 'msg': 'Experimental model. Example branch only. Initial base excluded.'}",
+      "line": 203
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "crossbow",
+      "detail": "AssertionError: Counter({'tier_too_low': 10})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "crossbow_cannon",
+      "detail": "AssertionError: Counter({'tier_too_low': 10})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "dagger",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "flail",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "lab",
+      "key": "flail",
+      "detail": "AssertionError: {'input': {'base': 'flail', 'prefixes': ['LocalIncreasedPhysicalDamagePercent1'], 'item_level': 82, 'prices': {'White Base': 1, 'Orb of Transmutation': 1}, 'experimental': True}, 'status': 'ok', 'cost': 36.99999999999993, 'msg': 'Experimental model. Example branch only. Initial base excluded.'}",
+      "line": 203
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "focus",
+      "detail": "AssertionError: Counter({'tier_too_low': 12, 'source_withheld': 2})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "gloves_dex",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "gloves_dex_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "gloves_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "gloves_str",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "gloves_str_dex",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "gloves_str_dex_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "gloves_str_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "helmet_dex",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 1})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "helmet_dex_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 1})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "helmet_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 1})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "helmet_str",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 1})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "helmet_str_dex",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 1})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "helmet_str_dex_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 1})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "helmet_str_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 11, 'source_withheld': 1})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "one_hand_axe",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "lab",
+      "key": "one_hand_axe",
+      "detail": "AssertionError: {'input': {'base': 'one_hand_axe', 'prefixes': ['LocalIncreasedPhysicalDamagePercent1'], 'item_level': 82, 'prices': {'White Base': 1, 'Orb of Transmutation': 1}, 'experimental': True}, 'status': 'ok', 'cost': 34.99999999999994, 'msg': 'Experimental model. Example branch only. Initial base excluded.'}",
+      "line": 203
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "one_hand_mace",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "one_hand_sword",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "quarterstaff",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "quiver",
+      "detail": "AssertionError: Counter({'source_withheld': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "ring",
+      "detail": "AssertionError: Counter({'tier_too_low': 10, 'source_withheld': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "sceptre",
+      "detail": "AssertionError: Counter({'tier_too_low': 2})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "shield_dex",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 2})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "shield_str",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 2})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "shield_str_dex",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 2})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "shield_str_int",
+      "detail": "AssertionError: Counter({'tier_too_low': 9, 'source_withheld': 2})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "spear",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "staff",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "staff_chaos",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "staff_cold",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "staff_fire",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "staff_lightning",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "staff_physical",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "talisman",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "trap",
+      "detail": "AssertionError: Counter({'tier_too_low': 9})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "two_hand_axe",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "lab",
+      "key": "two_hand_axe",
+      "detail": "AssertionError: {'input': {'base': 'two_hand_axe', 'prefixes': ['LocalIncreasedPhysicalDamagePercent1'], 'item_level': 82, 'prices': {'White Base': 1, 'Orb of Transmutation': 1}, 'experimental': True}, 'status': 'ok', 'cost': 34.99999999999994, 'msg': 'Experimental model. Example branch only. Initial base excluded.'}",
+      "line": 203
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "two_hand_mace",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "two_hand_sword",
+      "detail": "AssertionError: Counter({'tier_too_low': 11})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "wand",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "wand_chaos",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "wand_cold",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "wand_fire",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "wand_lightning",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    },
+    {
+      "check": "essence_tier_consistency",
+      "key": "wand_physical",
+      "detail": "AssertionError: Counter({'tier_too_low': 5})",
+      "line": 97
+    }
+  ]
+}

@@ -20,6 +20,11 @@ def main():
     out = Path(os.environ.get("QA_INVENTORY_OUT") or HERE / "results")
     out.mkdir(exist_ok=True, parents=True)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    candidate = os.getenv("CANDIDATE", "caa8c5d50ffc9f620da6b043db386de955ae73e7")
+    if subprocess.run(["git", "diff", "--quiet", candidate, "--", ".", ":(exclude)qa/**",
+                       ":(exclude).github/workflows/qa-candidate.yml"]).returncode == 0:
+        revision = candidate
+    print("Application revision", revision)
     tokens = [args.pool] if args.pool else sorted(INDEX)
     failed = False
     if args.only != "browser":
@@ -40,7 +45,7 @@ def main():
             row = matrix.setdefault(token, dict(status="blocked", kind="unexecuted"))
             totals[row["kind"] + "_" + row["status"]] += 1
             failed |= row["status"] != "pass"
-        report = dict(head=revision, viewport=[1440, 960], channel=os.getenv("CRAFTPATH_BROWSER", "chromium"),
+        report = dict(application=revision, viewport=[1440, 960], channel=os.getenv("CRAFTPATH_BROWSER", "chromium"),
                       totals=totals, pools=matrix)
         (out / "browser.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
         print("Browser", dict(totals))

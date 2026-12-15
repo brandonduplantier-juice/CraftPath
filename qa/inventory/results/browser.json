@@ -1,0 +1,936 @@
+{
+  "application": "caa8c5d50ffc9f620da6b043db386de955ae73e7",
+  "viewport": [
+    1440,
+    960
+  ],
+  "channel": "msedge",
+  "totals": {
+    "workflow_pass": 63,
+    "restriction_pass": 4
+  },
+  "pools": {
+    "amulet": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Amber Amulet"
+    },
+    "belt": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Double Belt"
+    },
+    "body_dex": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Adorned Coat"
+    },
+    "body_dex_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Anchorite Garb"
+    },
+    "body_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Adherent's Raiment"
+    },
+    "body_str": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Abyssal Cuirass"
+    },
+    "body_str_dex": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Ancestral Mail"
+    },
+    "body_str_dex_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Garment"
+    },
+    "body_str_dex_int_ring": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Grasping Mail"
+    },
+    "body_str_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Bearskin Mantle"
+    },
+    "boots_dex": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Bound Boots"
+    },
+    "boots_dex_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Bladed Shoes"
+    },
+    "boots_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Bangled Sandals"
+    },
+    "boots_str": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Bronze Greaves"
+    },
+    "boots_str_dex": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Bastion Sabatons"
+    },
+    "boots_str_dex_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Grand Cuisses"
+    },
+    "boots_str_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Adherent Leggings"
+    },
+    "bow": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Runeforged Dualstring Bow"
+    },
+    "claw": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "withheld"
+      ],
+      "detail": "",
+      "kind": "restriction",
+      "base": "Arced Claw"
+    },
+    "crossbow": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Alloy Crossbow"
+    },
+    "crossbow_cannon": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Trarthan Cannon"
+    },
+    "dagger": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Bloodletting Dagger"
+    },
+    "flail": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "withheld"
+      ],
+      "detail": "",
+      "kind": "restriction",
+      "base": "Abyssal Flail"
+    },
+    "focus": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Antler Focus"
+    },
+    "gloves_dex": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Barbed Bracers"
+    },
+    "gloves_dex_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Adorned Wraps"
+    },
+    "gloves_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Adorned Gloves"
+    },
+    "gloves_str": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Ancient Mitts"
+    },
+    "gloves_str_dex": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Blacksteel Gauntlets"
+    },
+    "gloves_str_dex_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Grand Manchettes"
+    },
+    "gloves_str_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Adherent Cuffs"
+    },
+    "helmet_dex": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Corsair Cap"
+    },
+    "helmet_dex_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Avian Mask"
+    },
+    "helmet_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Ancestral Tiara"
+    },
+    "helmet_str": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Commander Greathelm"
+    },
+    "helmet_str_dex": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Brimmed Helm"
+    },
+    "helmet_str_dex_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Grand Visage"
+    },
+    "helmet_str_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Archon Crown"
+    },
+    "one_hand_axe": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "withheld"
+      ],
+      "detail": "",
+      "kind": "restriction",
+      "base": "Bandit Hatchet"
+    },
+    "one_hand_mace": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Akoyan Club"
+    },
+    "one_hand_sword": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Broadsword"
+    },
+    "quarterstaff": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Aegis Quarterstaff"
+    },
+    "quiver": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Primed Quiver"
+    },
+    "ring": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Ruby Ring"
+    },
+    "sceptre": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Aromatic Sceptre"
+    },
+    "shield_dex": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Aegis Buckler"
+    },
+    "shield_str": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Aged Tower Shield"
+    },
+    "shield_str_dex": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Aureate Targe"
+    },
+    "shield_str_int": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Blacksteel Crest Shield"
+    },
+    "spear": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Akoyan Spear"
+    },
+    "staff": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Chiming Staff"
+    },
+    "staff_chaos": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Rending Staff"
+    },
+    "staff_cold": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Gelid Staff"
+    },
+    "staff_fire": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Ashen Staff"
+    },
+    "staff_lightning": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Paralysing Staff"
+    },
+    "staff_physical": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Druidic Staff"
+    },
+    "talisman": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Alpha Talisman"
+    },
+    "trap": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Amphora Trap"
+    },
+    "two_hand_axe": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "withheld"
+      ],
+      "detail": "",
+      "kind": "restriction",
+      "base": "Arched Greataxe"
+    },
+    "two_hand_mace": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Anvil Maul"
+    },
+    "two_hand_sword": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Ancestral Sword"
+    },
+    "wand": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Acrid Wand"
+    },
+    "wand_chaos": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Primordial Wand"
+    },
+    "wand_cold": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Frigid Wand"
+    },
+    "wand_fire": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Searing Wand"
+    },
+    "wand_lightning": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Galvanic Wand"
+    },
+    "wand_physical": {
+      "version": "159.0.4402.55",
+      "status": "pass",
+      "completed": [
+        "goals",
+        "Orb of Transmutation",
+        "Regal Orb",
+        "Exalted Orb",
+        "export"
+      ],
+      "detail": "",
+      "kind": "workflow",
+      "base": "Bone Wand"
+    }
+  }
+}

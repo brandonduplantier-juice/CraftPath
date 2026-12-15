@@ -140,6 +140,8 @@ class Case:
 
     def shot(self, label, caption, full=True):
         p = self.page
+        if os.getenv("JOURNEY_SHOTS") == "0":
+            return
         p.wait_for_load_state("networkidle")
         p.evaluate("document.fonts.ready")
         assert not self.l("#cancel:visible, #dialog-cancel:visible").count()
@@ -301,6 +303,7 @@ def changes(t, field):
     elif field in ("item", "level", "base"):
         expect(t.l(".item")).to_contain_text(new)
 
+
 def launch():
     for m in ["validation", "timeout", "cancel", "disconnect", "double", "late"]:
         yield f"transaction/{m}", 1440, transaction, (m,)
@@ -374,7 +377,8 @@ def expire(t):
     t.page.clock.fast_forward(961000)
     expect(t.l("#sources")).to_contain_text("Stale")
     t.details["footer"] = t.l("#sources").inner_text()
-    t.details["execution"] = t.l("#stage").inner_text()[:600]
+    display = t.l("#stage").inner_text()
+    t.details["execution"] = display[:750]
     t.details["exported_quote"] = t.export()["plan"]["quotes"][EX]
     t.shot("expired", "Expired conversion · Frost Nock · 16 min later")
     t.click("[data-action=prices]")
@@ -385,7 +389,7 @@ def expire(t):
     t.execute()
     expect(t.l("#stage")).to_contain_text("Step cost · Unknown")
     t.details["after_recompute"] = t.export()["plan"]["quotes"][EX]
-    screen = t.details["execution"].lower()
+    screen = display.lower()
     assert "0.01 div" not in screen or "stale" in screen or "expired" in screen, (
         "Expired conversion still priced as current in execution")
 
@@ -471,6 +475,10 @@ def pending(t):
     t.execute("scratch")
     t.details.update(unit=t.l("#paid").locator("..").inner_text(), payment=t.l("#paid").input_value(),
                      item=t.l("#result-text").input_value(), action=t.l("#performed").input_value())
+    if t.details["payment"] and t.details["item"]:
+        t.submit("result")
+        t.l(".strategy").first.wait_for()
+        t.details["record"] = t.export()["history"][0]
     assert not t.details["payment"] and not t.details["item"], "Draft carried across strategy and currency change"
 
 
@@ -598,7 +606,7 @@ Gain 5 Mana per enemy killed"""
     expect(t.l(".item")).to_contain_text("Silent Fang")
     expect(t.l("#stage .risk")).to_contain_text("irreversible")
     expect(t.l("#stage .warning").filter(has_text="Gain 5 Mana")).to_be_visible()
-    t.details["warning"] = t.l("#stage").inner_text()[:550]
+    t.details["warning"] = t.l("#stage").inner_text()[:650]
 
 
 def axe(t, view):
@@ -829,9 +837,7 @@ def visual_checks():
 
 def verify_axe(t):
     t.details["scans"] = len(SCANS)
-    assert SCANS and not any(scan["violations"] for scan in SCANS)
-
-
+    assert len(SCANS) == 24 and not any(scan["violations"] for scan in SCANS)
 
 
 def malformed(t):
@@ -845,6 +851,7 @@ def malformed(t):
     assert response.value.status == 200
     t.l("#error").wait_for()
     after = t.export()
+    t.shot("malformed", "Frost Nock · simulated malformed response · before retry")
     t.details.update(alert=t.l("#error").inner_text(), records_after=len(after["history"]),
                      spent_after=after["input"]["spent"], plan_keys=list(after["plan"]))
     expect(t.l("#paid")).to_have_value("20.01")
@@ -893,8 +900,8 @@ def zoom(t):
         t.details["zoom"] = t.page.evaluate("visualViewport.scale")
         assert t.details["zoom"] == 2
         t.draft()
-        t.l("#result button[type=submit]").scroll_into_view_if_needed()
-        t.submit("result")
+        button = t.l("#result button[type=submit]")
+        button.press("Enter")
         expect(t.l(".budget")).to_contain_text("79.99 Div")
     finally:
         cdp.detach()

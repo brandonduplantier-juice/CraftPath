@@ -92,6 +92,8 @@ def essence_tiers(token, row):
             if not set(row["registry"]).intersection(reachable):
                 bad[m["id"] + "|" + tier] = "source_withheld" if reachable else "tier_too_low"
     row.update(advertised_tiers=count, unsupported_tiers=bad)
+    if not count:
+        assert not ceilings, "Review a newly empty Essence inventory"
     assert not bad, Counter(bad.values())
 
 
@@ -219,6 +221,22 @@ def reference(name):
         assert "supported exact base" in result["error"]
 
 
+def shared_unique(name):
+    item = api("parse-item", dict(text=f"Rarity: Unique\nExcluded Example\n{name}\nItem Level: 82"))
+    assert not item["safe"] and "Use Normal, Magic or Rare" in item["note"]
+
+
+def withheld_name(name, token, status):
+    target = EXPECTED["pools"][token]["sample"]["Prefix"][0]
+    request = dict(base_name=name, item_level=82, goals=goals([("Prefix", target)]))
+    if status == "unconfirmed":
+        error = api("plan", request, 400)["error"]
+        assert "unconfirmed" in error
+    else:
+        result = api("plan", request)
+        assert not result["steps"] and result["warnings"]
+
+
 def exercise_api(out, tokens, revision):
     totals, errors = defaultdict(Counter), []
 
@@ -271,14 +289,18 @@ def exercise_api(out, tokens, revision):
                 row["transformed"] = check("transformed", name, transformation, name, t)
             if b["prefix_delta"] or b["suffix_delta"]:
                 row["special_full"] = check("special_full", name, full, t, name, False)
+        else:
+            row["withheld"] = check("withheld", name, withheld_name, name, t, status)
         names[name] = row
     references = {}
     if set(tokens) == set(INDEX):
         for item in archive.values():
             name = item["name"]
             if name not in references:
-                result = "shared catalog name" if name in BASES else check("reference_only", name, reference, name)
-                references[name] = dict(item_class=item["type"], result=result)
+                shared = name in BASES
+                result = (check("shared_unique", name, shared_unique, name) if shared else
+                          check("reference_only", name, reference, name))
+                references[name] = dict(item_class=item["type"], shared=shared, result=result)
     pool_rows = {}
     for token in tokens:
         spec = EXPECTED["pools"][token]
@@ -303,6 +325,6 @@ def exercise_api(out, tokens, revision):
     print("API", json.dumps(totals))
     print("Failures", len(errors), errors[:3])
     for key, result in (("items", names), ("pools", pool_rows), ("reference", references),
-                        ("api", dict(head=revision, totals=totals, failures=errors))):
+                        ("api", dict(application=revision, totals=totals, failures=errors))):
         (out / (key + ".json")).write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
     return bool(errors)
