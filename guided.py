@@ -3,7 +3,8 @@ from functools import lru_cache
 from math import inf
 
 from catalog import table, bases, pool
-from crafting_rules import PATCH, ORB, EXTRAS, OMENS, UNSUPPORTED, candidates, marks, methods, utility
+from crafting_rules import (PATCH, ORB, EXTRAS, OMENS, UNSUPPORTED, FORGEMARK_MAX_ITEM_LEVEL,
+                            candidates, marks, methods, utility)
 from examples import QUIVER, BOW, PARTIAL, PRESETS
 from item_parser import import_item, limits, _norm
 from prices import LEAGUE, quotes
@@ -202,6 +203,15 @@ def plan_item(body):
         blocked.add("Exalted Orb requires an open slot.")
     if state and any(a.fractured for a in state.affixes):
         blocked.add("An existing fracture prevents ordinary Forgemarks.")
+    if state:
+        for mark in marks(state.item_class):
+            maximum = FORGEMARK_MAX_ITEM_LEVEL.get(mark)
+            if mark not in allowed:
+                continue
+            if maximum is None:
+                blocked.add(mark + " is withheld until its full usage restrictions are verified.")
+            elif state.item_level > maximum:
+                blocked.add(f"{mark} supports item level {maximum} or below; this item is level {state.item_level}.")
     if state and any(a.mod_id == "GlobalProjectileSkillGemLevel1" and not a.fractured for a in state.affixes):
         warnings.append("Protect +1 Projectile Skills. Random removal can lose this valuable suffix.")
     if state and state.has_crafted():

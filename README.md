@@ -30,7 +30,7 @@ Open [the planner](http://127.0.0.1:5000/). No login, game credentials or networ
 
 ### Ice Shot quiver
 
-Choose **Ice Shot quiver** to load Demon Needle, a level 82 Serrated Quiver. Three prefixes and three suffixes are occupied. Keep +1 Projectile Skills protected. Mana on kill, critical chance and projectile levels are all suffixes. Only mark mana expendable if its loss is acceptable. Compare a targeted Iron Forgemark against keeping the item. A miss can permanently lock an unwanted roll. There is no guaranteed attack speed recipe.
+Choose **Ice Shot quiver** to load Demon Needle, a level 82 Serrated Quiver. Three prefixes and three suffixes are occupied. Keep +1 Projectile Skills protected. Mana on kill, critical chance and projectile levels are all suffixes. Only mark mana expendable if its loss is acceptable. Crimson Iron cannot be used above item level 64. Higher-tier Forgemark execution is withheld until complete usage restrictions are verified. Compare keeping this item with finishing a partial Primed Quiver. There is no guaranteed attack speed recipe.
 
 For a replacement, compare an ilvl 82+ Primed Quiver with a 7–10% attack speed implicit. Look for +1 Projectile Skills and a 14–16% attack speed suffix already present. Paste the partial listing to see whether it still has room for cold damage, bow damage and projectile speed. The example budget is 100 Divine. The historical 20 Divine ask for Demon Needle is not a current quote or a sale.
 

@@ -23,6 +23,12 @@ for family in UPGRADES:
 IRON = ("Crimson Iron", "Sanguine Iron", "Sovereign Iron")
 HIDE = ("Scarlet Hide", "Incurable Hide", "Undying Hide")
 GOLD = ("Vermilion Gold", "Auric Gold", "Eternal Gold")
+# GGG's Full Release page exposes these limits in the item tooltips under
+# "Reforge Your Items". A maximum ITEM level is separate from a minimum
+# MODIFIER level. Abbreviated currency descriptions omit the former.
+# Keep higher-tier materials reference-only until their full eligibility is
+# verified; a drop level or an omitted cap does not establish a usage rule.
+FORGEMARK_MAX_ITEM_LEVEL = {IRON[0]: 64, HIDE[0]: 64, GOLD[0]: 64}
 OMENS = {"Omen of " + hand + " " + kind: (family, side)
          for hand, side in (("Sinistral", "Prefix"), ("Dextral", "Suffix"))
          for kind, family in (("Coronation", "Regal"), ("Exaltation", "Exalted"),
@@ -34,6 +40,8 @@ UNSUPPORTED = {
     "Desecration": "Full slots risk random removal. Reveal and Omen interactions are unverified.",
     "Upgrading Forgemark": "Acts 1 and 2 only, item level at most 35. Campaign context is unknown.",
     "Bloodmark": "Exclusive Bloodforged pool unavailable.",
+    "Greater/Perfect Forgemark": "Full material usage restrictions are unverified. "
+        "Minimum modifier levels and drop levels do not establish item eligibility; execution is withheld.",
 }
 EXTRAS = ("Orb of Annulment", "Orb of Alchemy", "Divine Orb", "Fracturing Orb")
 
@@ -136,6 +144,9 @@ def candidates(item: ItemState):
             if target.crafted:
                 continue
             for mark, floor in zip(marks(item.item_class), (0, *FLOORS["Forgemark"])):
+                maximum = FORGEMARK_MAX_ITEM_LEVEL.get(mark)
+                if maximum is None or item.item_level > maximum:
+                    continue
                 rows = additions(item.without(target), floor)
                 if rows:
                     yield Option(mark, f"Select only “{target.line}”. Apply the mark, then use the Reforging Bench. "

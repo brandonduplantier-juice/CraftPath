@@ -65,6 +65,7 @@ def check(browser, origin, width):
     loc("#partial_price").fill("20")
     loc("[data-action=prices]").first.click()
     loc('#rates [name="Divine Orb"]').fill("150")
+    # A cheap price must not make the ilvl-64 currency legal on Demon Needle.
     loc('#rates [name="Crimson Iron"]').fill("30")
     submit("rates")
     submit("options")
@@ -72,23 +73,28 @@ def check(browser, origin, width):
     expect(loc("#stage")).to_contain_text("Over budget")
     expect(loc("#stage")).to_contain_text("No seventh")
     screen("comparison")
-    loc("[data-action=execute][data-id=modify]").click()
-    expect(loc("#performed")).to_have_value("Crimson Iron")
-    expect(loc("#stage")).to_contain_text("permanently fractured")
-    expect(loc("#stage")).to_contain_text("0.2 Div")
+    expect(loc("[data-action=execute][data-id=modify]")).to_have_count(0)
+    expect(loc("#stage")).to_contain_text("Crimson Iron supports item level 64 or below")
+    loc("[data-action=execute][data-id=partial]").click()
+    expect(loc("#performed")).to_have_value("Exalted Orb")
+    expect(loc("#stage")).to_contain_text("Frost Nock")
+    assert loc("#action option").filter(has_text="Crimson Iron").count() == 0
     screen("execute")
-    loc("#result-text").fill(QUIVER.replace("Gain 25 Mana per Enemy Killed",
-                                            "15% increased Attack Speed (fractured)"))
-    loc("#paid").fill("0.2")
+    loc("#result-text").fill(PARTIAL + "\nAdds 15 to 22 Cold Damage to Attacks")
+    # Synthetic ask + actual Exalted spend in the scenario's manually set unit.
+    loc("#paid").fill("20.0066666667")
     submit("result")
-    expect(loc(".budget")).to_contain_text("99.8 Div")
-    expect(loc("#stage")).to_contain_text("Required goals met")
+    expect(loc(".budget")).to_contain_text("79.9933 Div")
+    expect(loc("#stage")).to_contain_text("Frost Nock")
+    expect(loc("#stage")).not_to_contain_text("Required goals met")
     loc("[data-action=history]").first.click()
-    expect(loc("dialog")).to_contain_text("Crimson Iron")
+    expect(loc("dialog")).to_contain_text("Exalted Orb")
     with page.expect_download() as event:
         loc("dialog [data-action=export]").click()
     exported = json.loads(event.value.path().read_text(encoding="utf8"))
-    assert len(exported["history"]) == 1 and exported["plan"]["remaining"] == 99.8
+    assert len(exported["history"]) == 1
+    assert abs(exported["plan"]["remaining"] - 79.9933333333) < 1e-8
+    assert exported["history"][0]["action"] == "Exalted Orb"
     assert len(exported["input"]["goals"]) == 6
     page.keyboard.press("Escape")
     page.reload()

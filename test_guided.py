@@ -5,10 +5,12 @@ import unittest
 from unittest.mock import patch
 
 from app import app
-from crafting_rules import additions, candidates, IRON, FLOORS
+from catalog import pool
+from crafting_rules import additions, candidates, IRON, HIDE, GOLD, FLOORS
 from examples import QUIVER, PARTIAL, BOW, PRESETS
 from guided import plan_item
 from item_parser import import_item
+from item_state import RolledAffix
 
 
 def quiver(**kwargs):
@@ -37,21 +39,45 @@ class Guided(unittest.TestCase):
 
     def test_targeted_forgemark(self):
         p = quiver(sacrificable=["ManaGainedFromEnemyDeath6"])
-        self.assertEqual([s["currency"] for s in steps(p)], list(IRON))
-        for s in steps(p):
-            self.assertTrue(s["irreversible"])
-            self.assertEqual(s["risks"], ["Gain 25 Mana per Enemy Killed"])
-            self.assertIsNone(s["probability"])
+        self.assertFalse(steps(p))
+        self.assertIn("Crimson Iron supports item level 64 or below; this item is level 82.", p["blocked"])
+        # Risk consent and a cheap override cannot make an illegal craft legal.
+        forbidden = quiver(allowed=["Crimson Iron"], risk=True,
+                          sacrificable=["ManaGainedFromEnemyDeath6"],
+                          overrides={"Crimson Iron":1, "Divine Orb":150})
+        self.assertFalse(steps(forbidden))
         for s in candidates(item(QUIVER + " (fractured)")):
             self.assertNotIn(s.currency, IRON)
 
+    def test_basic_forgemark_level_boundaries(self):
+        for base, mark in (("Primed Quiver", "Crimson Iron"),
+                           ("Rawhide Belt", "Scarlet Hide"), ("Iron Ring", "Vermilion Gold")):
+            for level in (64, 65, 82):
+                with self.subTest(base=base, level=level):
+                    state = import_item(dict(base_name=base, item_level=level))[1]
+                    row = next(r for r in pool(state.base_token).values() if r["level"] == 1)
+                    affix = RolledAffix.from_row(row, line="Existing modifier")
+                    state = replace(state, rarity="Rare").with_added(affix)
+                    options = [o for o in candidates(state) if o.currency == mark]
+                    self.assertEqual(bool(options), level <= 64)
+                    if options:
+                        self.assertEqual(options[0].at_risk, (affix,))
+                        self.assertTrue(options[0].irreversible)
+
+    def test_unverified_forgemark_variants_are_withheld(self):
+        higher = set(IRON[1:] + HIDE[1:] + GOLD[1:])
+        for base in ("Primed Quiver", "Rawhide Belt", "Iron Ring"):
+            state = import_item(dict(base_name=base, item_level=82))[1]
+            row = next(r for r in pool(state.base_token).values() if r["level"] == 1)
+            state = replace(state, rarity="Rare").with_added(RolledAffix.from_row(row))
+            self.assertFalse(higher & {o.currency for o in candidates(state)})
+
     def test_prices_spend_caps_and_outcome(self):
-        cfg = dict(allowed=["Crimson Iron"], sacrificable=["ManaGainedFromEnemyDeath6"],
-                   overrides={"Crimson Iron":30,"Divine Orb":150})
-        self.assertAlmostEqual(steps(quiver(**cfg))[0]["cost"], .2)
-        self.assertFalse(steps(quiver(**cfg, max_attempt=.1)))
+        cfg = dict(text=PARTIAL, allowed=["Exalted Orb"], overrides={"Divine Orb":150})
+        self.assertAlmostEqual(steps(quiver(**cfg))[0]["cost"], 1/150)
+        self.assertFalse(steps(quiver(**cfg, max_attempt=.001)))
         self.assertFalse(quiver(**cfg, spent=101)["steps"])
-        self.assertFalse(steps(quiver(**cfg, spent=99.9)))
+        self.assertFalse(steps(quiver(**cfg, spent=99.999)))
         changed = QUIVER.replace("Gain 25 Mana per Enemy Killed", "14% increased Attack Speed (fractured)")
         p = quiver(text=changed, spent=2.25)
         self.assertEqual(p["remaining"], 97.75)

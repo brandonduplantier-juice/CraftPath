@@ -27,6 +27,16 @@ Review is tracked in [PR #5](https://github.com/brandonduplantier-juice/CraftPat
 
 ## Remaining work and boundaries
 
+### Independent release review, December 15, 2026
+
+- Reviewed PR head `d0ed705` and independently confirmed its 49 unit tests and 108 crafting regressions. GitHub logs confirm the 49-unit/27-craft and three-width browser checks on that head.
+- Found a release blocker those tests encoded: Crimson Iron was suggested for the level-82 Demon Needle fixture. GGG's live Full Release tooltips cap Crimson Iron, Scarlet Hide and Vermilion Gold at item level 64.
+- Added shared basic-material caps, boundary cases at 64/65/82, an explicit rejection even with risk consent and cheap prices, and blocked-action explanations. Greater/Perfect mark execution is withheld until full usage eligibility is verified; drop levels are not usage limits.
+- Reworked the browser acceptance flow to finish a partial Primed Quiver with an ordinary Exalted Orb, then account for the starting-item purchase and replan from the actual pasted result. No modifier roll is guaranteed.
+- The corrected code passed 51 unit tests and all 108 crafting regressions locally, including every method-reachability probe. The updated browser flow still requires the new GitHub CI run before publication.
+- Earlier comparison and mobile execution screenshots depict the pre-review Crimson route. They are historical interface evidence, not current crafting instructions. Regenerate with `CRAFTPATH_SHOTS` when reviewing the corrected build.
+- Local browser replay is unavailable in this review environment: the system Chromium wrapper has no binary and the Playwright browser download was denied. Recheck the new GitHub browser job before publication. No merge or deployment was performed.
+
 - Review [unsupported mechanics](MECHANICS.md) and [catalog limitations](DATA_UPDATE.md) before approving the scoped web build. Probabilities for real gameplay, automatic live listing discovery, full multistep optimization, all specialty interactions and character-specific DPS remain unresolved.
 - Desktop packaging, signed-in trade, physical devices, assistive technology, production load and post-deploy smoke checks were not run. The active website still serves the prior build.
 - Review current CI for the exact head. After explicit owner approval, follow [release and rollback](DEPLOY.md). No branch protection or hosting settings were changed.
