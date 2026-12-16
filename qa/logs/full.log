@@ -1,0 +1,34 @@
+
+Ran 108 crafts across 27 bases.
+ALL CLEAN; no violations.
+
+=== START RARITIES EXERCISED ===
+  Normal: 55
+  Rare: 34
+  Magic: 19
+
+=== METHOD CENSUS (how often each action appeared in plans) ===
+     70  transmutation
+     45  augmentation
+     26  essence
+     23  restart
+     20  perfect orb (tiered)
+     11  regal
+      8  greater orb (tiered)
+      3  exalted
+
+=== METHOD REACHABILITY (targeted) ===
+  [OK] test targets available
+  [OK] essence used
+  [OK] transmutation used
+  [OK] greater/perfect orb offered
+  [OK] exalted offered
+  [OK] greater/perfect exalt offered
+  [OK] omen: coronation offered
+  [OK] omen: erasure offered
+  [OK] omen: exaltation offered
+  [OK] omen: annulment offered
+  [OK] chaos offered
+  [OK] annulment offered
+  [OK] unverified reveal odds withheld
+  ALL METHODS REACHABLE

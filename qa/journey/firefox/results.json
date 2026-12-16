@@ -1,0 +1,343 @@
+{
+  "environment": {
+    "candidate": "caa8c5d50ffc9f620da6b043db386de955ae73e7",
+    "channel": "firefox",
+    "engine": "firefox",
+    "browser": "159.0",
+    "os": "Windows",
+    "python": "3.13.17",
+    "playwright": "1.65.1",
+    "axe": "not run",
+    "emulated": true,
+    "prices": "synthetic",
+    "tested": "2026-12-15T22:57:41.602135+00:00"
+  },
+  "summary": {
+    "pass": 9
+  },
+  "cases": [
+    {
+      "name": "warn",
+      "viewport": 1440,
+      "evidence": {
+        "currency": "Omen of Dextral Erasure + Chaos Orb",
+        "risks": [
+          "33% increased Critical Hit Chance for Attacks",
+          "Gain 25 Mana per Enemy Killed",
+          "+1 to Level of all Projectile Skills"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "acquire/partial",
+      "viewport": 1440,
+      "evidence": {
+        "first": {
+          "text": "Item Class: Quivers\nRarity: Rare\nFrost Nock\nPrimed Quiver\n--------\nItem Level: 82\n--------\n9% increased Attack Speed (implicit)\n--------\n+1 to Level of all Projectile Skills\n15% increased Attack Speed\n38% increased Projectile Speed"
+        },
+        "charged": 20.01,
+        "next": "Exalted Orb",
+        "total": 20.02
+      },
+      "status": "pass"
+    },
+    {
+      "name": "acquire/scratch",
+      "viewport": 1440,
+      "evidence": {
+        "first": {
+          "base_name": "Primed Quiver",
+          "item_level": 82
+        },
+        "charged": 10.005,
+        "next": "Orb of Augmentation"
+      },
+      "status": "pass"
+    },
+    {
+      "name": "layout/1440",
+      "viewport": 1440,
+      "evidence": {
+        "start": [
+          1440,
+          1440
+        ],
+        "invalid": [
+          1440,
+          1440
+        ],
+        "long unsafe paste": [
+          1440,
+          1440
+        ],
+        "goal": [
+          1440,
+          1440
+        ],
+        "constraints": [
+          1440,
+          1440
+        ],
+        "rates": [
+          1440,
+          1440
+        ],
+        "compare": [
+          1440,
+          1440
+        ],
+        "execute": [
+          1440,
+          1440
+        ],
+        "history": [
+          1440,
+          1440
+        ],
+        "bow": [
+          1440,
+          1440
+        ],
+        "bow comparison": [
+          1440,
+          1440
+        ],
+        "lab": [
+          1440,
+          1440
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "layout/768",
+      "viewport": 768,
+      "evidence": {
+        "start": [
+          768,
+          768
+        ],
+        "invalid": [
+          768,
+          768
+        ],
+        "long unsafe paste": [
+          768,
+          768
+        ],
+        "goal": [
+          768,
+          768
+        ],
+        "constraints": [
+          768,
+          768
+        ],
+        "rates": [
+          768,
+          768
+        ],
+        "compare": [
+          768,
+          768
+        ],
+        "execute": [
+          768,
+          768
+        ],
+        "history": [
+          768,
+          768
+        ],
+        "bow": [
+          768,
+          768
+        ],
+        "bow comparison": [
+          768,
+          768
+        ],
+        "lab": [
+          768,
+          768
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "layout/390",
+      "viewport": 390,
+      "evidence": {
+        "start": [
+          390,
+          390
+        ],
+        "invalid": [
+          390,
+          390
+        ],
+        "long unsafe paste": [
+          390,
+          390
+        ],
+        "goal": [
+          390,
+          390
+        ],
+        "constraints": [
+          390,
+          390
+        ],
+        "rates": [
+          390,
+          390
+        ],
+        "compare": [
+          390,
+          390
+        ],
+        "execute": [
+          390,
+          390
+        ],
+        "history": [
+          390,
+          390
+        ],
+        "bow": [
+          390,
+          390
+        ],
+        "bow comparison": [
+          390,
+          390
+        ],
+        "lab": [
+          390,
+          390
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "layout/320",
+      "viewport": 320,
+      "evidence": {
+        "start": [
+          320,
+          320
+        ],
+        "invalid": [
+          320,
+          320
+        ],
+        "long unsafe paste": [
+          320,
+          320
+        ],
+        "goal": [
+          320,
+          320
+        ],
+        "constraints": [
+          320,
+          320
+        ],
+        "rates": [
+          320,
+          320
+        ],
+        "compare": [
+          320,
+          320
+        ],
+        "execute": [
+          320,
+          320
+        ],
+        "history": [
+          320,
+          320
+        ],
+        "bow": [
+          320,
+          320
+        ],
+        "bow comparison": [
+          320,
+          320
+        ],
+        "lab": [
+          320,
+          320
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "layout/720",
+      "viewport": 720,
+      "evidence": {
+        "start": [
+          720,
+          720
+        ],
+        "invalid": [
+          720,
+          720
+        ],
+        "long unsafe paste": [
+          720,
+          720
+        ],
+        "goal": [
+          720,
+          720
+        ],
+        "constraints": [
+          720,
+          720
+        ],
+        "rates": [
+          720,
+          720
+        ],
+        "compare": [
+          720,
+          720
+        ],
+        "execute": [
+          720,
+          720
+        ],
+        "history": [
+          720,
+          720
+        ],
+        "bow": [
+          720,
+          720
+        ],
+        "bow comparison": [
+          720,
+          720
+        ],
+        "lab": [
+          720,
+          720
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "irreversible",
+      "viewport": 390,
+      "evidence": {
+        "warning": "Execute and replan\nExport plan\nUnpriced steps require a cost check before spending. No completion price is known.\nModify Serrated Quiver\nCrimson Iron\n\nRecheck every roll after one action.\n\nSelect only “Gain 5 Mana per enemy killed”. Apply the mark, then use the Reforging Bench. The new random modifier becomes permanently fractured. Ordinary pool shown for reference. No guaranteed replacement.\n\nStep cost · Unknown\nChance unknown\nUnpriced. Confirm the cost fits your budget before proceeding.\nMaterials and price sources\nAt risk\nGain 5 Mana per enemy killed\n\nThis action is irreversible.\n\nHit\nCheck for (8-10)% increased Attack Speed or better. Che"
+      },
+      "status": "pass"
+    }
+  ],
+  "scans": []
+}

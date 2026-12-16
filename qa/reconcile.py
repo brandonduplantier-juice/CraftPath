@@ -1,0 +1,80 @@
+"""Validate coverage and provenance on one fresh, complete audit suite."""
+from collections import Counter
+import json
+from pathlib import Path
+import sys
+
+from qa.provenance import HISTORY, PIN, application_digest, git, output_dir
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf8"))
+
+
+def inventory(out):
+    before = HISTORY / "inventory" / "results"
+    result = read(out / "api.json")
+    totals = result["totals"]
+    for group, counts in read(before / "api.json")["totals"].items():
+        assert sum(totals[group].values()) >= sum(counts.values()), group
+    for file in ("items", "pools", "reference", "browser"):
+        old, new = (read(d / (file+".json")) for d in (before, out))
+        if file == "browser":
+            assert new["totals"] == old["totals"], new["totals"]
+            old, new = old["pools"], new["pools"]
+        assert old.keys() == new.keys(), file
+        for key, row in old.items():
+            for field in ("eligibility", "kind", "completed"):
+                if field in row:
+                    assert row[field] == new[key][field], (file, key, field)
+    checks = Counter()
+    for counts in totals.values():
+        checks.update(counts)
+    checks.update(r["status"] for r in read(out / "browser.json")["pools"].values())
+    checks.update([read(out / "warning.json")["status"]])
+    return checks, []
+
+
+def cases(suite, out):
+    base = read(HISTORY / suite / "results.json")
+    current = read(out / "results.json")["cases"]
+    old = base if suite == "core" else base["cases"]
+    def key(row):
+        if suite == "rules":
+            return (row["pool"], row["operation"], row["case"])
+        return row["id" if suite == "core" else "name"]
+    original, new = (Counter(map(key, rows)) for rows in (old, current))
+    assert not original - new, f"Missing regression cases: {original-new}"
+    if suite == "journey":
+        assert read(out / "pointer.json")["status"] == "pass"
+    checks = Counter(("pass" if r["passed"] else "fail") if suite == "rules"
+                     else r["status"] for r in current)
+    return checks, sorted((new-original).elements())
+
+
+def main(suite, path):
+    if not __debug__:
+        raise SystemExit("Assertions required")
+    out = output_dir(suite, path)
+    fields = {"inventory": ["inventory", "warning"], "journey": ["journey", "pointer"]}
+    head = git("rev-parse", "HEAD")
+    digest = application_digest()
+    for name in fields.get(suite, [suite]):
+        info = read(out / (name+"-run.json"))
+        assert (info["head"], info["application_sha256"], info["data_revision"]) == (head, digest, PIN)
+        assert not info["dirty"], "Verify the committed checkout for release evidence"
+    checks, extra = inventory(out) if suite == "inventory" else cases(suite, out)
+    rows = read(HISTORY / "summary.json")["primary_cases"]
+    groups = {"inventory": ["inventory_api", "inventory_browser", "transformed_browser"],
+              "journey": ["journey_edge"]}
+    baseline = sum(rows[k]["attempted"] for k in groups.get(suite, [suite]))
+    result = dict(suite=suite, head=head, application_sha256=digest, before=baseline,
+                  after=checks.total(), counts=checks, added=extra)
+    print(json.dumps(result))
+    (out / "coverage.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf8")
+    assert checks.total() == baseline+len(extra)
+    assert checks["pass"] == checks.total()
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

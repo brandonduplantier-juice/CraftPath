@@ -1,0 +1,1 @@
+{'base_names': 1510, 'ambiguous': 17, 'pools': 67, 'bow': 144, 'quiver': 97, 'desecrated': 253, 'forced': 121, 'runes': 318, 'currencies': 468, 'checks': 'Exact tag set equivalence, unique IDs, ranges, quiver ceiling, bow melee exclusion passed'}

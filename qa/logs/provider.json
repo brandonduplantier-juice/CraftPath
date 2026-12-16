@@ -1,0 +1,17 @@
+{
+  "tested": "2026-12-15T22:55:14.321103+00:00",
+  "endpoint": "/api/market",
+  "status": 200,
+  "provider": "poe.ninja Currency Exchange",
+  "configured_league": "Conquerors of Wraeclast",
+  "retrieved_at": "2026-12-15T22:55:14.320378+00:00",
+  "error": null,
+  "retry_after": 899,
+  "stale": false,
+  "rate_count_including_identity": 53,
+  "units": {
+    "Exalted Orb": "identity",
+    "Divine Orb": "observed",
+    "Chaos Orb": "observed"
+  }
+}

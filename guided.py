@@ -1,13 +1,14 @@
 """One decision at a time, using real affix identities and user-entered opportunities."""
+from decimal import Decimal
 from functools import lru_cache
-from math import inf
 
 from catalog import table, bases, pool
 from crafting_rules import (PATCH, ORB, EXTRAS, OMENS, UNSUPPORTED, FORGEMARK_MAX_ITEM_LEVEL,
                             candidates, marks, methods, utility)
 from examples import QUIVER, BOW, PARTIAL, PRESETS
 from item_parser import import_item, limits, _norm
-from prices import LEAGUE, quotes
+from item_state import capacity, magic_restriction
+from prices import LEAGUE, MAX_AMOUNT, amount, quotes
 
 
 @lru_cache(maxsize=1)
@@ -64,8 +65,11 @@ def read_goals(raw, item):
 
 
 def verify_capacity(goals, item):
-    for side, delta in (("Prefix", "prefix_delta"), ("Suffix", "suffix_delta")):
-        if sum(g["row"]["affix_type"] == side for g in goals.values()) > 3 + item[delta]:
+    info = bases()[item["base_name"]]
+    if info.get("ambiguous") or "{variant:" in info["implicit"]:
+        return  # Import already withholds the state and explains which variant is missing.
+    for side, limit in zip(("Prefix", "Suffix"), capacity(item["base_name"], "Rare")):
+        if sum(g["row"]["affix_type"] == side for g in goals.values()) > limit:
             raise ValueError(f"Too many {side.lower()} goals for {item['base_name']}.")
 
 
@@ -79,10 +83,7 @@ def missing(goals, state):
     return result
 
 
-def _step(option, strategy, needed, prices, experimental):
-    materials = [option.omen, option.currency] if option.omen else [option.currency]
-    costs = [prices[c]["value"] for c in materials]
-    cost = sum(costs) if None not in costs else None
+def _step(option, strategy, needed, materials, cost, experimental):
     hits = [r for r in option.rolls if r["group"] in needed
             and r["mod_id"] in needed[r["group"]]["eligible"]]
     p = None
@@ -109,6 +110,8 @@ def _step(option, strategy, needed, prices, experimental):
 def actions(state, strategy, goals, config, protected, rates, available, blocked):
     if state is None or available <= 0:
         return []
+    if state.rarity == "Normal" and (reason := magic_restriction(state.base_name)):
+        blocked.add(reason)
     need = missing(goals, state)
     required = {k: g for k, g in need.items() if g["status"] == "required"}
     # Even perfect future rolls cannot dislodge an immutable lower tier or
@@ -122,7 +125,7 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
         if any(a.group == group for a in fixed):
             blocked.add(f"{state.base_name} has a protected or locked roll blocking {group}.")
             return []
-    for side, limit in (("Prefix", 3 + state.prefix_delta), ("Suffix", 3 + state.suffix_delta)):
+    for side, limit in zip(("Prefix", "Suffix"), capacity(state.base_name, "Rare")):
         slots = {a.group for a in fixed if a.affix_type == side}
         slots.update(k for k, g in goals.items() if g["row"]["affix_type"] == side and g["status"] == "required")
         if len(slots) > limit:
@@ -132,7 +135,7 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
     if not desired:
         return []
     allowed = set(config.get("allowed", rates))
-    cap = min(number(config.get("max_attempt"), "cost per step", inf), available)
+    cap = min(config["max_attempt"], available)
     if cap <= 0:
         return []
     steps = []
@@ -157,17 +160,25 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
         elif not any(r["group"] in desired and r["mod_id"] in desired[r["group"]]["eligible"]
                      for r in option.rolls):
             continue
-        step = _step(option, strategy, desired, rates, config.get("experimental") is True)
-        known = sum(rates[name]["value"] or 0 for name in step["materials"])
+        materials = [option.omen, option.currency] if option.omen else [option.currency]
+        costs = [rates[name]["value"] for name in materials]
+        # A partially priced bundle has a lower bound, never an affordable total.
+        known = sum(Decimal(str(value)) for value in costs if value is not None)
         if known > cap:
-            blocked.add(step["currency"] + " exceeds the remaining budget or attempt cap.")
+            blocked.add(" + ".join(materials) + " exceeds the remaining budget or attempt cap.")
             continue
-        steps.append(step)
+        cost = None if None in costs else known
+        steps.append(_step(option, strategy, desired, materials, cost, config.get("experimental") is True))
     def rank(s):
         guarded = sum(a.line in s["risks"] and a.mod_id in protected for a in state.affixes)
         return (guarded, len(s["risks"]), not s["forced"], s["cost"] is None, s["cost"] or 0,
                 s["irreversible"], len(s["materials"]))
     return sorted(steps, key=rank)
+
+
+@lru_cache(maxsize=1)
+def transformed_ids():
+    return {row["id"] for rows in table("verisium").values() for row in rows}
 
 
 def plan_item(body):
@@ -183,8 +194,9 @@ def plan_item(body):
         raise ValueError("Availability of this base is unconfirmed in the current league.")
     scratch, fresh = import_item(dict(base_name=target, item_level=lvl))
     verify_capacity(goals, scratch)
-    budget = number(body.get("budget"), "budget", 100)
-    spent = number(body.get("spent"), "spending", 0)
+    budget = amount(body.get("budget"), "budget", Decimal(100))
+    spent = amount(body.get("spent"), "spending", Decimal(0))
+    body = dict(body, max_attempt=amount(body.get("max_attempt"), "cost per step", MAX_AMOUNT))
     remaining = max(0, budget - spent)
     unit = body.get("unit", "Divine Orb")
     names = methods(item["item_class"])
@@ -196,8 +208,9 @@ def plan_item(body):
     blocked, steps, strategies = set(), [], []
     if remaining <= 0:
         warnings.append("No budget remains. Stop and review the item.")
-    if target.startswith("Runeforged "):
-        warnings.append("Use an already Runeforged base. Conversion costs and recipes are excluded.")
+    info = bases()[target]
+    if "runeforged" in info["tags"] or info["id"] in transformed_ids():
+        warnings.append(f"Acquire {target} already transformed. Conversion costs and recipes are excluded.")
     if state and state.item_level and state.rarity == "Rare" and not state.open_slots():
         warnings.append("Full item. No seventh explicit modifier can be added.")
         blocked.add("Exalted Orb requires an open slot.")
@@ -225,7 +238,7 @@ def plan_item(body):
         if not (protected | supplied) <= present or protected & supplied:
             raise ValueError("Review protected and sacrificial modifiers.")
         protected |= present - supplied
-    finished, partial, blank = (number(body.get(k + "_price"), k + " price")
+    finished, partial, blank = (amount(body.get(k + "_price"), k + " price")
                                 for k in ("finished", "partial", "base"))
     def add(key, title, detail, cost, status):
         if cost is not None and cost > remaining:
@@ -275,6 +288,8 @@ def plan_item(body):
             "Choose one expendable affix, then reforge. The random result locks permanently. "
             + ("Review the mark under Modify." if forge else "No eligible, permitted target. Review protection and budget."),
             forge[0]["cost"] if forge else None, "Irreversible" if forge else "On hold")
+        if forge:
+            strategies[-1].update(next_currency=forge[0]["currency"], entry_with_step=forge[0]["cost"])
         add("keep", "Keep " + item["name"], "Preserve the current rolls while you compare listings.", 0, "No risk")
     scratch_steps = actions(fresh, "scratch", goals, body, set(), rates, remaining - (blank or 0), blocked)
     steps.extend(scratch_steps)
@@ -295,7 +310,7 @@ def plan_item(body):
         combined = None if initial is None or first["cost"] is None else initial + first["cost"]
         strategy.update(next_currency=first["currency"], entry_with_step=combined)
         if combined is not None and finished is not None and combined >= finished and finished <= remaining:
-            strategy["detail"] += " Verify the finished listing first. Its ask is at or below this opening spend."
+            strategy["opening_advice"] = "Verify the finished listing first. Its ask is at or below this opening spend."
     reference = []
     if current:
         for op in candidates(state):
@@ -325,8 +340,14 @@ def plan_item(body):
         warnings.append("Weapon DPS uses displayed properties. Ice Shot and Snipe character damage can differ.")
     if any(s["conditional"] for s in steps):
         warnings.append("Unpriced steps require a cost check before spending. No completion price is known.")
-    return dict(summary=summary, warnings=warnings, remaining=remaining, strategies=strategies,
+    # Keep JSON numbers at the boundary. Arithmetic above uses integer counts or exact decimals.
+    for row in steps + strategies:
+        for field in ("cost", "entry_with_step"):
+            if row.get(field) is not None:
+                row[field] = float(row[field])
+    return dict(summary=summary, warnings=warnings, remaining=float(remaining), strategies=strategies,
                 reference=reference, unsupported=UNSUPPORTED,
                 steps=steps, starts=dict(scratch=scratch, partial=partial_item), blocked=sorted(blocked), quotes=rates, utility=utility(state) if state else [],
-                unit=unit, spent=spent, budget=budget, patch=PATCH, league=LEAGUE,
+                dps=item["dps"], dps_status=item["dps_status"],
+                unit=unit, spent=float(spent), budget=float(budget), patch=PATCH, league=LEAGUE,
                 provenance="assumed_uniform" if body.get("experimental") is True else "eligibility_only")

@@ -2,7 +2,7 @@
 from dataclasses import dataclass, replace
 
 from catalog import bases, pool, table
-from item_state import ItemState, RolledAffix
+from item_state import ItemState, RolledAffix, magic_restriction
 
 PATCH = "1.0.0b Hotfix 2"
 FLOORS = {
@@ -99,6 +99,8 @@ def candidates(item: ItemState):
         required, result = UPGRADES[family]
         if required != item.rarity or floor > item.item_level:
             continue
+        if result == "Magic" and magic_restriction(item.base_name):
+            continue
         after = replace(item, rarity=result)
         steering = [(None, "")] + [(side, omen) for omen, (kind, side) in OMENS.items() if kind == family]
         for side, omen in steering:
@@ -149,7 +151,7 @@ def candidates(item: ItemState):
                     continue
                 rows = additions(item.without(target), floor)
                 if rows:
-                    yield Option(mark, f"Select only “{target.line}”. Apply the mark, then use the Reforging Bench. "
+                    yield Option(mark, f"Select only “{target.line}”. Apply the mark, then use Varric’s Reforging Bench. "
                                  "The new random modifier becomes permanently fractured. "
                                  "Ordinary pool shown for reference. No guaranteed replacement.",
                                  rows, (target,), True, uncertain=True)

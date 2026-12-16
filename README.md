@@ -28,6 +28,10 @@ Open [the planner](http://127.0.0.1:5000/). No login, game credentials or networ
 4. **Plan**. Compare the current ask with the initial commitment for each route. A low opening spend says nothing about total completion cost. Unpriced steps are conditional. Check them before spending. Expanding the risk setting allows protected losses, so leave it off unless you have weighed those consequences.
 5. **Execute**. Select one alternative action. Check the order, materials, affected lines, stopping conditions and pool. Record actual spending including any new base. Paste the entire updated item. The next plan uses the new state. Choose **Export plan** before reloading or closing the tab. JSON exports include your pasted text and history. Keep them private.
 
+Amounts accept up to eight decimal places, including payments in the selected unit. Exchange quotes that rely on a provider rate expire after 15 minutes. A manual rate for one currency can still require a provider rate for another. Refresh before comparing costs. You can record an action you already took after its estimate expires.
+
+If a result fails to save, retry in the same item, strategy, action and currency. Switching context clears the draft. A successful entry is a separate payment even if it looks identical to the last one. Changing settings invalidates the recommendation. The export keeps current spending and remaining budget together and labels an older calculation separately as historical.
+
 ### Ice Shot quiver
 
 Choose **Ice Shot quiver** to load Demon Needle, a level 82 Serrated Quiver. Three prefixes and three suffixes are occupied. Keep +1 Projectile Skills protected. Mana on kill, critical chance and projectile levels are all suffixes. Only mark mana expendable if its loss is acceptable. Crimson Iron cannot be used above item level 64. Higher-tier Forgemark execution is withheld until complete usage restrictions are verified. Compare keeping this item with finishing a partial Primed Quiver. There is no guaranteed attack speed recipe.
@@ -40,6 +44,7 @@ Choose **Physical bow** or paste your own. The example uses synthetic displayed 
 
 ## Maintainers
 
+- [Repair report, release limits and screenshots](qa/remediation/REPORT.md) · [Original audit](qa/REPORT.md)
 - [Mechanics, price provider and limits](MECHANICS.md) · [Probability model and safeguards](SOLVER.md)
 - [Rebuild the data](DATA_UPDATE.md) · [Manifest](data/provenance.json) · [Data comparison](data/DATA_DIFF.md) · [PoB license and credits](data/POB_LICENSE.txt)
 - [Architecture and tests](DEV_NOTES.md) · [Release and rollback](DEPLOY.md) · [Release notes](RELEASE_NOTES.md) · [Implementation record](PROGRESS.md)

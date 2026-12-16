@@ -5,7 +5,7 @@
   --surface: #191d21;
   --raised: #22282d;
   --line: #373e43;
-  --edge: #515961;
+  --edge: #778590;
   --text: #eeeae1;
   --muted: #b3bac0;
   --quiet: #a4abb2;
@@ -74,6 +74,11 @@ button.primary {
 button.primary:hover:not(:disabled) { background:var(--pale) }
 button:active:not(:disabled) { transform:translateY(1px) }
 :focus-visible { outline:3px solid var(--teal); outline-offset:3px }
+input:disabled,select:disabled,textarea:disabled { color:var(--quiet); opacity:1; border-style:dashed }
+@media (forced-colors: active) {
+  :focus-visible { outline-color:Highlight }
+  input:disabled,select:disabled,textarea:disabled { color:GrayText; border-color:GrayText }
+}
 h1:focus,#stage:focus { outline:none }
 input,select,textarea { background:var(--field); padding:.625rem .75rem; width:100%; min-width:0; line-height:1.4; font-weight:400; font-size:.9375rem }
 input::placeholder,textarea::placeholder { color:var(--quiet); opacity:1 }
@@ -233,6 +238,11 @@ dialog>.bar { margin-bottom:1rem }
   main { padding-bottom:2rem }
   .budget { padding:.875rem .5rem; gap:.5rem }
   .budget b { font-size:.875rem }
+}
+@media (max-width:25rem) {
+  .rates>div { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.375rem }
+  .rates>div:first-child>strong:first-child { display:none }
+  .rates label { grid-column:1/-1; font-size:.875rem; color:var(--text) }
 }
 @media (max-width:23rem) {
   #tools button .icon { display:none }

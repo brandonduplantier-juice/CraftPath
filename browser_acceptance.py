@@ -82,9 +82,9 @@ def check(browser, origin, width):
     screen("execute")
     loc("#result-text").fill(PARTIAL + "\nAdds 15 to 22 Cold Damage to Attacks")
     # Synthetic ask + actual Exalted spend in the scenario's manually set unit.
-    loc("#paid").fill("20.0066666667")
+    loc("#paid").fill("20.00666667")
     submit("result")
-    expect(loc(".budget")).to_contain_text("79.9933 Div")
+    expect(loc(".budget")).to_contain_text("79.99333333 Div")
     expect(loc("#stage")).to_contain_text("Frost Nock")
     expect(loc("#stage")).not_to_contain_text("Required goals met")
     loc("[data-action=history]").first.click()
@@ -93,7 +93,8 @@ def check(browser, origin, width):
         loc("dialog [data-action=export]").click()
     exported = json.loads(event.value.path().read_text(encoding="utf8"))
     assert len(exported["history"]) == 1
-    assert abs(exported["plan"]["remaining"] - 79.9933333333) < 1e-8
+    assert exported["plan"]["remaining"] == 79.99333333
+    assert exported["history"][0]["spent"] == exported["plan"]["spent"] == 20.00666667
     assert exported["history"][0]["action"] == "Exalted Orb"
     assert len(exported["input"]["goals"]) == 6
     page.keyboard.press("Escape")

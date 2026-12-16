@@ -4,10 +4,11 @@ from collections import defaultdict
 from dataclasses import asdict
 
 from catalog import bases, pool, table
-from item_state import ItemState, RolledAffix
+from item_state import ItemState, RolledAffix, capacity
 
 _NUMBER = r"\d+(?:\.\d+)?"
 _SPEC = re.compile(rf"\(({_NUMBER})[-–—]({_NUMBER})\)|({_NUMBER})")
+_ROLL = re.compile(rf"({_NUMBER})(?:\(({_NUMBER})[-–—]({_NUMBER})\))?")
 _SUFFIX = re.compile(r"\s*\((crafted|fractured|desecrated|forgemark(?:ed)?|implicit|rune|enchant|augmented)\)$", re.I)
 _META = re.compile(
     r"^(?:item class|rarity|item level|requires? level|requirements?|requires?|level|str|dex|int|"
@@ -16,6 +17,11 @@ _META = re.compile(
     r"block chance|spirit|note|price|asking price|buyout|(?:physical |elemental |total )?dps)\s*:"
     r"|^(?:~price|~b/o|listed |verified$|requires level |online$|offline$)", re.I)
 _FLAGS = ("crafted", "fractured", "desecrated", "forgemark")
+_ANNOTATION = re.compile(
+    r'\{\s*(?P<flags>(?:(?:crafted|fractured|desecrated|forgemark(?:ed)?)\s+)*)'
+    r'(?P<kind>prefix|suffix|implicit|enchant|rune)\s+modifier'
+    r'(?:\s+["“](?P<name>[^"”]+)["”])?(?:\s+\(tier:\s*(?P<tier>[1-9]\d?)\))?'
+    r'(?:\s+[-–—]\s+(?P<tags>[a-z_]+(?:[ ,]+[a-z_]+)*))?\s*\}', re.I)
 
 
 def _clean(text):
@@ -35,34 +41,74 @@ def rolls(line):
 
 
 def _fits(line, canonical):
-    values, pairs = rolls(line), limits(canonical)
-    return (_norm(line) == _norm(canonical) and len(values) == len(pairs)
-            and all(lo <= v <= hi and (v.is_integer() or not lo.is_integer() or not hi.is_integer())
-                    for v, (lo, hi) in zip(values, pairs)))
+    # Bind each hint to its actual roll, including beside fixed values. A sole
+    # value-compatible row can still contradict the supplied endpoints.
+    values, pairs = _ROLL.findall(line), limits(canonical)
+    if _norm(line) != _norm(canonical) or len(values) != len(pairs):
+        return False
+    for (number, a, b), (lo, hi) in zip(values, pairs):
+        value = float(number)
+        if a and (float(a), float(b)) != (lo, hi):
+            return False
+        if not lo <= value <= hi or (lo.is_integer() and hi.is_integer() and not value.is_integer()):
+            return False
+    return True
 
 
 def _field(raw, key, pattern=r"[^\n]+"):
-    found = re.search(rf"^{key}:[ \t]*({pattern})", raw, re.M | re.I)
+    found = re.search(rf"^{key}[ \t]*:[ \t]*({pattern})", raw, re.M | re.I)
     return found[1].strip() if found else ""
 
 
-def _dps(raw):
-    aps = _field(raw, "Attacks per Second", _NUMBER)
-    if not aps or not 0 < float(aps) < 1000:
-        return None
-    result = {"aps": float(aps)}
-    for tag in ("Physical", "Elemental", "Chaos"):
-        line = _field(raw, tag + " Damage")
-        pairs = re.findall(r"(\d+)\s*(?:[-–—]|to)\s*(\d+)", line)
-        if line and (not pairs or any(len(b) > 10 or int(a) > int(b) for a, b in pairs)):
-            return None
-        result[tag.lower()] = round(sum((int(a) + int(b)) / 2 for a, b in pairs) * result["aps"], 2)
-    result["total"] = round(sum(result[k] for k in ("physical", "elemental", "chaos")), 2)
-    return result if result["total"] else None
+def _fields(raw, key):
+    return re.findall(rf"^{key}[ \t]*:[ \t]*(.*)$", raw, re.M | re.I)
+
+
+def _property(raw, key):
+    fields = _fields(raw, key)
+    if not fields:
+        return None  # Distinct from a present but blank or duplicated property.
+    return re.sub(r"\s*\(augmented\)$", "", fields[0], flags=re.I) if len(fields) == 1 else ""
+
+
+def _dps(raw, info):
+    weapon = info.get("weapon")
+    rate = _property(raw, "Attacks per Second")
+    if not weapon or not rate or not re.fullmatch(_NUMBER, rate) or not 0 < float(rate) < 1000:
+        return None, "unavailable"
+
+    # Base damage types and flat additions tell us which properties cannot
+    # safely be omitted. Never reconstruct their values from modifiers.
+    required = {key[:-3].lower() for key in weapon if key.endswith("Max")}
+    required.update(re.findall(r"\badds? [^\n]*?\b(physical|fire|cold|lightning|chaos) damage\b",
+                               raw.casefold()))
+    elemental = {"fire", "cold", "lightning"}
+    result = {"aps": float(rate), "total": None}
+    for key, types in (("physical", {"physical"}), ("elemental", elemental), ("chaos", {"chaos"})):
+        line = _property(raw, key + " Damage")
+        expected = len(required & types)
+        if line is None and not expected:
+            result[key] = 0
+            continue
+        result[key] = None
+        if not line:
+            continue
+        parts = line.split(",")
+        if not max(1, expected) <= len(parts) <= len(types):
+            continue
+        pairs = [re.fullmatch(r"(\d{1,10})\s*(?:[-–—]|to)\s*(\d{1,10})", part.strip(), re.I)
+                 for part in parts]
+        if all(m and int(m[1]) <= int(m[2]) for m in pairs):
+            result[key] = round(sum(int(m[1]) + int(m[2]) for m in pairs) * result["aps"] / 2, 2)
+    values = [result[k] for k in ("physical", "elemental", "chaos")]
+    if None in values:
+        return (result, "partial") if any(values) else (None, "unavailable")
+    result["total"] = round(sum(values), 2)
+    return result, "complete"
 
 
 def _header(raw):
-    head = re.split(r"^-{3,}|^Item Level:", raw, flags=re.M | re.I)[0]
+    head = re.split(r"^-{3,}|^Item Level[ \t]*:", raw, flags=re.M | re.I)[0]
     return [s for s in head.splitlines() if s and not _META.match(s)]
 
 
@@ -91,44 +137,67 @@ def detect_base(raw, valid_tokens):
 
 def _lines(raw, header, innate):
     explicit, implicit, runes, locks = [], [], [], []
-    section = annotation = ""
+    section = ""
+    annotation = None
+    attached = False
     block = 0
-    for line in raw.splitlines():
+    for line in [*raw.splitlines(), "---"]:
         low = line.casefold()
-        if not line or (block == 0 and line in header) or _META.search(line):
+        if not line:
             continue
-        if set(line) == {"-"}:
-            section = annotation = ""
+        if block == 0 and header and line == header[0] and not line.startswith("{"):
+            header = header[1:]
+            continue
+        if not annotation and _META.search(line):
+            continue
+        category = low.rstrip(":")
+        divider = set(line) == {"-"}
+        locked = low in ("corrupted", "duplicated", "unidentified", "mirrored", "split", "sanctified")
+        heading = category in ("implicit", "implicits", "prefixes", "suffixes", "explicit", "explicits")
+        # Pinned variant-dependent implicit rows begin with "{variant:N}".
+        # Keep them visible even though a variant is required for planning.
+        advanced = line.endswith("}") or (line.startswith("{") and not low.startswith("{variant:"))
+        if divider or locked or heading or advanced or _META.search(line):
+            if annotation and not attached:
+                locks.append("Missing modifier after " + annotation[0])
+            annotation = None
+            attached = False
             block += 1
-            continue
-        if low in ("corrupted", "duplicated", "unidentified", "mirrored", "split", "sanctified"):
-            locks.append(line)
-            continue
-        if low.rstrip(":") in ("implicit", "implicits", "prefixes", "suffixes", "explicit", "explicits"):
-            section = low.rstrip(":")
-            annotation = ""
-            block += 1
-            continue
-        if low.startswith("{") and low.endswith("}") and "modifier" in low:
-            annotation = low
-            block += 1
+            if divider:
+                section = ""
+            elif locked:
+                locks.append(line)
+            elif heading:
+                section = category
+            elif advanced:
+                annotation = _ANNOTATION.fullmatch(line)
+                if not annotation:
+                    locks.append("Unsupported modifier annotation " + line)
             continue
         basic = line.removeprefix("- ").strip(" .")
         tags = set()
         while suffix := _SUFFIX.search(basic):
             tags.add(suffix[1].lower().replace("forgemarked", "forgemark"))
             basic = basic[:suffix.start()].strip()
-        tags.update(flag for flag in _FLAGS if flag in annotation)
-        if tags & {"rune", "enchant"} or "enchant" in annotation:
+        kind = annotation["kind"].casefold() if annotation else ""
+        if annotation:
+            attached = True
+            tags.update(annotation["flags"].casefold().replace("forgemarked", "forgemark").split())
+            if kind in ("rune", "enchant", "implicit"):
+                tags.add(kind)
+        if tags & {"rune", "enchant", "implicit"} and (
+                kind in ("prefix", "suffix") or tags.intersection(_FLAGS)):
+            locks.append("Conflicting modifier annotations on " + line)
+        if tags & {"rune", "enchant"}:
             runes.append(line)
             continue
-        if ("implicit" in tags or section.startswith("implicit") or "implicit" in annotation
+        if ("implicit" in tags or section.startswith("implicit") and not annotation
                 or (not tags and not annotation and not section and
                     any(_fits(basic, t) for t in innate) and not explicit and
                     any(x.startswith("---") for x in raw.split(line, 1)[-1].splitlines()))):
             implicit.append(basic)
             continue
-        side = "Prefix" if "prefix" in section + annotation else "Suffix" if "suffix" in section + annotation else None
+        side = {"prefix": "Prefix", "suffix": "Suffix"}.get(kind or section.removesuffix("es"))
         explicit.append((basic, line, tags, block, side, annotation))
     return explicit, implicit, runes, locks
 
@@ -146,7 +215,7 @@ def _match(lines, mods, level):
         for m in by_text[_norm(basic)]:
             if m.get("source") == "desecrated" and "desecrated" not in tags:
                 continue
-            if m.get("source") == "essence" and "crafted" not in tags:
+            if m.get("source") == "essence" and "crafted" not in tags and m["mod_id"] != "EssenceBreach":
                 continue
             texts = m["text"]
             chunk = lines[i:i + len(texts)]
@@ -155,21 +224,18 @@ def _match(lines, mods, level):
                 continue
             if side and side != m["affix_type"]:
                 continue
+            if annotation:
+                if annotation["name"] and annotation["name"].casefold() != m.get("affix_name", "").casefold():
+                    continue
+                if annotation["tier"] and int(annotation["tier"]) != m.get("tier"):
+                    continue
+                if annotation["tags"] and any(
+                        tag.strip().casefold().replace(" ", "_") not in m.get("mod_tags", [])
+                        for tag in annotation["tags"].split(",")):
+                    continue
             if len(chunk) == len(texts) and all(
                     row[3] == block and _fits(row[0], spec) for row, spec in zip(chunk, texts)):
                 options.append((m, chunk))
-        if len(options) > 1:
-            # Advanced clipboard ranges can distinguish overlapping damage tiers.
-            def consistent(option):
-                mod, chunk = option
-                for row, spec in zip(chunk, mod["text"]):
-                    hints = re.findall(r"(?<=\d)\(([\d.]+)[-–—]([\d.]+)\)", row[0])
-                    if hints and [(float(a), float(b)) for a, b in hints] != [
-                            (a, b) for a, b in limits(spec) if a != b]:
-                        return False
-                quoted = re.search(r'["“]([^"”]+)["”]', annotation)
-                return not quoted or quoted[1] == mod.get("affix_name", "").casefold()
-            options = [option for option in options if consistent(option)]
         # Never guess between a hybrid and two plausible independent affixes.
         if len(options) > 1:
             viable = [(m, chunk) for m, chunk in options if len(chunk) > 1 or
@@ -178,6 +244,12 @@ def _match(lines, mods, level):
             if viable:
                 options = viable
         if len(options) != 1:
+            if annotation:
+                unknown.append(annotation[0])
+                while i < len(lines) and lines[i][3] == block:
+                    unknown.append(lines[i][1])
+                    i += 1
+                continue
             unknown.append(original)
             i += 1
             continue
@@ -192,27 +264,42 @@ def _match(lines, mods, level):
 
 def parse_item(raw, pool_mods, base_token=None, *, base_name="", info=None, source="clipboard"):
     info = info or {}
+    original = raw
     raw = "\n".join(s.strip() for s in raw.splitlines())
     head = _header(raw)
     # Only the actual name and base may be ignored. Unknown text before
     # the first divider must not turn into free slots.
-    name_lines = []
-    if base_name:
-        pos = next((i for i, line in enumerate(head)
-                    if base_name.casefold() in line.casefold()), None)
-        if pos is not None:
-            name_lines = head[max(0, pos-1):pos+1]
-    head = name_lines
-    innate = info.get("implicit", "").splitlines()
-    lines, implicit, runes, locks = _lines(raw, head, innate)
-    level = int(_field(raw, "Item Level", r"\d+") or 0)
-    mods = [m if isinstance(m, dict) else vars(m) for m in pool_mods]
-    matched, unknown = _match(lines, mods, level or 100)
     warnings = []
     rarity = _field(raw, "Rarity").capitalize()
+    classes = _fields(raw, "Item Class")
+    if len(classes) > 1 or classes and not classes[0]:
+        warnings.append("Confirm a single Item Class for the copied base.")
+    if len(head) > 1 and base_name:
+        prior = next((n for n in bases() if n.casefold() == head[-2].casefold()), None)
+        if head[-1].casefold() != base_name.casefold() or len(head) > 2 or rarity in ("Normal", "Magic"):
+            warnings.append("Check the item name and base in the copied header.")
+        elif prior and not classes and bases()[prior]["class_name"] != info.get("class_name"):
+            warnings.append("The name and base match different equipment classes. Copy the Item Class line.")
+    head = head[-2:] if base_name else []
+    innate = info.get("implicit", "").splitlines()
+    lines, implicit, runes, locks = _lines(raw, head, innate)
+    levels = _fields(raw, "Item Level")
+    level = int(levels[0]) if len(levels) == 1 and re.fullmatch(r"[0-9]{1,3}", levels[0]) else 0
+    if not 1 <= level <= 100:
+        warnings.append("Supply one complete Item Level field with a whole number from 1 to 100.")
+    mods = [m if isinstance(m, dict) else vars(m) for m in pool_mods]
+    matched, unknown = _match(lines, mods, level or 100)
     inferred = not rarity
     if inferred:
-        if len(matched) > 2 or any(sum(a.affix_type == side for a in matched) > 1 for side in ("Prefix", "Suffix")):
+        # A two-prefix Dusk could still be Magic. Only infer Rare when a
+        # verified Magic layout rules out the observed occupancy.
+        try:
+            limits_by_side = capacity(base_name, "Magic")
+        except ValueError as exc:
+            warnings.append(str(exc))
+            limits_by_side = None
+        if limits_by_side and any(sum(a.affix_type == side for a in matched) > limit
+                                  for side, limit in zip(("Prefix", "Suffix"), limits_by_side)):
             rarity = "Rare"
         else:
             rarity = "Magic" if matched else "Normal"
@@ -221,20 +308,20 @@ def parse_item(raw, pool_mods, base_token=None, *, base_name="", info=None, sour
         warnings.append("An implicit is outside this base's recorded values. Check the item text.")
     if info.get("availability") == "unconfirmed":
         warnings.append("This base is not confirmed available in this league.")
-    if "{variant:" in info.get("implicit", ""):
-        warnings.append("This base has variant-dependent implicits. Confirm the variant.")
-    item_class = _field(raw, "Item Class").casefold()
+    item_class = classes[0].casefold() if classes else ""
     cls = info.get("class_name", "").casefold()
     aliases = {"warstaff": "quarterstaves", "staff": "staves", "focus": "foci",
                "traptool": "traps", "crestshield": "shields", "towershield": "shields",
                "targe": "shields"}
     if cls and item_class and item_class not in (cls, cls + "s", aliases.get(cls)):
         warnings.append("The copied item class and exact base do not agree.")
-    if len(re.findall(r"^item level:", raw, re.M | re.I)) > 1 or len(re.findall(r"^rarity:", raw, re.M | re.I)) > 1:
+    if len(levels) > 1 or len(_fields(raw, "Rarity")) > 1:
         warnings.append("Paste only one item at a time.")
-    if info.get("ambiguous"):
-        warnings.append("Multiple base variants share this name. Verify the exact variant.")
     if unknown:
+        if any(re.search(r"\d\(\d", line) for line in unknown):
+            warnings.append("Check both rolled values and advanced ranges against the same tier.")
+        if any(line.startswith("{") for line in unknown):
+            warnings.append("Check the complete modifier block, including its name, tier and all lines.")
         warnings.append("Unresolved modifiers. Edit the paste or copy advanced item text before modifying.")
     if locks:
         warnings.append("Item locked or unsupported: " + ", ".join(locks))
@@ -256,13 +343,16 @@ def parse_item(raw, pool_mods, base_token=None, *, base_name="", info=None, sour
         warnings.append(str(exc))
         state = None
     safe = bool(state and state.editable() and not warnings)
+    dps, dps_status = _dps(raw, info)
+    rare_capacity = dict(zip(("Prefix", "Suffix"), capacity(base_name, "Rare"))) if state else None
     response = {**params, "matched": [dict(asdict(a), text=a.line, hybrid=" / " in a.line,
                                             ambiguous=False) for a in matched],
                 "unmatched": unknown, "implicits": [{"line": s} for s in implicit],
                 "n_matched": len(matched), "n_implicit": len(implicit), "n_unmatched": len(unknown),
                 "safe": safe, "warnings": warnings, "ok": True, "note": " ".join(warnings),
                 "rarity_inferred": inferred, "detected_base": base_token, "used_base": base_token,
-                "confidence": "matched" if safe else "review", "dps": _dps(raw),
+                "confidence": "matched" if safe else "review", "dps": dps, "dps_status": dps_status,
+                "rare_capacity": rare_capacity, "original_text": original if source == "clipboard" else "",
                 "open_prefixes": state.open_pre() if state and not unknown else None,
                 "open_suffixes": state.open_suf() if state and not unknown else None}
     del response["affixes"]
@@ -287,7 +377,7 @@ def import_item(body):
         text = f"Rarity: Normal\n{base}\nItem Level: {lvl}\n"
         text += "\n".join(f"{s} (implicit)" for s in info.get("implicit", "").splitlines())
     mods = pool(token).copy()
-    if "crafted" in text.lower():
+    if "crafted" in text.lower() or "maximum quality" in text.lower():
         special = table("essence_mods")
         for e in table("essences_by_class").get(info["class_name"], []):
             if e["mod"] in special:
@@ -298,6 +388,8 @@ def import_item(body):
             if (weight_for_base(m["tags"], token) or 0) > 0:
                 mods.setdefault(m["mod_id"], dict(m, text=m["lines"]))
     result = parse_item(text, mods.values(), token, base_name=base, info=info, source=source)
+    if source == "clipboard":
+        result["original_text"] = body["text"]
     if not result["safe"]:
         return result, None
     affixes = tuple(RolledAffix.from_row(m) for m in result["matched"])
