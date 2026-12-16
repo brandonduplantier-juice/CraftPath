@@ -94,6 +94,24 @@ def check(browser, origin, width, library):
     query = json.loads(parse_qs(urlparse(trade).query)["q"][0])["query"]
     assert query["type"] == "Topaz Ring"
     assert query["filters"]["misc_filters"]["filters"]["ilvl"]["min"] == 70
+    if width < 600:
+        # No horizontal overflow alone allowed unreadable 3-character columns.
+        # Modifier text and actions must span the mobile row, with normal wrapping.
+        readings = loc("#modifier-table .modifier-row").evaluate_all("""rows => rows.map(row => {
+          const cell = row.querySelector('.modifier-cell-main');
+          const text = row.querySelector('.modifier-text');
+          const action = row.querySelector('[data-add-goal]');
+          const range = document.createRange(); range.selectNodeContents(text);
+          return {row:row.getBoundingClientRect().width, cell:cell.getBoundingClientRect().width,
+            textLines:range.getClientRects().length, action:action.getBoundingClientRect().width,
+            actionHeight:action.getBoundingClientRect().height,
+            label:getComputedStyle(row.querySelector('.mobile-cell-label')).display};
+        })""")
+        assert readings and all(r["cell"] >= r["row"] * .85 and r["textLines"] <= 3
+                                and r["action"] >= r["cell"] * .95 and r["actionHeight"] >= 44
+                                and r["label"] != "none" for r in readings), readings
+        expect(loc('#modifier-table table[role="table"]')).to_have_count(1)
+        expect(loc('#modifier-table th[scope="col"]')).to_have_count(4)
     screen("equipment-modifiers")
     loc('[data-tab="desecrated"]').click()
     loc("#modifier-search").fill("")

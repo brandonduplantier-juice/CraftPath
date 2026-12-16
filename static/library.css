@@ -42,6 +42,7 @@ a.brand { color:var(--text); text-decoration:none }
 .catalogue-table td small { display:block; color:var(--muted); margin-top:.25rem }
 .catalogue-table .side-cell { white-space:nowrap }
 .catalogue-table td:last-child { min-width:9rem }
+.mobile-cell-label { display:none }
 .mod-summary { display:flex; flex-wrap:wrap; gap:.75rem; font-size:.8125rem; color:var(--muted) }
 .library-empty { padding:2rem; text-align:center; color:var(--muted); background:var(--surface); border:1px solid var(--line) }
 .library-note { color:var(--muted); font-size:.875rem }
@@ -61,6 +62,7 @@ a.brand { color:var(--text); text-decoration:none }
 .compact-examples .sample+.sample { margin-top:.625rem }
 .compact-examples details { margin-top:1rem }
 .compact-examples details .sample img { width:2.5rem; height:2.5rem }
+.compact-examples>p>a { display:inline-flex; align-items:center; min-height:2.75rem; padding:.375rem 0 }
 .method-pills { display:flex; flex-wrap:wrap; gap:.5rem; padding:.25rem 0 }
 .method-pills button { min-height:2.25rem; padding:.375rem .625rem; font-weight:500 }
 .lab-step { border-left:3px solid var(--teal); padding:1rem; background:var(--surface) }
@@ -79,3 +81,18 @@ a.brand { color:var(--text); text-decoration:none }
 @media(max-width:65rem) { .family-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } .catalogue-layout { grid-template-columns:15rem minmax(0,1fr) } }
 @media(max-width:55rem) { .catalogue-layout { grid-template-columns:1fr } .library-sidebar { position:static } .catalogue-filters { grid-template-columns:1fr 1fr } .catalogue-filters>label:last-child { grid-column:1/-1 } .site-nav { gap:.25rem 1rem } }
 @media(max-width:38rem) { .family-grid { gap:.5rem } .family-card { padding:.75rem; gap:.5rem } .family-card small { display:none } .family-card .equipment-icon { width:1.6rem; height:1.6rem } .catalogue-filters { grid-template-columns:1fr } .catalogue-filters>label:last-child { grid-column:auto } .site-nav { gap:.125rem .875rem } .site-nav a { font-size:.8125rem } .page-intro { margin-top:1.5rem } .lab-branches { grid-template-columns:1fr } .reference-record dl { grid-template-columns:1fr } .reference-record dd { margin-bottom:.5rem } }
+@media(max-width:38rem) {
+  /* Keep table/header associations while giving each modifier a readable card. */
+  .catalogue-table { display:block }
+  .catalogue-table thead { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+  .catalogue-table tbody { display:grid; gap:.75rem; padding:.75rem }
+  .catalogue-table .modifier-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem 1rem; padding:.875rem; border:1px solid var(--line); border-radius:var(--cut); background:var(--surface) }
+  .catalogue-table td { display:block; min-width:0; padding:0; border:0; overflow-wrap:break-word }
+  .catalogue-table td:last-child { min-width:0 }
+  .catalogue-table .modifier-cell-main,.catalogue-table .modifier-cell-actions { grid-column:1/-1 }
+  .catalogue-table .modifier-cell-main { padding-bottom:.5rem; font-size:1rem }
+  .catalogue-table .mobile-cell-label { display:block; margin-bottom:.125rem; color:var(--muted); font-size:.75rem; font-weight:500; white-space:normal }
+  .catalogue-table .modifier-cell-actions { padding-top:.5rem; border-top:1px solid var(--line) }
+  .catalogue-table .modifier-cell-actions button { width:100%; min-height:2.75rem; margin-top:.5rem }
+  .catalogue-table .modifier-cell-actions details { border:0; padding-top:.25rem }
+}
