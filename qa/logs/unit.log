@@ -1,0 +1,56 @@
+test_all_advertised_pools (test_data.DataTests.test_all_advertised_pools) ... ok
+test_base_specific_rules (test_data.DataTests.test_base_specific_rules) ... ok
+test_bow_tiers_and_hybrids (test_data.DataTests.test_bow_tiers_and_hybrids) ... ok
+test_currency_mapping (test_data.DataTests.test_currency_mapping) ... ok
+test_generated_files_round_trip (test_data.DataTests.test_generated_files_round_trip) ... ok
+test_malformed_weights_are_rejected (test_data.DataTests.test_malformed_weights_are_rejected) ... ok
+test_no_substitution_of_reveal_pools_or_costs (test_data.DataTests.test_no_substitution_of_reveal_pools_or_costs) ... ok
+test_order_and_denials (test_data.DataTests.test_order_and_denials) ... ok
+test_primed_quiver (test_data.DataTests.test_primed_quiver) ... ok
+test_experiment (test_guided.API.test_experiment) ... ok
+test_public_gates (test_guided.API.test_public_gates) ... ok
+test_request_limits (test_guided.API.test_request_limits) ... ok
+test_advanced_ranges (test_guided.Guided.test_advanced_ranges) ... ok
+test_basic_forgemark_level_boundaries (test_guided.Guided.test_basic_forgemark_level_boundaries) ... ok
+test_bow_budget (test_guided.Guided.test_bow_budget) ... ok
+test_crafted (test_guided.Guided.test_crafted) ... ok
+test_floor_exception_and_denominator (test_guided.Guided.test_floor_exception_and_denominator) ... ok
+test_fracturing (test_guided.Guided.test_fracturing) ... ok
+test_full_and_protected (test_guided.Guided.test_full_and_protected) ... ok
+test_numeric_goals (test_guided.Guided.test_numeric_goals) ... ok
+test_partial_affordability (test_guided.Guided.test_partial_affordability) ... ok
+test_prices_spend_caps_and_outcome (test_guided.Guided.test_prices_spend_caps_and_outcome) ... ok
+test_targeted_forgemark (test_guided.Guided.test_targeted_forgemark) ... ok
+test_unknowns_and_corruption (test_guided.Guided.test_unknowns_and_corruption) ... ok
+test_unverified_forgemark_variants_are_withheld (test_guided.Guided.test_unverified_forgemark_variants_are_withheld) ... ok
+test_crafted_and_fractured (test_import.PasteTest.test_crafted_and_fractured) ... ok
+test_dps (test_import.PasteTest.test_dps) ... ok
+test_fixture (test_import.PasteTest.test_fixture) ... ok
+test_hybrid (test_import.PasteTest.test_hybrid) ... ok
+test_illegal_states (test_import.PasteTest.test_illegal_states) ... ok
+test_special (test_import.PasteTest.test_special) ... ok
+test_unknown_ambiguous_and_locks (test_import.PasteTest.test_unknown_ambiguous_and_locks) ... ok
+test_exchange (test_prices.Pricing.test_exchange) ... ok
+test_expiry_and_failure (test_prices.Pricing.test_expiry_and_failure) ... ok
+test_invalid (test_prices.Pricing.test_invalid) ... ok
+test_rate_limit (test_prices.Pricing.test_rate_limit) ... ok
+test_cheap_closed_cycle_does_not_poison_policy (test_solver_math.SolverTests.test_cheap_closed_cycle_does_not_poison_policy) ... ok
+test_conditional_model_weights (test_solver_math.SolverTests.test_conditional_model_weights) ... ok
+test_denominator_and_group_block (test_solver_math.SolverTests.test_denominator_and_group_block) ... ok
+test_floor_preserves_single_tier_and_rejects_low_item_level (test_solver_math.SolverTests.test_floor_preserves_single_tier_and_rejects_low_item_level) ... ok
+test_higher_tier_occupies_a_slot (test_solver_math.SolverTests.test_higher_tier_occupies_a_slot) ... ok
+test_invalid_mass_and_limits (test_solver_math.SolverTests.test_invalid_mass_and_limits) ... ok
+test_large_pool_restricted_policy (test_solver_math.SolverTests.test_large_pool_restricted_policy) ... ok
+test_magic_miss_recovers_only_if_forced_group_is_free (test_solver_math.SolverTests.test_magic_miss_recovers_only_if_forced_group_is_free) ... ok
+test_multi_add_chaos_and_removal_distributions (test_solver_math.SolverTests.test_multi_add_chaos_and_removal_distributions) ... ok
+test_perfect_essence_no_illegal_or_unprotected_branch (test_solver_math.SolverTests.test_perfect_essence_no_illegal_or_unprotected_branch) ... ok
+test_rare_caps (test_solver_math.SolverTests.test_rare_caps) ... ok
+test_rejects_unstable_hitting_time_instead_of_reporting_a_cost (test_solver_math.SolverTests.test_rejects_unstable_hitting_time_instead_of_reporting_a_cost) ... ok
+test_restarts_exact_fraction_and_independent_monte_carlo (test_solver_math.SolverTests.test_restarts_exact_fraction_and_independent_monte_carlo) ... ok
+test_restricted_policy_matches_uncompressed_weighted_enumeration (test_solver_math.SolverTests.test_restricted_policy_matches_uncompressed_weighted_enumeration) ... ok
+test_unreachable_including_positive_mass_dead_end (test_solver_math.SolverTests.test_unreachable_including_positive_mass_dead_end) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 0.687s
+
+OK

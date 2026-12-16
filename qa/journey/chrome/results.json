@@ -1,0 +1,1117 @@
+{
+  "environment": {
+    "candidate": "caa8c5d50ffc9f620da6b043db386de955ae73e7",
+    "channel": "chrome",
+    "engine": "chromium",
+    "browser": "159.0.8154.59",
+    "os": "Windows",
+    "python": "3.13.17",
+    "playwright": "1.60.0",
+    "axe": "4.14.0",
+    "emulated": true,
+    "prices": "synthetic",
+    "tested": "2026-12-15T22:57:37.320075+00:00"
+  },
+  "summary": {
+    "pass": 36,
+    "fail": 7
+  },
+  "cases": [
+    {
+      "name": "transaction/validation",
+      "viewport": 1440,
+      "evidence": {
+        "parse_http": [
+          200
+        ],
+        "error": "QA validation rejected this plan.",
+        "original_export_preserved": true,
+        "submissions": [
+          20.02,
+          20.02
+        ],
+        "spent": 20.02,
+        "records": 2
+      },
+      "status": "pass"
+    },
+    {
+      "name": "transaction/timeout",
+      "viewport": 1440,
+      "evidence": {
+        "parse_http": [
+          200
+        ],
+        "error": "Request timed out. Try again.",
+        "original_export_preserved": true,
+        "submissions": [
+          20.02,
+          20.02
+        ],
+        "spent": 20.02,
+        "records": 2
+      },
+      "status": "pass"
+    },
+    {
+      "name": "transaction/cancel",
+      "viewport": 1440,
+      "evidence": {
+        "parse_http": [
+          200
+        ],
+        "error": "Cancelled. No changes saved.",
+        "original_export_preserved": true,
+        "submissions": [
+          20.02,
+          20.02
+        ],
+        "spent": 20.02,
+        "records": 2
+      },
+      "status": "pass"
+    },
+    {
+      "name": "transaction/disconnect",
+      "viewport": 1440,
+      "evidence": {
+        "parse_http": [
+          200
+        ],
+        "error": "Could not load data. Check your connection and try again.",
+        "original_export_preserved": true,
+        "submissions": [
+          20.02,
+          20.02
+        ],
+        "spent": 20.02,
+        "records": 2
+      },
+      "status": "pass"
+    },
+    {
+      "name": "transaction/double",
+      "viewport": 1440,
+      "evidence": {
+        "parse_http": [
+          200
+        ],
+        "submissions": [
+          20.02
+        ],
+        "spent": 20.02,
+        "records": 2
+      },
+      "status": "pass"
+    },
+    {
+      "name": "transaction/late",
+      "viewport": 1440,
+      "evidence": {
+        "parse_http": [
+          200
+        ],
+        "error": "Cancelled. No changes saved.",
+        "original_export_preserved": true,
+        "submissions": [
+          20.02,
+          20.03
+        ],
+        "spent": 20.03,
+        "records": 2
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/goal",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "goals"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/minimum",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "goals"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/protection",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "protected",
+          "sacrificable"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/risk",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "risk"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/allowed",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "allowed"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/item",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "text"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/base",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "text"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/level",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "text"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/budget",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "budget"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/max_attempt",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "max_attempt"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/unit",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "unit"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/prices",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "overrides"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "change/partial",
+      "viewport": 1440,
+      "evidence": {
+        "changed": [
+          "partial_text"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "expire",
+      "viewport": 1440,
+      "evidence": {
+        "footer": "PoE2 1.0.0b Hotfix 2\nPoB 3d6df1a\nOdds · Eligibility only\nPrices · Stale 12/15/2026, 12:00:00 PM",
+        "execution": "Execute and replan\nExport plan\nFinish a partial Primed Quiver\nExalted Orb\n\n2 prefix and 1 suffix slots open. All present modifiers protected. Price excludes finishing.\n\nChoose one next action\nExalted Orb · 0.01 Div\nGreater Exalted Orb · Unknown\nPerfect Exalted Orb · Unknown\nOmen of Sinistral Exaltation + Exalted Orb · Unknown\nOmen of Sinistral Exaltation + Greater Exalted Orb · Unknown\nOmen of Sinistral Exaltation + Perfect Exalted Orb · Unknown\n\nAcquire and verify the starting base first. Add one random modifier.\n\nStep cost · 0.01 Div\nChance unknown\nMaterials and price sources\nExalted Orb · 0.01 Div · derived · denomination + poe.ninja Currency Exchange\nAt risk\nNo removal risk identified.\nHit\nCheck for Adds (14-15) to (22-24) Cold damage t",
+        "exported_quote": {
+          "available": true,
+          "currency": "Exalted Orb",
+          "denomination": "Divine Orb",
+          "ex_per_currency": 1,
+          "ex_per_unit": 100,
+          "league": "Conquerors of Wraeclast",
+          "provenance": "derived",
+          "rate_sources": {
+            "Divine Orb": "poe.ninja Currency Exchange",
+            "Exalted Orb": "denomination"
+          },
+          "retrieved_at": "2026-12-15T12:00:00+00:00",
+          "source": "denomination + poe.ninja Currency Exchange",
+          "value": 0.01
+        },
+        "after_recompute": {
+          "available": false,
+          "currency": "Exalted Orb",
+          "denomination": "Divine Orb",
+          "ex_per_currency": 1,
+          "ex_per_unit": null,
+          "league": "Conquerors of Wraeclast",
+          "provenance": "stale",
+          "rate_sources": {
+            "Divine Orb": "unavailable",
+            "Exalted Orb": "denomination"
+          },
+          "retrieved_at": null,
+          "source": "denomination + unavailable",
+          "value": null
+        }
+      },
+      "status": "fail",
+      "check": "expire · assert \"0.01 div\" not in screen or \"stale\" in screen or \"expired\" in screen, (",
+      "issue": "Expired conversion still priced as current in execution",
+      "alert": ""
+    },
+    {
+      "name": "provenance",
+      "viewport": 1440,
+      "evidence": {
+        "comparison": "Conditional\nFinish a partial Primed Quiver\n\n2 prefix and 1 suffix slots open. All present modifiers protected. Price excludes finishing.\n\nFirst action · Exalted Orb\nBase plus first action · 20.005 Div\n\n20 Div\nView steps",
+        "override": {
+          "available": true,
+          "currency": "Exalted Orb",
+          "denomination": "Divine Orb",
+          "ex_per_currency": 1,
+          "ex_per_unit": 200,
+          "league": "Conquerors of Wraeclast",
+          "provenance": "manual",
+          "rate_sources": {
+            "Divine Orb": "manual",
+            "Exalted Orb": "denomination"
+          },
+          "retrieved_at": null,
+          "source": "denomination + manual",
+          "value": 0.005
+        },
+        "cleared": {
+          "available": true,
+          "currency": "Exalted Orb",
+          "denomination": "Divine Orb",
+          "ex_per_currency": 1,
+          "ex_per_unit": 100,
+          "league": "Conquerors of Wraeclast",
+          "provenance": "derived",
+          "rate_sources": {
+            "Divine Orb": "poe.ninja Currency Exchange",
+            "Exalted Orb": "denomination"
+          },
+          "retrieved_at": "2026-12-15T12:00:00+00:00",
+          "source": "denomination + poe.ninja Currency Exchange",
+          "value": 0.01
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "name": "pending",
+      "viewport": 1440,
+      "evidence": {
+        "unit": "Spent this step (Ex)",
+        "payment": "20.01",
+        "item": "Item Class: Quivers\nRarity: Rare\nFrost Nock\nPrimed Quiver\n--------\nItem Level: 82\n--------\n9% increased Attack Speed (implicit)\n--------\n+1 to Level of all Projectile Skills\n15% increased Attack Speed\n38% increased Projectile Speed\nAdds 15 to 22 Cold Damage to Attacks",
+        "action": "Orb of Transmutation",
+        "record": {
+          "strategy": "scratch",
+          "before": {
+            "base_name": "Primed Quiver",
+            "item_level": 82
+          },
+          "after": {
+            "text": "Item Class: Quivers\nRarity: Rare\nFrost Nock\nPrimed Quiver\n--------\nItem Level: 82\n--------\n9% increased Attack Speed (implicit)\n--------\n+1 to Level of all Projectile Skills\n15% increased Attack Speed\n38% increased Projectile Speed\nAdds 15 to 22 Cold Damage to Attacks"
+          },
+          "action": "Orb of Transmutation",
+          "spent": 20.01,
+          "protected": [],
+          "goals": [
+            {
+              "id": "IncreasedAttackSpeed4",
+              "status": "required"
+            },
+            {
+              "id": "GlobalProjectileSkillGemLevel1",
+              "status": "required"
+            },
+            {
+              "id": "AddedColdDamage7",
+              "status": "required"
+            },
+            {
+              "id": "DamageWithBows5",
+              "status": "required"
+            },
+            {
+              "id": "ProjectileSpeed5",
+              "status": "required"
+            },
+            {
+              "id": "AttackCriticalStrikeChance5",
+              "status": "optional"
+            }
+          ],
+          "unit": "Exalted Orb"
+        }
+      },
+      "status": "fail",
+      "check": "pending · assert not t.details[\"payment\"] and not t.details[\"item\"], \"Draft carried across strategy and currency change\"",
+      "issue": "Draft carried across strategy and currency change",
+      "alert": ""
+    },
+    {
+      "name": "tiny",
+      "viewport": 1440,
+      "evidence": {
+        "history": 4e-11,
+        "spent": 0
+      },
+      "status": "fail",
+      "check": "tiny · assert t.details[\"spent\"] == t.details[\"history\"], \"Positive accepted payment lost to rounding\"",
+      "issue": "Positive accepted payment lost to rounding",
+      "alert": ""
+    },
+    {
+      "name": "stale_export",
+      "viewport": 1440,
+      "evidence": {
+        "history": "Budget\n21 Div\nSpent\n20.01 Div\nRemaining\n0.99 Div",
+        "exported_budget": 100,
+        "exported_remaining": 79.99
+      },
+      "status": "fail",
+      "check": "stale_export · assert snap[\"plan\"][\"budget\"] == 21 or \"previous\" in t.l(\"dialog\").inner_text().lower(), (",
+      "issue": "History offers stale plan export without a previous-plan label",
+      "alert": ""
+    },
+    {
+      "name": "navigation",
+      "viewport": 1440,
+      "evidence": {
+        "back": "Start your craft"
+      },
+      "status": "pass"
+    },
+    {
+      "name": "warn",
+      "viewport": 1440,
+      "evidence": {
+        "currency": "Omen of Dextral Erasure + Chaos Orb",
+        "risks": [
+          "33% increased Critical Hit Chance for Attacks",
+          "Gain 25 Mana per Enemy Killed",
+          "+1 to Level of all Projectile Skills"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "complete",
+      "viewport": 1440,
+      "evidence": {
+        "summary": "Stop here. Your budget is exhausted.",
+        "remaining": 0
+      },
+      "status": "pass"
+    },
+    {
+      "name": "acquire/partial",
+      "viewport": 1440,
+      "evidence": {
+        "first": {
+          "text": "Item Class: Quivers\nRarity: Rare\nFrost Nock\nPrimed Quiver\n--------\nItem Level: 82\n--------\n9% increased Attack Speed (implicit)\n--------\n+1 to Level of all Projectile Skills\n15% increased Attack Speed\n38% increased Projectile Speed"
+        },
+        "charged": 20.01,
+        "next": "Exalted Orb",
+        "total": 20.02
+      },
+      "status": "pass"
+    },
+    {
+      "name": "acquire/scratch",
+      "viewport": 1440,
+      "evidence": {
+        "first": {
+          "base_name": "Primed Quiver",
+          "item_level": 82
+        },
+        "charged": 10.005,
+        "next": "Orb of Augmentation"
+      },
+      "status": "pass"
+    },
+    {
+      "name": "malformed",
+      "viewport": 1440,
+      "evidence": {
+        "alert": "Could not load data. Check your connection and try again.",
+        "records_after": 1,
+        "spent_after": 20.01,
+        "plan_keys": [
+          "unexpected"
+        ],
+        "records_retry": 2,
+        "spent_retry": 40.02
+      },
+      "status": "fail",
+      "check": "malformed · assert before == after and retry[\"input\"][\"spent\"] == 20.01 and len(retry[\"history\"]) == 1, (",
+      "issue": "HTTP 200 wrong-shape response committed state before rendering failed",
+      "alert": ""
+    },
+    {
+      "name": "mixed",
+      "viewport": 1440,
+      "evidence": {
+        "footer": "PoE2 1.0.0b Hotfix 2\nPoB 3d6df1a\nOdds · Eligibility only\nPrices · Manual · 12/15/2026, 12:00:00 PM",
+        "cards": [
+          "Within budget\nBuy finished\n\nVerify every required tier on Primed Quiver before paying. An asking price does not establish a sale.\n\n90 Div\nSearch trade ↗",
+          "Conditional\nFinish a partial Primed Quiver\n\n2 prefix and 1 suffix slots open. All present modifiers protected. Price excludes finishing.\n\nFirst action · Exalted Orb\nBase plus first action · 20.01 Div\n\n20 Div\nView steps",
+          "On hold\nModify Serrated Quiver\n\nRecheck every roll after one action. Occupied suffixes: 33% increased Critical Hit Chance for Attacks / Gain 25 Mana per Enemy Killed / +1 to Level of all Projectile Skills. No permitted improvement. Keep it or compare a replacement.\n\nUnknown",
+          "On hold\nReplace with a Forgemark\n\nChoose one expendable affix, then reforge. The random result locks permanently. No eligible, permitted target. Review protection and budget.\n\nUnknown",
+          "No risk\nKeep Demon Needle\n\nPreserve the current rolls while you compare listings.\n\n0 Div",
+          "Conditional\nStart a new Primed Quiver\n\nNormal, item level 82. (7-10)% increased Attack Speed. Base price only. Restart only after pricing another base.\n\nFirst action · Orb of Transmutation\nBase plus first action · 10.05 Div\n\n10 Div\nView steps"
+        ]
+      },
+      "status": "fail",
+      "check": "mixed · assert \"manual\" in cards[-1].lower() and any(x in cards[1].lower() for x in [\"provider\", \"ninja\", \"derived\"]), (",
+      "issue": "Global footer does not disambiguate derived versus manual opening commitments",
+      "alert": ""
+    },
+    {
+      "name": "combo",
+      "viewport": 1440,
+      "evidence": {
+        "conditional": "Omen of Sinistral Exaltation + Exalted Orb"
+      },
+      "status": "pass"
+    },
+    {
+      "name": "zoom",
+      "viewport": 1440,
+      "evidence": {
+        "zoom": 2
+      },
+      "status": "pass"
+    },
+    {
+      "name": "boot_retry",
+      "viewport": 1440,
+      "evidence": {},
+      "status": "pass"
+    },
+    {
+      "name": "layout/1440",
+      "viewport": 1440,
+      "evidence": {
+        "start": [
+          1440,
+          1440
+        ],
+        "invalid": [
+          1440,
+          1440
+        ],
+        "long unsafe paste": [
+          1440,
+          1440
+        ],
+        "goal": [
+          1440,
+          1440
+        ],
+        "constraints": [
+          1440,
+          1440
+        ],
+        "rates": [
+          1440,
+          1440
+        ],
+        "compare": [
+          1440,
+          1440
+        ],
+        "execute": [
+          1440,
+          1440
+        ],
+        "history": [
+          1440,
+          1440
+        ],
+        "bow": [
+          1440,
+          1440
+        ],
+        "bow comparison": [
+          1440,
+          1440
+        ],
+        "lab": [
+          1440,
+          1440
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "layout/768",
+      "viewport": 768,
+      "evidence": {
+        "start": [
+          768,
+          768
+        ],
+        "invalid": [
+          768,
+          768
+        ],
+        "long unsafe paste": [
+          768,
+          768
+        ],
+        "goal": [
+          768,
+          768
+        ],
+        "constraints": [
+          768,
+          768
+        ],
+        "rates": [
+          768,
+          768
+        ],
+        "compare": [
+          768,
+          768
+        ],
+        "execute": [
+          768,
+          768
+        ],
+        "history": [
+          768,
+          768
+        ],
+        "bow": [
+          768,
+          768
+        ],
+        "bow comparison": [
+          768,
+          768
+        ],
+        "lab": [
+          768,
+          768
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "layout/390",
+      "viewport": 390,
+      "evidence": {
+        "start": [
+          390,
+          390
+        ],
+        "invalid": [
+          390,
+          390
+        ],
+        "long unsafe paste": [
+          390,
+          390
+        ],
+        "goal": [
+          390,
+          390
+        ],
+        "constraints": [
+          390,
+          390
+        ],
+        "rates": [
+          390,
+          390
+        ],
+        "compare": [
+          390,
+          390
+        ],
+        "execute": [
+          390,
+          390
+        ],
+        "history": [
+          390,
+          390
+        ],
+        "bow": [
+          390,
+          390
+        ],
+        "bow comparison": [
+          390,
+          390
+        ],
+        "lab": [
+          390,
+          390
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "layout/320",
+      "viewport": 320,
+      "evidence": {
+        "start": [
+          320,
+          320
+        ],
+        "invalid": [
+          320,
+          320
+        ],
+        "long unsafe paste": [
+          320,
+          320
+        ],
+        "goal": [
+          320,
+          320
+        ],
+        "constraints": [
+          320,
+          320
+        ],
+        "rates": [
+          320,
+          320
+        ],
+        "compare": [
+          320,
+          320
+        ],
+        "execute": [
+          320,
+          320
+        ],
+        "history": [
+          320,
+          320
+        ],
+        "bow": [
+          320,
+          320
+        ],
+        "bow comparison": [
+          320,
+          320
+        ],
+        "lab": [
+          320,
+          320
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "layout/720",
+      "viewport": 720,
+      "evidence": {
+        "start": [
+          720,
+          720
+        ],
+        "invalid": [
+          720,
+          720
+        ],
+        "long unsafe paste": [
+          720,
+          720
+        ],
+        "goal": [
+          720,
+          720
+        ],
+        "constraints": [
+          720,
+          720
+        ],
+        "rates": [
+          720,
+          720
+        ],
+        "compare": [
+          720,
+          720
+        ],
+        "execute": [
+          720,
+          720
+        ],
+        "history": [
+          720,
+          720
+        ],
+        "bow": [
+          720,
+          720
+        ],
+        "bow comparison": [
+          720,
+          720
+        ],
+        "lab": [
+          720,
+          720
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "name": "keyboard",
+      "viewport": 1440,
+      "evidence": {
+        "stops": 78,
+        "focus_issues": []
+      },
+      "status": "pass"
+    },
+    {
+      "name": "irreversible",
+      "viewport": 390,
+      "evidence": {
+        "warning": "Execute and replan\nExport plan\nUnpriced steps require a cost check before spending. No completion price is known.\nModify Serrated Quiver\nCrimson Iron\n\nRecheck every roll after one action.\n\nSelect only “Gain 5 Mana per enemy killed”. Apply the mark, then use the Reforging Bench. The new random modifier becomes permanently fractured. Ordinary pool shown for reference. No guaranteed replacement.\n\nStep cost · Unknown\nChance unknown\nUnpriced. Confirm the cost fits your budget before proceeding.\nMaterials and price sources\nAt risk\nGain 5 Mana per enemy killed\n\nThis action is irreversible.\n\nHit\nCheck for (8-10)% increased Attack Speed or better. Che"
+      },
+      "status": "pass"
+    },
+    {
+      "name": "contrast",
+      "viewport": 1440,
+      "evidence": {
+        "colors": [
+          [
+            81,
+            89,
+            97
+          ],
+          [
+            16,
+            20,
+            24
+          ],
+          [
+            25,
+            29,
+            33
+          ],
+          [
+            238,
+            234,
+            225
+          ]
+        ],
+        "border_panel": 2.382,
+        "field_panel": 1.091,
+        "text_field": 15.407,
+        "border_field": 2.6,
+        "high contrast": [
+          1440,
+          1440
+        ]
+      },
+      "status": "fail",
+      "check": "contrast · assert max(t.details[\"field_panel\"], t.details[\"border_panel\"]) >= 3, \"Field boundary contrast below 3:1\"",
+      "issue": "Field boundary contrast below 3:1",
+      "alert": ""
+    },
+    {
+      "name": "axe",
+      "viewport": 1440,
+      "evidence": {
+        "scans": 24
+      },
+      "status": "pass"
+    }
+  ],
+  "scans": [
+    {
+      "view": "start",
+      "width": 1440,
+      "passRules": 45,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 18,
+      "violations": []
+    },
+    {
+      "view": "invalid",
+      "width": 1440,
+      "passRules": 45,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 19,
+      "violations": []
+    },
+    {
+      "view": "long unsafe paste",
+      "width": 1440,
+      "passRules": 46,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 246,
+      "violations": []
+    },
+    {
+      "view": "goal",
+      "width": 1440,
+      "passRules": 45,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 74,
+      "violations": []
+    },
+    {
+      "view": "constraints",
+      "width": 1440,
+      "passRules": 43,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 68,
+      "violations": []
+    },
+    {
+      "view": "rates",
+      "width": 1440,
+      "passRules": 22,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 59,
+      "violations": []
+    },
+    {
+      "view": "compare",
+      "width": 1440,
+      "passRules": 41,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 118,
+      "violations": []
+    },
+    {
+      "view": "execute",
+      "width": 1440,
+      "passRules": 44,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 100,
+      "violations": []
+    },
+    {
+      "view": "history",
+      "width": 1440,
+      "passRules": 22,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 17,
+      "violations": []
+    },
+    {
+      "view": "bow",
+      "width": 1440,
+      "passRules": 47,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 67,
+      "violations": []
+    },
+    {
+      "view": "bow comparison",
+      "width": 1440,
+      "passRules": 41,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 83,
+      "violations": []
+    },
+    {
+      "view": "lab",
+      "width": 1440,
+      "passRules": 34,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 64,
+      "violations": []
+    },
+    {
+      "view": "start",
+      "width": 390,
+      "passRules": 45,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 18,
+      "violations": []
+    },
+    {
+      "view": "invalid",
+      "width": 390,
+      "passRules": 45,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 19,
+      "violations": []
+    },
+    {
+      "view": "long unsafe paste",
+      "width": 390,
+      "passRules": 46,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 245,
+      "violations": []
+    },
+    {
+      "view": "goal",
+      "width": 390,
+      "passRules": 46,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 73,
+      "violations": []
+    },
+    {
+      "view": "constraints",
+      "width": 390,
+      "passRules": 43,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 67,
+      "violations": []
+    },
+    {
+      "view": "rates",
+      "width": 390,
+      "passRules": 22,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 55,
+      "violations": []
+    },
+    {
+      "view": "compare",
+      "width": 390,
+      "passRules": 41,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 117,
+      "violations": []
+    },
+    {
+      "view": "execute",
+      "width": 390,
+      "passRules": 44,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 99,
+      "violations": []
+    },
+    {
+      "view": "history",
+      "width": 390,
+      "passRules": 22,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 17,
+      "violations": []
+    },
+    {
+      "view": "bow",
+      "width": 390,
+      "passRules": 47,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 66,
+      "violations": []
+    },
+    {
+      "view": "bow comparison",
+      "width": 390,
+      "passRules": 41,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 82,
+      "violations": []
+    },
+    {
+      "view": "lab",
+      "width": 390,
+      "passRules": 34,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "contrast": 64,
+      "violations": []
+    }
+  ]
+}

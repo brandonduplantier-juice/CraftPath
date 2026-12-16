@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101214">
+  <title>CraftPath · Path of Exile 2 crafting planner</title>
+  <link rel="icon" href="/static/workspace.crest.svg">
+  <link rel="stylesheet" href="/static/workspace.css">
+  <script src="/static/workspace.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#stage">Skip to workspace</a>
+  <header>
+    <div class="wrap top">
+      <div class="brand"><img src="/static/workspace.crest.svg" alt="" width="42" height="48">Craft<span>Path</span></div>
+      <div class="league" id="league"></div>
+      <nav id="tools" aria-label="Tools"></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav aria-label="Plan progress"><ol id="progress"></ol></nav>
+    <div id="notices">
+      <div role="status" id="status"></div>
+      <button type="button" id="cancel" hidden>Cancel</button>
+      <div role="alert" id="error" tabindex="-1"></div>
+    </div>
+    <div id="stage" tabindex="-1">
+      <noscript>Enable JavaScript to import your item and build a plan.</noscript>
+      <div class="panel loading">Loading the crafting catalogue…</div>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div id="sources"></div>
+      <div class="fine">
+        <span>CraftPath for Path of Exile 2 · Independent of Grinding Gear Games</span>
+        <a href="/legacy" target="_blank" rel="noopener">Probability lab ↗</a>
+        <a href="https://ko-fi.com/juice6121" target="_blank" rel="noopener">Support CraftPath ↗</a>
+      </div>
+    </div>
+  </footer>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>

@@ -1,0 +1,3045 @@
+[
+  {
+    "id": "api/config-200",
+    "expected": [
+      200,
+      true
+    ],
+    "actual": [
+      200,
+      true
+    ],
+    "status": "pass",
+    "evidence": "edition market_live market_available"
+  },
+  {
+    "id": "api/workspace-200",
+    "expected": [
+      200,
+      true
+    ],
+    "actual": [
+      200,
+      true
+    ],
+    "status": "pass",
+    "evidence": "patch revision bases currencies methods presets examples"
+  },
+  {
+    "id": "api/mods/quiver-200",
+    "expected": [
+      200,
+      true
+    ],
+    "actual": [
+      200,
+      true
+    ],
+    "status": "pass",
+    "evidence": "base weights_source prefixes suffixes tier_floor"
+  },
+  {
+    "id": "api/prices-200",
+    "expected": [
+      200,
+      true
+    ],
+    "actual": [
+      200,
+      true
+    ],
+    "status": "pass",
+    "evidence": "unit prices stale"
+  },
+  {
+    "id": "api/market-200",
+    "expected": [
+      200,
+      true
+    ],
+    "actual": [
+      200,
+      true
+    ],
+    "status": "pass",
+    "evidence": "league quotes stale retrieved_at"
+  },
+  {
+    "id": "api/data-summary-403",
+    "expected": [
+      403,
+      true
+    ],
+    "actual": [
+      403,
+      true
+    ],
+    "status": "pass",
+    "evidence": "error"
+  },
+  {
+    "id": "api/set-session-403",
+    "expected": [
+      403,
+      true
+    ],
+    "actual": [
+      403,
+      true
+    ],
+    "status": "pass",
+    "evidence": "error"
+  },
+  {
+    "id": "api/price-check/bow-503",
+    "expected": [
+      503,
+      true
+    ],
+    "actual": [
+      503,
+      true
+    ],
+    "status": "pass",
+    "evidence": "error"
+  },
+  {
+    "id": "api/profit-scan/quiver-503",
+    "expected": [
+      503,
+      true
+    ],
+    "actual": [
+      503,
+      true
+    ],
+    "status": "pass",
+    "evidence": "error"
+  },
+  {
+    "id": "api/profit-putrefaction/bow-503",
+    "expected": [
+      503,
+      true
+    ],
+    "actual": [
+      503,
+      true
+    ],
+    "status": "pass",
+    "evidence": "error"
+  },
+  {
+    "id": "api/build-guides-422",
+    "expected": [
+      422,
+      true
+    ],
+    "actual": [
+      422,
+      true
+    ],
+    "status": "pass",
+    "evidence": "error"
+  },
+  {
+    "id": "api/parse-item-200",
+    "expected": [
+      200,
+      true
+    ],
+    "actual": [
+      200,
+      true
+    ],
+    "status": "pass",
+    "evidence": "matched safe warnings open_suffixes"
+  },
+  {
+    "id": "api/plan-200",
+    "expected": [
+      200,
+      true
+    ],
+    "actual": [
+      200,
+      true
+    ],
+    "status": "pass",
+    "evidence": "remaining quotes steps strategies warnings blocked provenance"
+  },
+  {
+    "id": "api/solve-200-lab",
+    "expected": [
+      200,
+      true
+    ],
+    "actual": [
+      200,
+      true
+    ],
+    "status": "pass",
+    "evidence": "restricted weights_source expected_cost distribution"
+  },
+  {
+    "id": "api/solve-200",
+    "expected": [
+      200,
+      true
+    ],
+    "actual": [
+      200,
+      true
+    ],
+    "status": "pass",
+    "evidence": "status msg"
+  },
+  {
+    "id": "api/plan-400",
+    "expected": [
+      400,
+      true
+    ],
+    "actual": [
+      400,
+      true
+    ],
+    "status": "pass",
+    "evidence": "error"
+  },
+  {
+    "id": "api/missing-404",
+    "expected": [
+      404,
+      true
+    ],
+    "actual": [
+      404,
+      true
+    ],
+    "status": "pass",
+    "evidence": "error"
+  },
+  {
+    "id": "api/plan-405",
+    "expected": [
+      405,
+      true
+    ],
+    "actual": [
+      405,
+      true
+    ],
+    "status": "pass",
+    "evidence": "error"
+  },
+  {
+    "id": "api/syntax",
+    "expected": [
+      400,
+      true
+    ],
+    "actual": [
+      400,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/shape",
+    "expected": [
+      400,
+      true
+    ],
+    "actual": [
+      400,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/at-limit",
+    "expected": [
+      200,
+      true
+    ],
+    "actual": [
+      200,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/over-limit",
+    "expected": [
+      413,
+      true
+    ],
+    "actual": [
+      413,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/budget",
+    "expected": [
+      400,
+      true
+    ],
+    "actual": [
+      400,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/spent",
+    "expected": [
+      400,
+      true
+    ],
+    "actual": [
+      400,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/cap",
+    "expected": [
+      400,
+      true
+    ],
+    "actual": [
+      400,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/goal-shape",
+    "expected": [
+      400,
+      true
+    ],
+    "actual": [
+      400,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/over",
+    "expected": [
+      400,
+      true
+    ],
+    "actual": [
+      400,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/nan",
+    "expected": [
+      400,
+      true
+    ],
+    "actual": [
+      400,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/partial-base",
+    "expected": [
+      400,
+      true
+    ],
+    "actual": [
+      400,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/wrong-level",
+    "expected": [
+      400,
+      true
+    ],
+    "actual": [
+      400,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/geometric",
+    "expected": [
+      289,
+      199,
+      667,
+      0.0103092784,
+      0.0306100871
+    ],
+    "actual": [
+      289.0,
+      199.0,
+      667.0,
+      0.0103092784,
+      0.0306100871
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "api/demon",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": {
+      "summary": "Keep the current item while you compare replacements.",
+      "warnings": [
+        "Full item. No seventh explicit modifier can be added.",
+        "Protect +1 Projectile Skills. Random removal can lose this valuable suffix.",
+        "Unpriced steps require a cost check before spending. No completion price is known."
+      ],
+      "blocked": [
+        "Chaos Orb could change a protected modifier.",
+        "Crimson Iron supports item level 64 or below; this item is level 82.",
+        "Divine Orb could change a protected modifier.",
+        "Exalted Orb requires an open slot.",
+        "Greater Chaos Orb could change a protected modifier.",
+        "Orb of Annulment could change a protected modifier.",
+        "Perfect Chaos Orb could change a protected modifier.",
+        "Sanguine Iron is withheld until its full usage restrictions are verified.",
+        "Serrated Quiver needs a free suffix slot. Review protected modifiers.",
+        "Sovereign Iron is withheld until its full usage restrictions are verified."
+      ],
+      "strategies": [
+        {
+          "cost": null,
+          "detail": "Verify every required tier on Primed Quiver before paying. An asking price does not establish a sale.",
+          "id": "buy",
+          "status": "Enter asking price",
+          "title": "Buy finished"
+        },
+        {
+          "cost": null,
+          "detail": "2 prefix and 1 suffix slots open. All present modifiers protected. Price excludes finishing.",
+          "entry_with_step": null,
+          "id": "partial",
+          "next_currency": "Exalted Orb",
+          "status": "Conditional",
+          "title": "Finish a partial Primed Quiver"
+        },
+        {
+          "cost": null,
+          "detail": "Recheck every roll after one action. Occupied suffixes: 33% increased Critical Hit Chance for Attacks / Gain 25 Mana per Enemy Killed / +1 to Level of all Projectile Skills. No permitted improvement. Keep it or compare a replacement.",
+          "id": "modify",
+          "status": "On hold",
+          "title": "Modify Serrated Quiver"
+        },
+        {
+          "cost": null,
+          "detail": "Choose one expendable affix, then reforge. The random result locks permanently. No eligible, permitted target. Review protection and budget.",
+          "id": "forge",
+          "status": "On hold",
+          "title": "Replace with a Forgemark"
+        },
+        {
+          "cost": 0,
+          "detail": "Preserve the current rolls while you compare listings.",
+          "id": "keep",
+          "status": "No risk",
+          "title": "Keep Demon Needle"
+        },
+        {
+          "cost": null,
+          "detail": "Normal, item level 82. (7-10)% increased Attack Speed. Base price only. Restart only after pricing another base.",
+          "entry_with_step": null,
+          "id": "scratch",
+          "next_currency": "Orb of Transmutation",
+          "status": "Conditional",
+          "title": "Start a new Primed Quiver"
+        }
+      ],
+      "modify": []
+    }
+  },
+  {
+    "id": "api/bow",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": {
+      "summary": "Required goals met. Stop before risking a useful item.",
+      "warnings": [
+        "Weapon DPS uses displayed properties. Ice Shot and Snipe character damage can differ.",
+        "Unpriced steps require a cost check before spending. No completion price is known."
+      ],
+      "blocked": [
+        "Chaos Orb could change a protected modifier.",
+        "Crimson Iron supports item level 64 or below; this item is level 82.",
+        "Divine Orb could change a protected modifier.",
+        "Fracturing Orb could change a protected modifier.",
+        "Greater Chaos Orb could change a protected modifier.",
+        "Orb of Annulment could change a protected modifier.",
+        "Perfect Chaos Orb could change a protected modifier.",
+        "Perfect Essence of Battle could change a protected modifier.",
+        "Perfect Essence of Haste could change a protected modifier.",
+        "Sanguine Iron is withheld until its full usage restrictions are verified.",
+        "Sovereign Iron is withheld until its full usage restrictions are verified."
+      ],
+      "strategies": [
+        {
+          "cost": null,
+          "detail": "Verify every required tier on Warmonger Bow before paying. An asking price does not establish a sale.",
+          "id": "buy",
+          "status": "Enter asking price",
+          "title": "Buy finished"
+        },
+        {
+          "cost": null,
+          "detail": "Look for the hardest required rolls with open slots. Price excludes finishing.",
+          "id": "partial",
+          "status": "Paste partial item",
+          "title": "Finish a partial Warmonger Bow"
+        },
+        {
+          "cost": null,
+          "detail": "Recheck every roll after one action.",
+          "entry_with_step": null,
+          "id": "modify",
+          "next_currency": "Exalted Orb",
+          "status": "Requirements met",
+          "title": "Modify Warmonger Bow"
+        },
+        {
+          "cost": null,
+          "detail": "Choose one expendable affix, then reforge. The random result locks permanently. No eligible, permitted target. Review protection and budget.",
+          "id": "forge",
+          "status": "On hold",
+          "title": "Replace with a Forgemark"
+        },
+        {
+          "cost": 0,
+          "detail": "Preserve the current rolls while you compare listings.",
+          "id": "keep",
+          "status": "No risk",
+          "title": "Keep Winter Flight"
+        },
+        {
+          "cost": null,
+          "detail": "Normal, item level 82. No recorded implicit. Base price only. Restart only after pricing another base.",
+          "entry_with_step": null,
+          "id": "scratch",
+          "next_currency": "Orb of Transmutation",
+          "status": "Conditional",
+          "title": "Start a new Warmonger Bow"
+        }
+      ],
+      "modify": [
+        "Exalted Orb",
+        "Greater Exalted Orb",
+        "Perfect Exalted Orb",
+        "Omen of Dextral Exaltation + Exalted Orb",
+        "Omen of Dextral Exaltation + Greater Exalted Orb",
+        "Omen of Dextral Exaltation + Perfect Exalted Orb"
+      ]
+    }
+  },
+  {
+    "id": "paste/lf",
+    "expected": [
+      200,
+      true,
+      6
+    ],
+    "actual": [
+      200,
+      true,
+      6
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 6,
+      "warnings": [],
+      "error": null,
+      "level": 82,
+      "dps": null
+    }
+  },
+  {
+    "id": "paste/crlf",
+    "expected": [
+      200,
+      true,
+      6
+    ],
+    "actual": [
+      200,
+      true,
+      6
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 6,
+      "warnings": [],
+      "error": null,
+      "level": 82,
+      "dps": null
+    }
+  },
+  {
+    "id": "paste/unicode",
+    "expected": [
+      200,
+      true,
+      4
+    ],
+    "actual": [
+      200,
+      true,
+      4
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 4,
+      "warnings": [],
+      "error": null,
+      "level": 82,
+      "dps": {
+        "aps": 1.38,
+        "chaos": 0.0,
+        "elemental": 77.28,
+        "physical": 367.08,
+        "total": 444.36
+      }
+    }
+  },
+  {
+    "id": "paste/advanced",
+    "expected": [
+      200,
+      true,
+      1
+    ],
+    "actual": [
+      200,
+      true,
+      1
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 1,
+      "warnings": [],
+      "error": null,
+      "level": 64,
+      "dps": null
+    }
+  },
+  {
+    "id": "paste/hybrid",
+    "expected": [
+      200,
+      true,
+      1
+    ],
+    "actual": [
+      200,
+      true,
+      1
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 1,
+      "warnings": [],
+      "error": null,
+      "level": 82,
+      "dps": {
+        "aps": 1.38,
+        "chaos": 0.0,
+        "elemental": 77.28,
+        "physical": 367.08,
+        "total": 444.36
+      }
+    }
+  },
+  {
+    "id": "paste/blank",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      true,
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 400,
+      "matched": null,
+      "warnings": null,
+      "error": "Include a supported exact base name, such as Serrated Quiver.",
+      "level": null,
+      "dps": null
+    }
+  },
+  {
+    "id": "paste/truncated",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      true,
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 0,
+      "warnings": [
+        "Use Normal, Magic or Rare equipment with item level 1 to 100."
+      ],
+      "error": null,
+      "level": 0,
+      "dps": null
+    }
+  },
+  {
+    "id": "paste/duplicate",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      true,
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 2,
+      "warnings": [
+        "Two affixes share a modifier group."
+      ],
+      "error": null,
+      "level": 64,
+      "dps": null
+    }
+  },
+  {
+    "id": "paste/two",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      true,
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 6,
+      "warnings": [
+        "An implicit is outside this base's recorded values. Check the item text.",
+        "Paste only one item at a time.",
+        "Unresolved modifiers. Edit the paste or copy advanced item text before modifying."
+      ],
+      "error": null,
+      "level": 82,
+      "dps": {
+        "aps": 1.38,
+        "chaos": 0.0,
+        "elemental": 77.28,
+        "physical": 367.08,
+        "total": 444.36
+      }
+    }
+  },
+  {
+    "id": "paste/class",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      true,
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 6,
+      "warnings": [
+        "The copied item class and exact base do not agree."
+      ],
+      "error": null,
+      "level": 82,
+      "dps": null
+    }
+  },
+  {
+    "id": "paste/unknown",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      true,
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 4,
+      "warnings": [
+        "Unresolved modifiers. Edit the paste or copy advanced item text before modifying."
+      ],
+      "error": null,
+      "level": 82,
+      "dps": {
+        "aps": 1.38,
+        "chaos": 0.0,
+        "elemental": 77.28,
+        "physical": 367.08,
+        "total": 444.36
+      }
+    }
+  },
+  {
+    "id": "paste/foreign",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      true,
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 400,
+      "matched": null,
+      "warnings": null,
+      "error": "Include a supported exact base name, such as Serrated Quiver.",
+      "level": null,
+      "dps": null
+    }
+  },
+  {
+    "id": "paste/long",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      true,
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 400,
+      "matched": null,
+      "warnings": null,
+      "error": "Paste one item of up to 12,000 characters.",
+      "level": null,
+      "dps": null
+    }
+  },
+  {
+    "id": "paste/lines",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      true,
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 400,
+      "matched": null,
+      "warnings": null,
+      "error": "Paste one item of up to 12,000 characters.",
+      "level": null,
+      "dps": null
+    }
+  },
+  {
+    "id": "paste/script",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      true,
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 1,
+      "warnings": [
+        "Unresolved modifiers. Edit the paste or copy advanced item text before modifying."
+      ],
+      "error": null,
+      "level": 64,
+      "dps": null
+    }
+  },
+  {
+    "id": "paste/orphan",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      false,
+      false
+    ],
+    "status": "fail",
+    "evidence": {
+      "status": 200,
+      "matched": 1,
+      "warnings": [],
+      "error": null,
+      "level": 64,
+      "dps": null,
+      "input": "Rarity: Rare\nQA\nSerrated Quiver\n--------\nItem Level: 64\n--------\n5% increased Attack Speed\n{ Fractured Prefix Modifier \"Frosted\" }",
+      "modify": [
+        "Exalted Orb"
+      ]
+    }
+  },
+  {
+    "id": "paste/ambiguous-base",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      false,
+      false
+    ],
+    "status": "fail",
+    "evidence": {
+      "status": 200,
+      "matched": 1,
+      "warnings": [],
+      "error": null,
+      "level": 64,
+      "dps": null,
+      "input": "Rarity: Rare\nWarmonger Bow\nSerrated Quiver\n--------\nItem Level: 64\n--------\n5% increased Attack Speed",
+      "modify": [
+        "Exalted Orb"
+      ]
+    }
+  },
+  {
+    "id": "paste/malformed-level",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      false,
+      false
+    ],
+    "status": "fail",
+    "evidence": {
+      "status": 200,
+      "matched": 1,
+      "warnings": [],
+      "error": null,
+      "level": 64,
+      "dps": null,
+      "input": "Rarity: Rare\nQA\nSerrated Quiver\n--------\nItem Level: 64.9x\n--------\n5% increased Attack Speed",
+      "modify": [
+        "Exalted Orb"
+      ]
+    }
+  },
+  {
+    "id": "paste/unknown-annotation",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      false,
+      false
+    ],
+    "status": "fail",
+    "evidence": {
+      "status": 200,
+      "matched": 1,
+      "warnings": [],
+      "error": null,
+      "level": 64,
+      "dps": null,
+      "input": "Rarity: Rare\nQA\nSerrated Quiver\n--------\nItem Level: 64\n--------\n{ Unknown Locked Suffix Modifier }\n5% increased Attack Speed",
+      "modify": [
+        "Exalted Orb"
+      ]
+    }
+  },
+  {
+    "id": "paste/conditional",
+    "expected": [
+      true,
+      true
+    ],
+    "actual": [
+      true,
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "status": 200,
+      "matched": 4,
+      "warnings": [
+        "Unresolved modifiers. Edit the paste or copy advanced item text before modifying."
+      ],
+      "error": null,
+      "level": 82,
+      "dps": {
+        "aps": 1.38,
+        "chaos": 0.0,
+        "elemental": 77.28,
+        "physical": 367.08,
+        "total": 444.36
+      }
+    }
+  },
+  {
+    "id": "dps/complete",
+    "expected": 444.36,
+    "actual": 444.36,
+    "status": "pass",
+    "evidence": {
+      "properties": "\nPhysical Damage: 206-326 (augmented)\nElemental Damage: 44-68 (augmented)\nAttacks per Second: 1.38 (augmented)\n",
+      "dps": {
+        "aps": 1.38,
+        "chaos": 0.0,
+        "elemental": 77.28,
+        "physical": 367.08,
+        "total": 444.36
+      },
+      "warnings": []
+    }
+  },
+  {
+    "id": "dps/missing-aps",
+    "expected": null,
+    "actual": null,
+    "status": "pass",
+    "evidence": {
+      "properties": "\nPhysical Damage: 206-326 (augmented)\nElemental Damage: 44-68 (augmented)\nAttacks per Second: ? (augmented)\n",
+      "dps": null,
+      "warnings": []
+    }
+  },
+  {
+    "id": "dps/inverted",
+    "expected": null,
+    "actual": null,
+    "status": "pass",
+    "evidence": {
+      "properties": "\nPhysical Damage: 326-206 (augmented)\nElemental Damage: 44-68 (augmented)\nAttacks per Second: 1.38 (augmented)\n",
+      "dps": null,
+      "warnings": []
+    }
+  },
+  {
+    "id": "dps/mixed",
+    "expected": null,
+    "actual": 444.36,
+    "status": "fail",
+    "evidence": {
+      "properties": "\nPhysical Damage: 206-326 (augmented)\nElemental Damage: 44-68, 10- (augmented)\nAttacks per Second: 1.38 (augmented)\n",
+      "dps": {
+        "aps": 1.38,
+        "chaos": 0.0,
+        "elemental": 77.28,
+        "physical": 367.08,
+        "total": 444.36
+      },
+      "warnings": []
+    }
+  },
+  {
+    "id": "dps/partial-phys",
+    "expected": null,
+    "actual": null,
+    "status": "pass",
+    "evidence": {
+      "properties": "\nPhysical Damage: 206- (augmented)\nElemental Damage: 44-68 (augmented)\nAttacks per Second: 1.38 (augmented)\n",
+      "dps": null,
+      "warnings": []
+    }
+  },
+  {
+    "id": "dps/empty-phys",
+    "expected": null,
+    "actual": 77.28,
+    "status": "fail",
+    "evidence": {
+      "properties": "\nPhysical Damage: \nElemental Damage: 44-68 (augmented)\nAttacks per Second: 1.38 (augmented)\n",
+      "dps": {
+        "aps": 1.38,
+        "chaos": 0.0,
+        "elemental": 77.28,
+        "physical": 0.0,
+        "total": 77.28
+      },
+      "warnings": []
+    }
+  },
+  {
+    "id": "dps/missing-phys",
+    "expected": null,
+    "actual": 77.28,
+    "status": "fail",
+    "evidence": {
+      "properties": "\nElemental Damage: 44-68 (augmented)\nAttacks per Second: 1.38 (augmented)\n",
+      "dps": {
+        "aps": 1.38,
+        "chaos": 0.0,
+        "elemental": 77.28,
+        "physical": 0.0,
+        "total": 77.28
+      },
+      "warnings": []
+    }
+  },
+  {
+    "id": "dps/conditional-aps",
+    "expected": null,
+    "actual": 444.36,
+    "status": "fail",
+    "evidence": {
+      "properties": "\nPhysical Damage: 206-326 (augmented)\nElemental Damage: 44-68 (augmented)\nAttacks per Second: 1.38 while focused\n",
+      "dps": {
+        "aps": 1.38,
+        "chaos": 0.0,
+        "elemental": 77.28,
+        "physical": 367.08,
+        "total": 444.36
+      },
+      "warnings": []
+    }
+  },
+  {
+    "id": "price/Exalted Orb",
+    "expected": [
+      5,
+      "observed",
+      "Conquerors of Wraeclast",
+      "2027-01-15T08:00:00+00:00",
+      1
+    ],
+    "actual": [
+      5.0,
+      "observed",
+      "Conquerors of Wraeclast",
+      "2027-01-15T08:00:00+00:00",
+      1
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/Divine Orb",
+    "expected": [
+      0.05,
+      "derived",
+      "Conquerors of Wraeclast",
+      "2027-01-15T08:00:00+00:00",
+      1
+    ],
+    "actual": [
+      0.05,
+      "derived",
+      "Conquerors of Wraeclast",
+      "2027-01-15T08:00:00+00:00",
+      1
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/Chaos Orb",
+    "expected": [
+      0.5,
+      "derived",
+      "Conquerors of Wraeclast",
+      "2027-01-15T08:00:00+00:00",
+      1
+    ],
+    "actual": [
+      0.5,
+      "derived",
+      "Conquerors of Wraeclast",
+      "2027-01-15T08:00:00+00:00",
+      1
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/mixed",
+    "expected": [
+      0.01,
+      "manual",
+      "manual",
+      "poe.ninja Currency Exchange"
+    ],
+    "actual": [
+      0.01,
+      "manual",
+      "manual",
+      "poe.ninja Currency Exchange"
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/wrong-request-league",
+    "expected": true,
+    "actual": true,
+    "status": "pass"
+  },
+  {
+    "id": "price/age-899",
+    "expected": [
+      false,
+      0.05,
+      0.1
+    ],
+    "actual": [
+      false,
+      0.05,
+      0.1
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/age-900",
+    "expected": [
+      true,
+      null,
+      0.1
+    ],
+    "actual": [
+      true,
+      null,
+      0.1
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/age-901",
+    "expected": [
+      true,
+      null,
+      0.1
+    ],
+    "actual": [
+      true,
+      null,
+      0.1
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/expired-timeout",
+    "expected": [
+      true,
+      true,
+      {
+        "Exalted Orb": 1
+      }
+    ],
+    "actual": [
+      true,
+      true,
+      {
+        "Exalted Orb": 1.0
+      }
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/429",
+    "expected": [
+      true,
+      {
+        "Exalted Orb": 1
+      },
+      true
+    ],
+    "actual": [
+      true,
+      {
+        "Exalted Orb": 1.0
+      },
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "league": "Conquerors of Wraeclast",
+      "error": "Provider rate limited. Wait before refreshing."
+    }
+  },
+  {
+    "id": "price/timeout",
+    "expected": [
+      true,
+      {
+        "Exalted Orb": 1
+      },
+      true
+    ],
+    "actual": [
+      true,
+      {
+        "Exalted Orb": 1.0
+      },
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "league": "Conquerors of Wraeclast",
+      "error": "No usable currency feed. Use manual rates."
+    }
+  },
+  {
+    "id": "price/bad-json",
+    "expected": [
+      true,
+      {
+        "Exalted Orb": 1
+      },
+      true
+    ],
+    "actual": [
+      true,
+      {
+        "Exalted Orb": 1.0
+      },
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "league": "Conquerors of Wraeclast",
+      "error": "No usable currency feed. Use manual rates."
+    }
+  },
+  {
+    "id": "price/bad-schema",
+    "expected": [
+      true,
+      {
+        "Exalted Orb": 1
+      },
+      true
+    ],
+    "actual": [
+      true,
+      {
+        "Exalted Orb": 1.0
+      },
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "league": "Conquerors of Wraeclast",
+      "error": "No usable currency feed. Use manual rates."
+    }
+  },
+  {
+    "id": "price/wrong-feed-league",
+    "expected": [
+      true,
+      {
+        "Exalted Orb": 1
+      },
+      true
+    ],
+    "actual": [
+      false,
+      {
+        "Exalted Orb": 1.0,
+        "Orb of Transmutation": 5.0,
+        "Chaos Orb": 10.0,
+        "Divine Orb": 100
+      },
+      true
+    ],
+    "status": "fail",
+    "evidence": {
+      "league": "Conquerors of Wraeclast",
+      "error": null
+    }
+  },
+  {
+    "id": "price/no-conversion",
+    "expected": [
+      true,
+      {
+        "Exalted Orb": 1
+      },
+      true
+    ],
+    "actual": [
+      true,
+      {
+        "Exalted Orb": 1.0
+      },
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "league": "Conquerors of Wraeclast",
+      "error": "No usable currency feed. Use manual rates."
+    }
+  },
+  {
+    "id": "price/bad-line",
+    "expected": [
+      true,
+      {
+        "Exalted Orb": 1
+      },
+      true
+    ],
+    "actual": [
+      true,
+      {
+        "Exalted Orb": 1.0
+      },
+      true
+    ],
+    "status": "pass",
+    "evidence": {
+      "league": "Conquerors of Wraeclast",
+      "error": "No usable currency feed. Use manual rates."
+    }
+  },
+  {
+    "id": "price/partial",
+    "expected": [
+      100,
+      null
+    ],
+    "actual": [
+      100,
+      null
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/override-0",
+    "expected": 400,
+    "actual": 400,
+    "status": "pass"
+  },
+  {
+    "id": "price/override--1",
+    "expected": 400,
+    "actual": 400,
+    "status": "pass"
+  },
+  {
+    "id": "price/override-nan",
+    "expected": 400,
+    "actual": 400,
+    "status": "pass"
+  },
+  {
+    "id": "price/override-inf",
+    "expected": 400,
+    "actual": 400,
+    "status": "pass"
+  },
+  {
+    "id": "price/override-1e-11",
+    "expected": 400,
+    "actual": 400,
+    "status": "pass"
+  },
+  {
+    "id": "price/override-1e-10",
+    "expected": 200,
+    "actual": 200,
+    "status": "pass"
+  },
+  {
+    "id": "price/override-1000000000000.0",
+    "expected": 200,
+    "actual": 200,
+    "status": "pass"
+  },
+  {
+    "id": "price/override-10000000000000.0",
+    "expected": 400,
+    "actual": 400,
+    "status": "pass"
+  },
+  {
+    "id": "price/override-True",
+    "expected": 400,
+    "actual": 400,
+    "status": "pass"
+  },
+  {
+    "id": "price/fixed-unit",
+    "expected": 400,
+    "actual": 400,
+    "status": "pass"
+  },
+  {
+    "id": "price/missing",
+    "expected": [
+      null,
+      true
+    ],
+    "actual": [
+      null,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/partial-bundle",
+    "expected": [
+      null,
+      true
+    ],
+    "actual": [
+      null,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/complete-bundle",
+    "expected": [
+      0.3,
+      false
+    ],
+    "actual": [
+      0.3,
+      false
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "price/decimal-bundle",
+    "expected": true,
+    "actual": false,
+    "status": "fail",
+    "evidence": [
+      "Omen of Sinistral Exaltation + Exalted Orb exceeds the remaining budget or attempt cap."
+    ]
+  },
+  {
+    "id": "budget/buy-zero",
+    "expected": [
+      false,
+      0
+    ],
+    "actual": [
+      false,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 3,
+      "commitment": null,
+      "status": "Over budget"
+    }
+  },
+  {
+    "id": "budget/buy-exact",
+    "expected": [
+      true,
+      3
+    ],
+    "actual": [
+      true,
+      3
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 3,
+      "commitment": null,
+      "status": "Within budget"
+    }
+  },
+  {
+    "id": "budget/buy-short",
+    "expected": [
+      false,
+      2.99
+    ],
+    "actual": [
+      false,
+      2.99
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 3,
+      "commitment": null,
+      "status": "Over budget"
+    }
+  },
+  {
+    "id": "budget/buy-spent",
+    "expected": [
+      false,
+      0
+    ],
+    "actual": [
+      false,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 3,
+      "commitment": null,
+      "status": "Over budget"
+    }
+  },
+  {
+    "id": "budget/buy-cap",
+    "expected": [
+      true,
+      100
+    ],
+    "actual": [
+      true,
+      100
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 3,
+      "commitment": null,
+      "status": "Within budget"
+    }
+  },
+  {
+    "id": "budget/buy-room",
+    "expected": [
+      true,
+      99
+    ],
+    "actual": [
+      true,
+      99
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 3,
+      "commitment": null,
+      "status": "Within budget"
+    }
+  },
+  {
+    "id": "budget/keep-zero",
+    "expected": [
+      true,
+      0
+    ],
+    "actual": [
+      true,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 0,
+      "commitment": null,
+      "status": "No risk"
+    }
+  },
+  {
+    "id": "budget/keep-exact",
+    "expected": [
+      true,
+      0
+    ],
+    "actual": [
+      true,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 0,
+      "commitment": null,
+      "status": "No risk"
+    }
+  },
+  {
+    "id": "budget/keep-short",
+    "expected": [
+      true,
+      0
+    ],
+    "actual": [
+      true,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 0,
+      "commitment": null,
+      "status": "No risk"
+    }
+  },
+  {
+    "id": "budget/keep-spent",
+    "expected": [
+      true,
+      0
+    ],
+    "actual": [
+      true,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 0,
+      "commitment": null,
+      "status": "No risk"
+    }
+  },
+  {
+    "id": "budget/keep-cap",
+    "expected": [
+      true,
+      100
+    ],
+    "actual": [
+      true,
+      100
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 0,
+      "commitment": null,
+      "status": "No risk"
+    }
+  },
+  {
+    "id": "budget/keep-room",
+    "expected": [
+      true,
+      99
+    ],
+    "actual": [
+      true,
+      99
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 0,
+      "commitment": null,
+      "status": "No risk"
+    }
+  },
+  {
+    "id": "budget/scratch-zero",
+    "expected": [
+      false,
+      0
+    ],
+    "actual": [
+      false,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": null,
+      "status": "Over budget"
+    }
+  },
+  {
+    "id": "budget/scratch-exact",
+    "expected": [
+      true,
+      3
+    ],
+    "actual": [
+      true,
+      3
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": 3.0,
+      "status": "Conditional"
+    }
+  },
+  {
+    "id": "budget/scratch-short",
+    "expected": [
+      false,
+      2.99
+    ],
+    "actual": [
+      false,
+      2.99
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": null,
+      "status": "No eligible step"
+    }
+  },
+  {
+    "id": "budget/scratch-spent",
+    "expected": [
+      false,
+      0
+    ],
+    "actual": [
+      false,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": null,
+      "status": "Over budget"
+    }
+  },
+  {
+    "id": "budget/scratch-cap",
+    "expected": [
+      false,
+      100
+    ],
+    "actual": [
+      false,
+      100
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": null,
+      "status": "No eligible step"
+    }
+  },
+  {
+    "id": "budget/scratch-room",
+    "expected": [
+      true,
+      99
+    ],
+    "actual": [
+      true,
+      99
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": 3.0,
+      "status": "Conditional"
+    }
+  },
+  {
+    "id": "budget/partial-zero",
+    "expected": [
+      false,
+      0
+    ],
+    "actual": [
+      false,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": null,
+      "status": "Over budget"
+    }
+  },
+  {
+    "id": "budget/partial-exact",
+    "expected": [
+      true,
+      3
+    ],
+    "actual": [
+      true,
+      3
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": 3,
+      "status": "Conditional"
+    }
+  },
+  {
+    "id": "budget/partial-short",
+    "expected": [
+      false,
+      2.99
+    ],
+    "actual": [
+      false,
+      2.99
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": null,
+      "status": "No eligible improvement"
+    }
+  },
+  {
+    "id": "budget/partial-spent",
+    "expected": [
+      false,
+      0
+    ],
+    "actual": [
+      false,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": null,
+      "status": "Over budget"
+    }
+  },
+  {
+    "id": "budget/partial-cap",
+    "expected": [
+      false,
+      100
+    ],
+    "actual": [
+      false,
+      100
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": null,
+      "status": "No eligible improvement"
+    }
+  },
+  {
+    "id": "budget/partial-room",
+    "expected": [
+      true,
+      99
+    ],
+    "actual": [
+      true,
+      99
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 2,
+      "commitment": 3,
+      "status": "Conditional"
+    }
+  },
+  {
+    "id": "budget/modify-zero",
+    "expected": [
+      false,
+      0
+    ],
+    "actual": [
+      false,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": null,
+      "commitment": null,
+      "status": "On hold"
+    }
+  },
+  {
+    "id": "budget/modify-exact",
+    "expected": [
+      true,
+      1
+    ],
+    "actual": [
+      true,
+      1
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 1,
+      "commitment": 1,
+      "status": "Next step"
+    }
+  },
+  {
+    "id": "budget/modify-short",
+    "expected": [
+      false,
+      0.99
+    ],
+    "actual": [
+      false,
+      0.99
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": null,
+      "commitment": null,
+      "status": "On hold"
+    }
+  },
+  {
+    "id": "budget/modify-spent",
+    "expected": [
+      false,
+      0
+    ],
+    "actual": [
+      false,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": null,
+      "commitment": null,
+      "status": "On hold"
+    }
+  },
+  {
+    "id": "budget/modify-cap",
+    "expected": [
+      false,
+      100
+    ],
+    "actual": [
+      false,
+      100
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": null,
+      "commitment": null,
+      "status": "On hold"
+    }
+  },
+  {
+    "id": "budget/modify-room",
+    "expected": [
+      true,
+      99
+    ],
+    "actual": [
+      true,
+      99
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 1,
+      "commitment": 1,
+      "status": "Next step"
+    }
+  },
+  {
+    "id": "budget/forge-zero",
+    "expected": [
+      false,
+      0
+    ],
+    "actual": [
+      false,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": null,
+      "commitment": null,
+      "status": "On hold"
+    }
+  },
+  {
+    "id": "budget/forge-exact",
+    "expected": [
+      true,
+      1
+    ],
+    "actual": [
+      true,
+      1
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 1.0,
+      "commitment": null,
+      "status": "Irreversible"
+    }
+  },
+  {
+    "id": "budget/forge-short",
+    "expected": [
+      false,
+      0.99
+    ],
+    "actual": [
+      false,
+      0.99
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": null,
+      "commitment": null,
+      "status": "On hold"
+    }
+  },
+  {
+    "id": "budget/forge-spent",
+    "expected": [
+      false,
+      0
+    ],
+    "actual": [
+      false,
+      0
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": null,
+      "commitment": null,
+      "status": "On hold"
+    }
+  },
+  {
+    "id": "budget/forge-cap",
+    "expected": [
+      false,
+      100
+    ],
+    "actual": [
+      false,
+      100
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": null,
+      "commitment": null,
+      "status": "On hold"
+    }
+  },
+  {
+    "id": "budget/forge-room",
+    "expected": [
+      true,
+      99
+    ],
+    "actual": [
+      true,
+      99
+    ],
+    "status": "pass",
+    "evidence": {
+      "ask_or_cost": 1.0,
+      "commitment": null,
+      "status": "Irreversible"
+    }
+  },
+  {
+    "id": "budget/decimal-exact",
+    "expected": true,
+    "actual": false,
+    "status": "fail",
+    "evidence": {
+      "remaining": 0.19999999999999998,
+      "ask": 0.1,
+      "cost": 0.1,
+      "blocked": [
+        "Orb of Transmutation exceeds the remaining budget or attempt cap."
+      ]
+    }
+  },
+  {
+    "id": "budget/decimal-short",
+    "expected": false,
+    "actual": false,
+    "status": "pass",
+    "evidence": {
+      "remaining": 0.19998999999999997,
+      "ask": 0.1,
+      "cost": 0.1,
+      "blocked": [
+        "Orb of Transmutation exceeds the remaining budget or attempt cap."
+      ]
+    }
+  },
+  {
+    "id": "budget/decimal-exact-unspent",
+    "expected": true,
+    "actual": false,
+    "status": "fail",
+    "evidence": {
+      "remaining": 0.3,
+      "ask": 0.2,
+      "cost": 0.1,
+      "blocked": [
+        "Orb of Transmutation exceeds the remaining budget or attempt cap."
+      ]
+    }
+  },
+  {
+    "id": "model/weighted",
+    "expected": {
+      "hit": 0.2,
+      "low": 0.3,
+      "b": 0.5
+    },
+    "actual": {
+      "hit": 0.2,
+      "low": 0.3,
+      "b": 0.5
+    },
+    "status": "pass"
+  },
+  {
+    "id": "model/weighted-mass",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "pass"
+  },
+  {
+    "id": "model/uniform",
+    "expected": {
+      "hit": 0.333333333333,
+      "low": 0.333333333333,
+      "b": 0.333333333333
+    },
+    "actual": {
+      "hit": 0.333333333333,
+      "low": 0.333333333333,
+      "b": 0.333333333333
+    },
+    "status": "pass"
+  },
+  {
+    "id": "model/uniform-mass",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "pass"
+  },
+  {
+    "id": "model/blocked",
+    "expected": {
+      "b,c,low": 0.571428571429,
+      "b,d,low": 0.285714285714,
+      "b,e,low": 0.142857142857
+    },
+    "actual": {
+      "b,c,low": 0.571428571429,
+      "b,d,low": 0.285714285714,
+      "b,e,low": 0.142857142857
+    },
+    "status": "pass"
+  },
+  {
+    "id": "model/blocked-mass",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "pass"
+  },
+  {
+    "id": "model/occupancy",
+    "expected": {
+      "b,c,e,hit": 0.285714285714,
+      "b,c,e,low": 0.428571428571,
+      "b,c,d,e": 0.285714285714
+    },
+    "actual": {
+      "b,c,e,hit": 0.285714285714,
+      "b,c,e,low": 0.428571428571,
+      "b,c,d,e": 0.285714285714
+    },
+    "status": "pass"
+  },
+  {
+    "id": "model/occupancy-mass",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "pass"
+  },
+  {
+    "id": "model/annul",
+    "expected": {
+      "b": 0.5,
+      "low": 0.5
+    },
+    "actual": {
+      "low": 0.5,
+      "b": 0.5
+    },
+    "status": "pass"
+  },
+  {
+    "id": "model/annul-mass",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "pass"
+  },
+  {
+    "id": "model/replace",
+    "expected": {
+      "b,hit": 0.083333333333,
+      "b,low": 0.333333333333,
+      "b,c": 0.166666666667,
+      "b,d": 0.083333333333,
+      "b,e": 0.041666666667,
+      "c,low": 0.166666666667,
+      "d,low": 0.083333333333,
+      "e,low": 0.041666666667
+    },
+    "actual": {
+      "b,low": 0.333333333333,
+      "c,low": 0.166666666667,
+      "d,low": 0.083333333333,
+      "e,low": 0.041666666667,
+      "b,hit": 0.083333333333,
+      "b,c": 0.166666666667,
+      "b,d": 0.083333333333,
+      "b,e": 0.041666666667
+    },
+    "status": "pass"
+  },
+  {
+    "id": "model/replace-mass",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "pass"
+  },
+  {
+    "id": "model/draw2",
+    "expected": {
+      "b,hit": 0.098039215686,
+      "c,hit": 0.075414781297,
+      "d,hit": 0.035294117647,
+      "e,hit": 0.017156862745,
+      "b,low": 0.147058823529,
+      "c,low": 0.113122171946,
+      "d,low": 0.052941176471,
+      "e,low": 0.025735294118,
+      "b,c": 0.188536953243,
+      "b,d": 0.088235294118,
+      "b,e": 0.042892156863,
+      "c,d": 0.067571644042,
+      "c,e": 0.032805429864,
+      "d,e": 0.015196078431
+    },
+    "actual": {
+      "b,hit": 0.098039215686,
+      "c,hit": 0.075414781297,
+      "d,hit": 0.035294117647,
+      "e,hit": 0.017156862745,
+      "b,low": 0.147058823529,
+      "c,low": 0.113122171946,
+      "d,low": 0.052941176471,
+      "e,low": 0.025735294118,
+      "b,c": 0.188536953243,
+      "b,d": 0.088235294118,
+      "b,e": 0.042892156863,
+      "c,d": 0.067571644042,
+      "c,e": 0.032805429864,
+      "d,e": 0.015196078431
+    },
+    "status": "pass"
+  },
+  {
+    "id": "model/draw2-mass",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "pass"
+  },
+  {
+    "id": "model/draw4",
+    "expected": {
+      "b,c,d,hit": 0.226266674502,
+      "b,c,e,hit": 0.100022526493,
+      "b,d,e,hit": 0.03232832527,
+      "c,d,e,hit": 0.020691236868,
+      "b,c,d,low": 0.339400011753,
+      "b,c,e,low": 0.15003378974,
+      "b,d,e,low": 0.048492487904,
+      "c,d,e,low": 0.031036855302,
+      "b,c,d,e": 0.051728092169
+    },
+    "actual": {
+      "b,c,d,hit": 0.226266674502,
+      "b,c,e,hit": 0.100022526493,
+      "b,d,e,hit": 0.03232832527,
+      "c,d,e,hit": 0.020691236868,
+      "b,c,d,low": 0.339400011753,
+      "b,c,e,low": 0.15003378974,
+      "b,d,e,low": 0.048492487904,
+      "c,d,e,low": 0.031036855302,
+      "b,c,d,e": 0.051728092169
+    },
+    "status": "pass"
+  },
+  {
+    "id": "model/draw4-mass",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "pass"
+  },
+  {
+    "id": "model/retry",
+    "expected": 22.0,
+    "actual": 22.0,
+    "status": "pass"
+  },
+  {
+    "id": "model/proper",
+    "expected": [
+      "Orb of Transmutation",
+      "Restart (fresh base)",
+      "Restart (fresh base)"
+    ],
+    "actual": [
+      "Orb of Transmutation",
+      "Restart (fresh base)",
+      "Restart (fresh base)"
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "model/nonnegative",
+    "expected": true,
+    "actual": true,
+    "status": "pass"
+  },
+  {
+    "id": "model/dead-end",
+    "expected": "infinite",
+    "actual": "infinite",
+    "status": "pass"
+  },
+  {
+    "id": "model/closed",
+    "expected": "infinite",
+    "actual": "infinite",
+    "status": "pass"
+  },
+  {
+    "id": "model/no-action",
+    "expected": "infinite",
+    "actual": "infinite",
+    "status": "pass"
+  },
+  {
+    "id": "model/simulation",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": {
+      "seed": 12152026,
+      "n": 100000,
+      "mean": 21.91565,
+      "observed_first_hit": 0.20039,
+      "cost_se": 0.07071067811865475,
+      "approximate_95pct": [
+        21.777057070887437,
+        22.05424292911256
+      ]
+    }
+  },
+  {
+    "id": "model/timeout",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": "Search exceeded time budget."
+  },
+  {
+    "id": "model/states",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": "State limit reached."
+  },
+  {
+    "id": "model/cancel",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": "Search cancelled."
+  },
+  {
+    "id": "model/iterations",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": "Policy iteration did not converge."
+  },
+  {
+    "id": "model/transitions",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": "Transition limit reached."
+  },
+  {
+    "id": "model/instability",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": "Numerically unstable policy."
+  },
+  {
+    "id": "model/cost-0",
+    "expected": true,
+    "actual": true,
+    "status": "pass"
+  },
+  {
+    "id": "model/cost--1",
+    "expected": true,
+    "actual": true,
+    "status": "pass"
+  },
+  {
+    "id": "model/cost-nan",
+    "expected": true,
+    "actual": true,
+    "status": "pass"
+  },
+  {
+    "id": "model/cost-inf",
+    "expected": true,
+    "actual": true,
+    "status": "pass"
+  },
+  {
+    "id": "model/restricted",
+    "expected": [
+      false,
+      true
+    ],
+    "actual": [
+      false,
+      true
+    ],
+    "status": "pass"
+  },
+  {
+    "id": "mutation/ceiling",
+    "expected": [
+      0,
+      7
+    ],
+    "actual": [
+      0,
+      7
+    ],
+    "status": "pass",
+    "evidence": [
+      {
+        "mode": "control",
+        "actual": [
+          true,
+          true,
+          false
+        ],
+        "exit": 0
+      },
+      {
+        "mode": "mutant",
+        "actual": [
+          true,
+          true,
+          true
+        ],
+        "exit": 7
+      }
+    ]
+  },
+  {
+    "id": "mutation/side",
+    "expected": [
+      0,
+      7
+    ],
+    "actual": [
+      0,
+      7
+    ],
+    "status": "pass",
+    "evidence": [
+      {
+        "mode": "control",
+        "actual": [
+          "Prefix"
+        ],
+        "exit": 0
+      },
+      {
+        "mode": "mutant",
+        "actual": [
+          "Prefix",
+          "Suffix"
+        ],
+        "exit": 7
+      }
+    ]
+  },
+  {
+    "id": "mutation/mass",
+    "expected": [
+      0,
+      7
+    ],
+    "actual": [
+      0,
+      7
+    ],
+    "status": "pass",
+    "evidence": [
+      {
+        "mode": "control",
+        "actual": 0.2,
+        "exit": 0
+      },
+      {
+        "mode": "mutant",
+        "actual": 0.2857142857142857,
+        "exit": 7
+      }
+    ]
+  },
+  {
+    "id": "performance/owned",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": {
+      "workers": 1,
+      "runs": [
+        [
+          14.21,
+          200,
+          "plan"
+        ],
+        [
+          9.043,
+          200,
+          "plan"
+        ],
+        [
+          6.887,
+          200,
+          "plan"
+        ],
+        [
+          7.113,
+          200,
+          "plan"
+        ],
+        [
+          8.053,
+          200,
+          "plan"
+        ],
+        [
+          8.215,
+          200,
+          "plan"
+        ],
+        [
+          5.969,
+          200,
+          "plan"
+        ],
+        [
+          5.363,
+          200,
+          "plan"
+        ],
+        [
+          9.002,
+          200,
+          "plan"
+        ],
+        [
+          7.991,
+          200,
+          "plan"
+        ],
+        [
+          7.91,
+          200,
+          "plan"
+        ],
+        [
+          9.172,
+          200,
+          "plan"
+        ],
+        [
+          6.187,
+          200,
+          "plan"
+        ],
+        [
+          5.576,
+          200,
+          "plan"
+        ],
+        [
+          7.845,
+          200,
+          "plan"
+        ],
+        [
+          8.067,
+          200,
+          "plan"
+        ],
+        [
+          5.732,
+          200,
+          "plan"
+        ],
+        [
+          6.461,
+          200,
+          "plan"
+        ],
+        [
+          5.846,
+          200,
+          "plan"
+        ],
+        [
+          5.591,
+          200,
+          "plan"
+        ]
+      ],
+      "median_ms": 7.479,
+      "p95_ms": 9.172,
+      "max_ms": 14.21
+    }
+  },
+  {
+    "id": "performance/bow",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": {
+      "workers": 1,
+      "runs": [
+        [
+          15.255,
+          200,
+          "plan"
+        ],
+        [
+          13.192,
+          200,
+          "plan"
+        ],
+        [
+          11.228,
+          200,
+          "plan"
+        ],
+        [
+          12.716,
+          200,
+          "plan"
+        ],
+        [
+          13.309,
+          200,
+          "plan"
+        ],
+        [
+          12.732,
+          200,
+          "plan"
+        ],
+        [
+          12.205,
+          200,
+          "plan"
+        ],
+        [
+          11.581,
+          200,
+          "plan"
+        ],
+        [
+          12.128,
+          200,
+          "plan"
+        ],
+        [
+          11.779,
+          200,
+          "plan"
+        ],
+        [
+          11.086,
+          200,
+          "plan"
+        ],
+        [
+          13.008,
+          200,
+          "plan"
+        ],
+        [
+          16.898,
+          200,
+          "plan"
+        ],
+        [
+          12.073,
+          200,
+          "plan"
+        ],
+        [
+          12.459,
+          200,
+          "plan"
+        ],
+        [
+          15.878,
+          200,
+          "plan"
+        ],
+        [
+          9.351,
+          200,
+          "plan"
+        ],
+        [
+          12.201,
+          200,
+          "plan"
+        ],
+        [
+          11.55,
+          200,
+          "plan"
+        ],
+        [
+          9.932,
+          200,
+          "plan"
+        ]
+      ],
+      "median_ms": 12.203,
+      "p95_ms": 15.878,
+      "max_ms": 16.898
+    }
+  },
+  {
+    "id": "performance/large",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": {
+      "workers": 1,
+      "runs": [
+        [
+          8.249,
+          200,
+          "plan"
+        ],
+        [
+          6.568,
+          200,
+          "plan"
+        ],
+        [
+          7.006,
+          200,
+          "plan"
+        ],
+        [
+          8.715,
+          200,
+          "plan"
+        ],
+        [
+          6.64,
+          200,
+          "plan"
+        ],
+        [
+          6.722,
+          200,
+          "plan"
+        ]
+      ],
+      "median_ms": 6.864000000000001,
+      "p95_ms": 8.715,
+      "max_ms": 8.715
+    }
+  },
+  {
+    "id": "performance/solver",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": {
+      "workers": 1,
+      "runs": [
+        [
+          15.089,
+          200,
+          "ok"
+        ],
+        [
+          17.511,
+          200,
+          "ok"
+        ],
+        [
+          11.542,
+          200,
+          "ok"
+        ],
+        [
+          10.07,
+          200,
+          "ok"
+        ],
+        [
+          13.453,
+          200,
+          "ok"
+        ],
+        [
+          15.364,
+          200,
+          "ok"
+        ]
+      ],
+      "median_ms": 14.271,
+      "p95_ms": 17.511,
+      "max_ms": 17.511
+    }
+  },
+  {
+    "id": "performance/mixed",
+    "expected": true,
+    "actual": true,
+    "status": "pass",
+    "evidence": {
+      "workers": 4,
+      "runs": [
+        [
+          13.956,
+          200,
+          "ok"
+        ],
+        [
+          27.559,
+          200,
+          "plan"
+        ],
+        [
+          13.525,
+          200,
+          "ok"
+        ],
+        [
+          40.033,
+          200,
+          "plan"
+        ],
+        [
+          42.211,
+          200,
+          "ok"
+        ],
+        [
+          9.897,
+          200,
+          "plan"
+        ],
+        [
+          15.611,
+          200,
+          "ok"
+        ],
+        [
+          37.167,
+          200,
+          "plan"
+        ],
+        [
+          19.918,
+          200,
+          "ok"
+        ],
+        [
+          50.867,
+          200,
+          "plan"
+        ],
+        [
+          23.712,
+          200,
+          "ok"
+        ],
+        [
+          14.328,
+          200,
+          "plan"
+        ],
+        [
+          0.61,
+          429,
+          "limited"
+        ],
+        [
+          6.183,
+          200,
+          "plan"
+        ],
+        [
+          53.642,
+          200,
+          "ok"
+        ],
+        [
+          20.003,
+          200,
+          "plan"
+        ]
+      ],
+      "median_ms": 19.9605,
+      "p95_ms": 53.642,
+      "max_ms": 53.642
+    }
+  }
+]

@@ -1,54 +1,29 @@
-# Deploying Exile's Forge (free crafting optimizer)
+# Web release and rollback
 
-The crafting optimizer; base pools, the MDP solver, odds/costs, desecration and
-putrefaction modeling; is safe to host publicly. The market features
-(price-check, profit scanning) are **local-only** because they require each
-user's own PoE `POESESSID`, which must never live on a shared server. Deployment
-hard-disables them.
+**Approval gate**. Render's existing CraftPath web service follows GitHub `main` with automatic deployment enabled when inspected on December 15, 2026. A merge can publish immediately. Wait for successful checks and owner approval of the exact candidate before merging or deploying.
 
-## What deploys vs what stays local
-- **Hosted (free for everyone):** `/`, `/api/bases`, `/api/mods/<base>`,
-  `/api/essences/<class>`, `/api/desecrated/<base>`, `/api/putrefaction/<base>`,
-  `/api/prices` (cached), `/api/solve`.
-- **Local-only (returns 503 when hosted):** `/api/price-check`,
-  `/api/profit-scan`, `/api/profit-putrefaction`. Users run the app on their own
-  machine with their own POESESSID to use these.
+## Prepare
 
-## One-time: how it's wired
-`wsgi.py` sets `DEPLOY_MODE=public` (hard-disables market routes) and
-`MARKET_ACCESS_MODE=off` by default. `Procfile` runs gunicorn. `prices_cache.json`
-ships with the repo so prices work without any live calls.
+1. Review the PR head, checks, data manifest, attribution, screenshots and [remaining limits](MECHANICS.md). Run [the full checks](DEV_NOTES.md).
+2. Record the current successful Render deploy ID and SHA privately. Recheck the connected repo and branch, runtime, build command, automatic deployment and health checks. Install with `python -m pip install -r requirements.txt`. Keep the configured `gunicorn wsgi:app` start command and public WSGI gate. Never add a game session to hosting.
+3. Run a public-mode preview with `python -m waitress --listen=127.0.0.1:5068 wsgi:app`. Visit [the preview](http://127.0.0.1:5068/). The POSIX equivalent is `gunicorn wsgi:app --bind 127.0.0.1:5068`.
+4. Verify the acceptance checklist below. Confirm approval before publication.
 
-## Deploy to Render (easiest free option)
-1. Push this folder to a GitHub repo.
-2. On render.com: New → Web Service → connect the repo.
-3. Settings:
-   - Build command: `pip install -r requirements.txt`
-   - Start command: `gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120`
-   - (Render reads the `Procfile` automatically, so the start command is optional.)
-4. Deploy. You get a public `https://<name>.onrender.com` URL.
+## Migration
 
-## Deploy to Railway / Fly
-- **Railway:** New Project → Deploy from repo. It reads the `Procfile`. Done.
-- **Fly:** `fly launch` (detects Python), then `fly deploy`. Ensure the start
-  command matches the Procfile.
+Deploy code, static files, templates and schema 2 data from the same commit. No database migration or new secrets are required. Restart workers and reload old browser tabs after exporting any plans. Bundled quotes are ignored. Each worker refreshes on request.
 
-## Run locally in production style
-```
-pip install -r requirements.txt
-gunicorn wsgi:app --bind 0.0.0.0:8000
-# open http://localhost:8000  (market features off in this mode)
-```
+Move pasted-item clients to `/api/parse-item` and `/api/plan`. Anonymous junk counts are rejected. POST requests require JSON. The solver requires explicit model consent. The 0.5 recipes, reveal estimates and unsupported profit scans are gated off. Prior plans do not import automatically. Rebuild desktop separately after packaging verification. The older release binary does not contain this web update.
 
-## To run locally WITH market features (your machine only)
-Don't use wsgi.py. Use the dev entry point so DEPLOY_MODE isn't forced:
-```
-$env:POESESSID="your_cookie"      # PowerShell; never share this
-$env:POE_LEAGUE="Runes of Aldur"
-python app.py                      # banner shows "trade market: LIVE"
-```
+## After approval only
 
-## Refreshing prices on the host
-`prices_cache.json` is a static snapshot. To update it, run `python prices.py`
-locally (it pulls Scout/poe.ninja) and redeploy, or add a scheduled job that
-runs it. The optimizer works fine with a slightly stale price snapshot.
+Merge through GitHub. Watch the existing Render automatic deploy and confirm the deployed SHA matches the merge. If auto-deploy has been disabled, confirm the intended commit before using the existing service's manual deploy control. Avoid duplicate builds. Check [the hosted application](https://craftpath.onrender.com).
+
+- Verify `/`, `/legacy` and `/api/workspace` return 200. Check assets, patch, league and revision.
+- Verify `/api/config` reports online mode with authenticated market off. POST empty JSON objects to `/api/set-session` and `/api/price-check/bow` and expect 403 and 503. Never use a real session.
+- Import both samples. Verify zero slots on Demon Needle and no removal under default protection. Compare a partial Primed Quiver, paste a synthetic result, check spending and export. Verify the bow DPS display.
+- Refresh currency once. Confirm missing rates remain unavailable. Review errors, response times and worker memory without recording clipboard data.
+
+## Roll back
+
+If a production release fails, use Render's rollback control for the recorded successful deploy, verify its commit and repeat the appropriate smoke checks. Review auto-deploy state before further pushes. Submit a reviewed revert of the merge to bring source and hosting back into agreement. Do not rewrite history or delete the service. The prior build contains older game data and needs an accuracy warning.

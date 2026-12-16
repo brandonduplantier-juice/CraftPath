@@ -155,20 +155,16 @@ def debug_search(league: str, stat_filter_ids: list[str], category=None,
 
 
 def _load_ex_rates():
-    """Load currency->exalted conversion from prices_cache.json if present.
-    Trade quotes come in many currencies; we normalize all to Exalted so margins
-    are comparable to craft cost (which is in Exalted)."""
-    import os
-    here = os.path.dirname(os.path.abspath(__file__))
-    p = os.path.join(here, "prices_cache.json")
+    from prices import load_prices
+
     rates = {"exalted": 1.0, "exalt": 1.0, "ex": 1.0}
     try:
-        prices = json.load(open(p)).get("prices", {})
+        prices = load_prices()["prices"]
         # map common trade currency short-names to our price keys
         name_map = {
             "divine": "Divine Orb", "chaos": "Chaos Orb", "exalted": "Exalted Orb",
-            "regal": "Regal Orb", "aug": "Augmentation Orb", "augmentation": "Augmentation Orb",
-            "alch": "Orb of Alchemy", "transmute": "Transmutation Orb", "annul": "Orb of Annulment",
+            "regal": "Regal Orb", "aug": "Orb of Augmentation", "augmentation": "Orb of Augmentation",
+            "alch": "Orb of Alchemy", "transmute": "Orb of Transmutation", "annul": "Orb of Annulment",
             "vaal": "Vaal Orb",
         }
         for short, full in name_map.items():
@@ -237,7 +233,7 @@ def estimate_sell_price(league: str, stat_filter_ids: list[str], *,
 if __name__ == "__main__":
     # smoke test (needs POESESSID + live network on your machine)
     try:
-        league = os.environ.get("POE_LEAGUE", "Runes of Aldur")
+        league = os.environ.get("POE_LEAGUE", "Conquerors of Wraeclast")
         # example: search by stat hashes you pull from /api/trade2/data/stats
         demo_ids = os.environ.get("DEMO_STAT_IDS", "").split(",") if os.environ.get("DEMO_STAT_IDS") else []
         if not demo_ids:

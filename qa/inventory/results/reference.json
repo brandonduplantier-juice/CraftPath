@@ -1,0 +1,1672 @@
+{
+  "Veridical Chain": {
+    "item_class": "Amulet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Veridical Chain": {
+    "item_class": "Amulet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Scarlet Pendant": {
+    "item_class": "Amulet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Mantle": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Plate": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Smuggler Coat": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Strider Vest": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Exquisite Vest": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Adorned Coat": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Leather Vest": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Quilted Vest": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Pathfinder Coat": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Shrouded Vest": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Rhoahide Coat": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Studded Vest": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Scout's Vest": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Serpentscale Coat": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Torment Jacket": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Assassin Garb": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Hermit Garb": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Waxed Jacket": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Marabout Garb": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Wayfarer Jacket": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Anchorite Garb": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Scalper's Jacket": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Primal Markings": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runeforged Primal Markings": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Primal Markings": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Scholar's Raiment": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Havoc Raiment": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Arcane Raiment": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Tattered Robe": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Feathered Robe": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Hexer's Robe": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Bone Raiment": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Silk Robe": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Keth Raiment": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Votive Raiment": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Altar Robe": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Elementalist Robe": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Rusted Cuirass": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runeforged Fur Plate": {
+    "item_class": "Body Armour",
+    "shared": true,
+    "result": "pass"
+  },
+  "Runemastered Iron Cuirass": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Raider Plate": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Maraketh Cuirass": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Steel Plate": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Full Plate": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Vaal Cuirass": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Heroic Armour": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Chain Mail": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Rogue Armour": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Vagabond Armour": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Cloaked Mail": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Explorer Armour": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Scale Mail": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Knight Armour": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Ancestral Mail": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Grand Regalia": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Sacrificial Regalia": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Grasping Mail": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Garment": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Maji Platemail": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Revered Vestments": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Corvus Mantle": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Pilgrim Vestments": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Mail Vestments": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Shaman Mantle": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Ironclad Vestments": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Sacrificial Mantle": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Cleric Vestments": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Tideseer Mantle": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Gilded Vestments": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Ornate Ringmail": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Ornate Ringmail": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Ancient Mail": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Ancient Mail": {
+    "item_class": "Body Armour",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Caligae": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Greaves": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Cinched Boots": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Laced Boots": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Embossed Boots": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Studded Boots": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Lizardscale Boots": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Threaded Shoes": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Hunting Shoes": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Velour Shoes": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Featherweight Boots": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Straw Sandals": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Wrapped Sandals": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Lattice Sandals": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Silk Slippers": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Feathered Sandals": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Rough Greaves": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Iron Greaves": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Bronze Greaves": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Trimmed Greaves": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Stone Greaves": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Mail Sabatons": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Braced Sabatons": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Stacked Sabatons": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Covered Sabatons": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Grand Cuisses": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Secured Leggings": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Ancient Leggings": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Ancient Leggings": {
+    "item_class": "Boots",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Twig Focus": {
+    "item_class": "Focus",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Woven Focus": {
+    "item_class": "Focus",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Antler Focus": {
+    "item_class": "Focus",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Engraved Focus": {
+    "item_class": "Focus",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Tonal Focus": {
+    "item_class": "Focus",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Crystal Focus": {
+    "item_class": "Focus",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Voodoo Focus": {
+    "item_class": "Focus",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Plumed Focus": {
+    "item_class": "Focus",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Bracers": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Suede Bracers": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Firm Bracers": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Sectioned Bracers": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Spined Bracers": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Fine Bracers": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Gauze Wraps": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Linen Wraps": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Spiral Wraps": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Buckled Wraps": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Furtive Wraps": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Utility Wraps": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Fists of Stone": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runeforged Fists of Stone": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Torn Gloves": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Sombre Gloves": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Stitched Gloves": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Jewelled Gloves": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Intricate Gloves": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Pauascale Gloves": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Embroidered Gloves": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Stocky Mitts": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Riveted Mitts": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Tempered Mitts": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Bolstered Mitts": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Moulded Mitts": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Titan Mitts": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Ringmail Gauntlets": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Layered Gauntlets": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Doubled Gauntlets": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Plate Gauntlets": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Burnished Gauntlets": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Grand Manchettes": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Ancient Gauntlets": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Rope Cuffs": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Aged Cuffs": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Goldcast Cuffs": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Verisium Cuffs": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Tethering Bands": {
+    "item_class": "Gloves",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Visage": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Covert Hood": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Plumed Cap": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Shabby Hood": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Felt Cap": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Lace Hood": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Hunter Hood": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Viper Cap": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Corsair Cap": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Leatherbound Hood": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Velvet Cap": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Hewn Mask": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Face Mask": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Hooded Mask": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Veiled Mask": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Tribal Mask": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Solid Mask": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Death Mask": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Twilight Tiara": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Magus Tiara": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Twig Circlet": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Wicker Tiara": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Beaded Circlet": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Chain Tiara": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Feathered Tiara": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Gold Circlet": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Vermeil Circlet": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Jade Tiara": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Rusted Greathelm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Soldier Greathelm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Wrapped Greathelm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Spired Greathelm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Elite Greathelm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Warrior Greathelm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Fierce Greathelm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Brimmed Helm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Guarded Helm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Visored Helm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Cowled Helm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Shielded Helm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Decorated Helm": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Grand Visage": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Ancient Visor": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Ancient Visor": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Iron Crown": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Horned Crown": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Cultist Crown": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Martyr Crown": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Heavy Crown": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Spiritbone Crown": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Tenebrous Crown": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Tenebrous Crown": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Wreath": {
+    "item_class": "Helmet",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Ornate Buckler": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Array Buckler": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Leather Buckler": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Wooden Buckler": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Plated Buckler": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Iron Buckler": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Ridged Buckler": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Spiked Buckler": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Blacksteel Tower Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Splintered Tower Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Painted Tower Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Braced Tower Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Barricade Tower Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Effigial Tower Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Rampart Tower Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Heraldric Tower Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Vaal Tower Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Crucible Tower Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Hardwood Targe": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Crescent Targe": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Venerable Defender": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Venerable Defender": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Blazon Crest Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Intricate Crest Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Sigil Crest Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Emblem Crest Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Jingling Crest Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Omen Crest Shield": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Glacial Fortress": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Glacial Fortress": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Flame": {
+    "item_class": "Shield",
+    "shared": false,
+    "result": "pass"
+  },
+  "Prospero's Coin": {
+    "item_class": "Prospero's Coin",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Obi": {
+    "item_class": "Belt",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Heavy Belt": {
+    "item_class": "Belt",
+    "shared": false,
+    "result": "pass"
+  },
+  "Loaded Belt": {
+    "item_class": "Belt",
+    "shared": false,
+    "result": "pass"
+  },
+  "Thawing Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Topaz Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Amethyst Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Cleansing Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Staunching Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Antidote Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Dousing Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Grounding Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Stone Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Silver Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Ruby Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Sapphire Charm": {
+    "item_class": "Charm",
+    "shared": false,
+    "result": "pass"
+  },
+  "Lesser Life Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Medium Life Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Greater Life Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Grand Life Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Giant Life Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Colossal Life Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Gargantuan Life Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Transcendent Life Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Ultimate Life Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Lesser Mana Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Medium Mana Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Greater Mana Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Grand Mana Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Giant Mana Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Colossal Mana Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Gargantuan Mana Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Transcendent Mana Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Ultimate Mana Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Anemic Flask": {
+    "item_class": "Flask",
+    "shared": false,
+    "result": "pass"
+  },
+  "Guarding Arm": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Combat Arm": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Caster Arm": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Decrepifying Arm": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Deflective Arm": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Commanding Arm": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Evasive Leg": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Sprinters Leg": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Sturdy Leg": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Surefooted Leg": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Calm Leg": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Restorative Leg": {
+    "item_class": "Transcendent Limb",
+    "shared": false,
+    "result": "pass"
+  },
+  "Emerald": {
+    "item_class": "Jewel",
+    "shared": false,
+    "result": "pass"
+  },
+  "Diamond": {
+    "item_class": "Jewel",
+    "shared": false,
+    "result": "pass"
+  },
+  "Sapphire": {
+    "item_class": "Jewel",
+    "shared": false,
+    "result": "pass"
+  },
+  "Time-Lost Emerald": {
+    "item_class": "Jewel",
+    "shared": false,
+    "result": "pass"
+  },
+  "Time-Lost Diamond": {
+    "item_class": "Jewel",
+    "shared": false,
+    "result": "pass"
+  },
+  "Time-Lost Sapphire": {
+    "item_class": "Jewel",
+    "shared": false,
+    "result": "pass"
+  },
+  "Time-Lost Ruby": {
+    "item_class": "Jewel",
+    "shared": false,
+    "result": "pass"
+  },
+  "Ruby": {
+    "item_class": "Jewel",
+    "shared": false,
+    "result": "pass"
+  },
+  "Timeless Jewel": {
+    "item_class": "Jewel",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Hoop": {
+    "item_class": "Ring",
+    "shared": false,
+    "result": "pass"
+  },
+  "Ethereal Blade": {
+    "item_class": "Dagger",
+    "shared": false,
+    "result": "pass"
+  },
+  "Winged Dagger": {
+    "item_class": "Dagger",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Torment Club": {
+    "item_class": "One Hand Mace",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runeforged Marching Mace": {
+    "item_class": "One Hand Mace",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Wooden Club": {
+    "item_class": "One Hand Mace",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Ironhead Spear": {
+    "item_class": "Spear",
+    "shared": false,
+    "result": "pass"
+  },
+  "Temporal Blade": {
+    "item_class": "One Hand Sword",
+    "shared": false,
+    "result": "pass"
+  },
+  "Golden Blade": {
+    "item_class": "One Hand Sword",
+    "shared": false,
+    "result": "pass"
+  },
+  "Energy Blade One Handed": {
+    "item_class": "One Hand Sword",
+    "shared": false,
+    "result": "pass"
+  },
+  "Shrine Sceptre": {
+    "item_class": "Sceptre",
+    "shared": true,
+    "result": "pass"
+  },
+  "Twisted Wand": {
+    "item_class": "Wand",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runic Fork": {
+    "item_class": "Wand",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Runic Fork": {
+    "item_class": "Wand",
+    "shared": false,
+    "result": "pass"
+  },
+  "Fishing Rod": {
+    "item_class": "Fishing Rod",
+    "shared": false,
+    "result": "pass"
+  },
+  "Heartwood Shortbow": {
+    "item_class": "Bow",
+    "shared": false,
+    "result": "pass"
+  },
+  "Conscripted Instrument": {
+    "item_class": "Crossbow",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Tense Crossbow": {
+    "item_class": "Crossbow",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Dyad Crossbow": {
+    "item_class": "Crossbow",
+    "shared": false,
+    "result": "pass"
+  },
+  "Warding Quarterstaff": {
+    "item_class": "Staff",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Warding Quarterstaff": {
+    "item_class": "Staff",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Long Quarterstaff": {
+    "item_class": "Staff",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Gothic Quarterstaff": {
+    "item_class": "Staff",
+    "shared": false,
+    "result": "pass"
+  },
+  "Permafrost Staff": {
+    "item_class": "Staff",
+    "shared": false,
+    "result": "pass"
+  },
+  "Reflecting Staff": {
+    "item_class": "Staff",
+    "shared": false,
+    "result": "pass"
+  },
+  "Perching Staff": {
+    "item_class": "Staff",
+    "shared": false,
+    "result": "pass"
+  },
+  "Rotwood Oar": {
+    "item_class": "Staff",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Nettle Talisman": {
+    "item_class": "Talisman",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Familial Talisman": {
+    "item_class": "Talisman",
+    "shared": false,
+    "result": "pass"
+  },
+  "Aberrant Sledge": {
+    "item_class": "Two Hand Mace",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Aberrant Sledge": {
+    "item_class": "Two Hand Mace",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Felled Greatclub": {
+    "item_class": "Two Hand Mace",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Oak Greathammer": {
+    "item_class": "Two Hand Mace",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Studded Greatclub": {
+    "item_class": "Two Hand Mace",
+    "shared": false,
+    "result": "pass"
+  },
+  "Covetous Blade": {
+    "item_class": "Two Hand Sword",
+    "shared": false,
+    "result": "pass"
+  },
+  "Cursed Blade": {
+    "item_class": "Two Hand Sword",
+    "shared": false,
+    "result": "pass"
+  },
+  "Primordial Blade": {
+    "item_class": "Two Hand Sword",
+    "shared": false,
+    "result": "pass"
+  },
+  "Runemastered Vampiric Longsword": {
+    "item_class": "Two Hand Sword",
+    "shared": false,
+    "result": "pass"
+  },
+  "Energy Blade Two Handed": {
+    "item_class": "Two Hand Sword",
+    "shared": false,
+    "result": "pass"
+  },
+  "Keyblade": {
+    "item_class": "Two Hand Sword",
+    "shared": false,
+    "result": "pass"
+  }
+}

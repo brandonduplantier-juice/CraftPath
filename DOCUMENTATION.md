@@ -8,6 +8,15 @@
 
 The following map points to existing resources; their contents and authority are unchanged. Verify current status and branch before relying on historical records.
 
+## Guided CraftPath
+
+- [User guide and setup](README.md)
+- [Implementation status and test evidence](PROGRESS.md)
+- [Mechanics and pricing](MECHANICS.md)
+- [Experimental solver](SOLVER.md)
+- [Patch procedure](DATA_UPDATE.md)
+- [Dataset changes](data/DATA_DIFF.md)
+
 ## Planning and status
 
 - [BACKLOG.md](BACKLOG.md)

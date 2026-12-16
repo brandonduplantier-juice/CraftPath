@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 150 150">
+<defs>
+  <linearGradient id="bronze">
+    <stop stop-color="#402414"/><stop offset=".12" stop-color="#b0723a"/><stop offset=".25" stop-color="#ffefb9"/>
+    <stop offset=".44" stop-color="#b57a3e"/><stop offset=".78" stop-color="#643719"/><stop offset=".93" stop-color="#efba67"/><stop offset="1" stop-color="#6b3515"/>
+  </linearGradient>
+  <linearGradient id="wood">
+    <stop stop-color="#24150e"/><stop offset=".29" stop-color="#965834"/><stop offset=".53" stop-color="#683b2a"/>
+    <stop offset=".85" stop-color="#32170f"/><stop offset="1" stop-color="#613e27"/>
+  </linearGradient>
+  <linearGradient id="blue">
+    <stop stop-color="#233144"/><stop offset=".24" stop-color="#46687a"/><stop offset=".66" stop-color="#102134"/><stop offset=".9" stop-color="#375268"/><stop offset="1" stop-color="#0b151f"/>
+  </linearGradient>
+  <linearGradient id="feather" x1="0" y1=".18" x2=".7" y2=".9">
+    <stop stop-color="#e3fcff"/><stop offset=".36" stop-color="#77ced2"/><stop offset=".7" stop-color="#247790"/><stop offset="1" stop-color="#072233"/>
+  </linearGradient>
+  <path id="gem" fill="url(#feather)" stroke="#f3ca7d" d="m0-8 5 8-5 8-5-8Z"/>
+  <g id="arrow">
+    <path d="M0 0v53" stroke="#402818" stroke-width="4"/>
+    <path d="M-1 0v53" stroke="#cd9957" stroke-width="1.4"/>
+    <path fill="url(#feather)" d="M0 9-5 2-7 12-3 18-7 15-6 22 0 29 6 22 7 12 3 15 7 9 5 2Z"/>
+    <path d="M0 1v31" stroke="#ffecbc"/>
+    <path d="M-2 8v7M-2 8l-2-3M-2 17l-3-5M-2 24l-3-5M2 23l3-6" stroke="#edffff" stroke-opacity=".55"/>
+  </g>
+</defs>
+<g transform="translate(75 76) rotate(33)">
+  <path d="M10-25Q64 14 4 55" fill="none" stroke="url(#wood)" stroke-width="6"/>
+  <path d="M12-25Q64 14 6 55" fill="none" stroke="#d9984a"/>
+  <path d="M-24-22Q0-35 24-22L19 9H-17Z" stroke="#95713b" stroke-width="3" fill="#090812"/>
+  <use xlink:href="#arrow" transform="translate(-19 -58) rotate(-6)"/>
+  <use xlink:href="#arrow" transform="translate(21 -61) rotate(10)"/>
+  <use xlink:href="#arrow" transform="translate(-6 -73) rotate(-4)"/>
+  <use xlink:href="#arrow" transform="translate(8 -70) rotate(5)"/>
+  <use xlink:href="#arrow" transform="translate(-13 -54) rotate(-3)"/>
+  <use xlink:href="#arrow" transform="translate(3 -50) rotate(4)"/>
+  <path d="M-22-22Q0-15 22-22L16 57 0 71-16 57Z" fill="url(#blue)" stroke="#0d1111" stroke-width="3"/>
+  <g stroke="#81b6b3" stroke-width=".7" stroke-opacity=".56">
+    <path d="M-17-17-12 53M-13-15-8 52M-9-13-4 58M-5-11 0 59M17-17 12 53M13-15 8 52M9-13 4 58M5-11 0 59"/>
+  </g>
+  <path fill="url(#bronze)" stroke="#422c22" d="M-26-24Q0-16 26-24L24-12 18-11 1 9-17-11-24-12ZM-21-8l4 22 17 15 17-15 4-22-4 36L0 43-17 28ZM-19 40 0 54l19-14-3 18L0 73-16 58Z"/>
+  <path d="M-25-22Q0-14 25-22M-18-13 0-1 18-13M-18 44 0 58 18 44M-16 18l16 13 16-13" stroke="#f7d089" stroke-width="1.6" fill="none"/>
+  <path d="m0-15 11 20L0 26-11 5Z" fill="url(#bronze)" stroke="#6a3c1f"/>
+  <use xlink:href="#gem" transform="translate(0 5) scale(1.5)"/>
+  <use xlink:href="#gem" transform="translate(0 58) scale(.73)"/>
+  <path d="m-4 4 4-8-1 9Z" fill="#eaffff"/>
+</g>
+</svg>

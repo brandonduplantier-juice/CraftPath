@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Probability lab · CraftPath</title>
+  <link rel="icon" href="/static/workspace.crest.svg">
+  <link rel="stylesheet" href="/static/workspace.css">
+  <script src="/static/sandbox.js" type="module"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><img src="/static/workspace.crest.svg" alt="" width="42" height="48">Craft<span>Path</span></div>
+  <a href="/">Guided planner</a>
+</div></header>
+<main class="wrap stack">
+  <h1>Probability lab</h1>
+  <p>Explore a hypothetical craft from a normal base with standard slots. This experiment assigns equal weight to each eligible modifier. Actual game probabilities are unknown.</p>
+  <div class="split">
+    <form class="panel body stack" id="lab">
+      <div class="fields">
+        <label>Equipment pool<select id="class" required></select></label>
+        <label>Item level<input type="number" min="1" max="100" value="82" id="level" required></label>
+      </div>
+      <h2>Minimum tiers</h2>
+      <div class="stack" id="targets-lab"></div>
+      <h2>Costs in Exalted Orbs</h2>
+      <p>Enter the replacement price of a fresh base and at least one method. Leave methods blank to exclude them. The initial base is already owned.</p>
+      <div class="fields" id="rates"></div>
+      <label>Budget after initial purchase<input type="number" step="any" min="0" id="budget"></label>
+      <label class="guard"><input id="consent" type="checkbox" required>Use experimental uniform weights</label>
+      <div class="bar"><button class="primary" type="submit">Run model</button><button type="button" id="stop" hidden>Cancel</button></div>
+    </form>
+    <aside class="stack">
+      <section class="panel body stack" aria-live="polite" id="answer">
+        <h2>Conditional estimates</h2>
+        <p>Enter your prices to see the result. No market rates are assumed.</p>
+      </section>
+      <section class="panel body stack">
+        <h2>Search limits</h2>
+        <p>Up to three target groups. A miss usually means buying another normal base. Only a guaranteed Essence finish can rescue a single-target Magic miss here.</p>
+        <p>Expectations apply to this limited model. Median, 90th percentile and budget odds appear only for independent one-roll attempts with a restart on every miss.</p>
+        <p>All price inputs belong to this experiment. Exchange refreshes in the guided workspace do not change the model.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

@@ -1,1505 +1,227 @@
 {
  "base": "belt",
  "token": "belt",
- "count": 136,
- "weights_source": "pob_real",
- "weights_note": "Complete per-base mod pool + real spawn weights from Path of Building (ModItem.lua). Only mods that can roll on this base are included.",
+ "count": 218,
+ "weights_source": "eligibility_only",
+ "weights_note": "PoB per-base eligibility flags. Relative spawn rates are unknown.",
  "mods": [
-  {
-   "mod_id": "Strength1",
-   "affix_type": "Suffix",
-   "group": "Strength",
-   "level": 1,
-   "text": [
-    "+(5-8) to Strength"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "Strength2",
-   "affix_type": "Suffix",
-   "group": "Strength",
-   "level": 11,
-   "text": [
-    "+(9-12) to Strength"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "Strength3",
-   "affix_type": "Suffix",
-   "group": "Strength",
-   "level": 22,
-   "text": [
-    "+(13-16) to Strength"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "Strength4",
-   "affix_type": "Suffix",
-   "group": "Strength",
-   "level": 33,
-   "text": [
-    "+(17-20) to Strength"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "Strength5",
-   "affix_type": "Suffix",
-   "group": "Strength",
-   "level": 44,
-   "text": [
-    "+(21-24) to Strength"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "Strength6",
-   "affix_type": "Suffix",
-   "group": "Strength",
-   "level": 55,
-   "text": [
-    "+(25-27) to Strength"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "Strength7",
-   "affix_type": "Suffix",
-   "group": "Strength",
-   "level": 66,
-   "text": [
-    "+(28-30) to Strength"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "Strength8",
-   "affix_type": "Suffix",
-   "group": "Strength",
-   "level": 74,
-   "text": [
-    "+(31-33) to Strength"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "Strength9",
-   "affix_type": "Suffix",
-   "group": "Strength",
-   "level": 81,
-   "text": [
-    "+(34-36) to Strength"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "FireResist1",
-   "affix_type": "Suffix",
-   "group": "FireResistance",
-   "level": 1,
-   "text": [
-    "+(6-10)% to Fire Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "FireResist2",
-   "affix_type": "Suffix",
-   "group": "FireResistance",
-   "level": 12,
-   "text": [
-    "+(11-15)% to Fire Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "FireResist3",
-   "affix_type": "Suffix",
-   "group": "FireResistance",
-   "level": 24,
-   "text": [
-    "+(16-20)% to Fire Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "FireResist4",
-   "affix_type": "Suffix",
-   "group": "FireResistance",
-   "level": 36,
-   "text": [
-    "+(21-25)% to Fire Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "FireResist5",
-   "affix_type": "Suffix",
-   "group": "FireResistance",
-   "level": 48,
-   "text": [
-    "+(26-30)% to Fire Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "FireResist6",
-   "affix_type": "Suffix",
-   "group": "FireResistance",
-   "level": 60,
-   "text": [
-    "+(31-35)% to Fire Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "FireResist7",
-   "affix_type": "Suffix",
-   "group": "FireResistance",
-   "level": 71,
-   "text": [
-    "+(36-40)% to Fire Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "FireResist8",
-   "affix_type": "Suffix",
-   "group": "FireResistance",
-   "level": 82,
-   "text": [
-    "+(41-45)% to Fire Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ColdResist1",
-   "affix_type": "Suffix",
-   "group": "ColdResistance",
-   "level": 1,
-   "text": [
-    "+(6-10)% to Cold Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ColdResist2",
-   "affix_type": "Suffix",
-   "group": "ColdResistance",
-   "level": 14,
-   "text": [
-    "+(11-15)% to Cold Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ColdResist3",
-   "affix_type": "Suffix",
-   "group": "ColdResistance",
-   "level": 26,
-   "text": [
-    "+(16-20)% to Cold Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ColdResist4",
-   "affix_type": "Suffix",
-   "group": "ColdResistance",
-   "level": 38,
-   "text": [
-    "+(21-25)% to Cold Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ColdResist5",
-   "affix_type": "Suffix",
-   "group": "ColdResistance",
-   "level": 50,
-   "text": [
-    "+(26-30)% to Cold Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ColdResist6",
-   "affix_type": "Suffix",
-   "group": "ColdResistance",
-   "level": 60,
-   "text": [
-    "+(31-35)% to Cold Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ColdResist7",
-   "affix_type": "Suffix",
-   "group": "ColdResistance",
-   "level": 71,
-   "text": [
-    "+(36-40)% to Cold Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ColdResist8",
-   "affix_type": "Suffix",
-   "group": "ColdResistance",
-   "level": 82,
-   "text": [
-    "+(41-45)% to Cold Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LightningResist1",
-   "affix_type": "Suffix",
-   "group": "LightningResistance",
-   "level": 1,
-   "text": [
-    "+(6-10)% to Lightning Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LightningResist2",
-   "affix_type": "Suffix",
-   "group": "LightningResistance",
-   "level": 13,
-   "text": [
-    "+(11-15)% to Lightning Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LightningResist3",
-   "affix_type": "Suffix",
-   "group": "LightningResistance",
-   "level": 25,
-   "text": [
-    "+(16-20)% to Lightning Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LightningResist4",
-   "affix_type": "Suffix",
-   "group": "LightningResistance",
-   "level": 37,
-   "text": [
-    "+(21-25)% to Lightning Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LightningResist5",
-   "affix_type": "Suffix",
-   "group": "LightningResistance",
-   "level": 49,
-   "text": [
-    "+(26-30)% to Lightning Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LightningResist6",
-   "affix_type": "Suffix",
-   "group": "LightningResistance",
-   "level": 60,
-   "text": [
-    "+(31-35)% to Lightning Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LightningResist7",
-   "affix_type": "Suffix",
-   "group": "LightningResistance",
-   "level": 71,
-   "text": [
-    "+(36-40)% to Lightning Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LightningResist8",
-   "affix_type": "Suffix",
-   "group": "LightningResistance",
-   "level": 82,
-   "text": [
-    "+(41-45)% to Lightning Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ChaosResist1",
-   "affix_type": "Suffix",
-   "group": "ChaosResistance",
-   "level": 16,
-   "text": [
-    "+(4-7)% to Chaos Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ChaosResist2",
-   "affix_type": "Suffix",
-   "group": "ChaosResistance",
-   "level": 30,
-   "text": [
-    "+(8-11)% to Chaos Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ChaosResist3",
-   "affix_type": "Suffix",
-   "group": "ChaosResistance",
-   "level": 44,
-   "text": [
-    "+(12-15)% to Chaos Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ChaosResist4",
-   "affix_type": "Suffix",
-   "group": "ChaosResistance",
-   "level": 56,
-   "text": [
-    "+(16-19)% to Chaos Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ChaosResist5",
-   "affix_type": "Suffix",
-   "group": "ChaosResistance",
-   "level": 68,
-   "text": [
-    "+(20-23)% to Chaos Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "ChaosResist6",
-   "affix_type": "Suffix",
-   "group": "ChaosResistance",
-   "level": 81,
-   "text": [
-    "+(24-27)% to Chaos Resistance"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedLife1",
-   "affix_type": "Prefix",
-   "group": "IncreasedLife",
-   "level": 1,
-   "text": [
-    "+(10-19) to maximum Life"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedLife2",
-   "affix_type": "Prefix",
-   "group": "IncreasedLife",
-   "level": 6,
-   "text": [
-    "+(20-29) to maximum Life"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedLife3",
-   "affix_type": "Prefix",
-   "group": "IncreasedLife",
-   "level": 16,
-   "text": [
-    "+(30-39) to maximum Life"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedLife4",
-   "affix_type": "Prefix",
-   "group": "IncreasedLife",
-   "level": 24,
-   "text": [
-    "+(40-59) to maximum Life"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedLife5",
-   "affix_type": "Prefix",
-   "group": "IncreasedLife",
-   "level": 33,
-   "text": [
-    "+(60-69) to maximum Life"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedLife6",
-   "affix_type": "Prefix",
-   "group": "IncreasedLife",
-   "level": 38,
-   "text": [
-    "+(70-84) to maximum Life"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedLife7",
-   "affix_type": "Prefix",
-   "group": "IncreasedLife",
-   "level": 46,
-   "text": [
-    "+(85-99) to maximum Life"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedLife8",
-   "affix_type": "Prefix",
-   "group": "IncreasedLife",
-   "level": 54,
-   "text": [
-    "+(100-119) to maximum Life"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedLife9",
-   "affix_type": "Prefix",
-   "group": "IncreasedLife",
-   "level": 60,
-   "text": [
-    "+(120-149) to maximum Life"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedLife10",
-   "affix_type": "Prefix",
-   "group": "IncreasedLife",
-   "level": 65,
-   "text": [
-    "+(150-174) to maximum Life"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedMana1",
-   "affix_type": "Prefix",
-   "group": "IncreasedMana",
-   "level": 1,
-   "text": [
-    "+(10-14) to maximum Mana"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedMana2",
-   "affix_type": "Prefix",
-   "group": "IncreasedMana",
-   "level": 6,
-   "text": [
-    "+(15-24) to maximum Mana"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedMana3",
-   "affix_type": "Prefix",
-   "group": "IncreasedMana",
-   "level": 16,
-   "text": [
-    "+(25-34) to maximum Mana"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedMana4",
-   "affix_type": "Prefix",
-   "group": "IncreasedMana",
-   "level": 25,
-   "text": [
-    "+(35-54) to maximum Mana"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedMana5",
-   "affix_type": "Prefix",
-   "group": "IncreasedMana",
-   "level": 33,
-   "text": [
-    "+(55-64) to maximum Mana"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedMana6",
-   "affix_type": "Prefix",
-   "group": "IncreasedMana",
-   "level": 38,
-   "text": [
-    "+(65-79) to maximum Mana"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedMana7",
-   "affix_type": "Prefix",
-   "group": "IncreasedMana",
-   "level": 46,
-   "text": [
-    "+(80-89) to maximum Mana"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedMana8",
-   "affix_type": "Prefix",
-   "group": "IncreasedMana",
-   "level": 54,
-   "text": [
-    "+(90-104) to maximum Mana"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedMana9",
-   "affix_type": "Prefix",
-   "group": "IncreasedMana",
-   "level": 60,
-   "text": [
-    "+(105-124) to maximum Mana"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedPhysicalDamageReductionRating1",
-   "affix_type": "Prefix",
-   "group": "PhysicalDamageReductionRating",
-   "level": 1,
-   "text": [
-    "+(12-22) to Armour"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedPhysicalDamageReductionRating2",
-   "affix_type": "Prefix",
-   "group": "PhysicalDamageReductionRating",
-   "level": 11,
-   "text": [
-    "+(23-51) to Armour"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedPhysicalDamageReductionRating3",
-   "affix_type": "Prefix",
-   "group": "PhysicalDamageReductionRating",
-   "level": 16,
-   "text": [
-    "+(52-68) to Armour"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedPhysicalDamageReductionRating4",
-   "affix_type": "Prefix",
-   "group": "PhysicalDamageReductionRating",
-   "level": 25,
-   "text": [
-    "+(69-107) to Armour"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedPhysicalDamageReductionRating5",
-   "affix_type": "Prefix",
-   "group": "PhysicalDamageReductionRating",
-   "level": 33,
-   "text": [
-    "+(108-140) to Armour"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedPhysicalDamageReductionRating6",
-   "affix_type": "Prefix",
-   "group": "PhysicalDamageReductionRating",
-   "level": 46,
-   "text": [
-    "+(141-186) to Armour"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedPhysicalDamageReductionRating7",
-   "affix_type": "Prefix",
-   "group": "PhysicalDamageReductionRating",
-   "level": 54,
-   "text": [
-    "+(187-225) to Armour"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedPhysicalDamageReductionRating8_",
-   "affix_type": "Prefix",
-   "group": "PhysicalDamageReductionRating",
-   "level": 65,
-   "text": [
-    "+(226-267) to Armour"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedPhysicalDamageReductionRating9",
-   "affix_type": "Prefix",
-   "group": "PhysicalDamageReductionRating",
-   "level": 70,
-   "text": [
-    "+(268-311) to Armour"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "IncreasedPhysicalDamageReductionRating10",
-   "affix_type": "Prefix",
-   "group": "PhysicalDamageReductionRating",
-   "level": 80,
-   "text": [
-    "+(312-351) to Armour"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "StunThreshold1",
-   "affix_type": "Suffix",
-   "group": "StunThreshold",
-   "level": 1,
-   "text": [
-    "+(6-11) to Stun Threshold"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "StunThreshold2",
-   "affix_type": "Suffix",
-   "group": "StunThreshold",
-   "level": 8,
-   "text": [
-    "+(12-29) to Stun Threshold"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "StunThreshold3",
-   "affix_type": "Suffix",
-   "group": "StunThreshold",
-   "level": 15,
-   "text": [
-    "+(30-49) to Stun Threshold"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "StunThreshold4",
-   "affix_type": "Suffix",
-   "group": "StunThreshold",
-   "level": 22,
-   "text": [
-    "+(50-72) to Stun Threshold"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "StunThreshold5",
-   "affix_type": "Suffix",
-   "group": "StunThreshold",
-   "level": 29,
-   "text": [
-    "+(73-97) to Stun Threshold"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "StunThreshold6",
-   "affix_type": "Suffix",
-   "group": "StunThreshold",
-   "level": 36,
-   "text": [
-    "+(98-124) to Stun Threshold"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "StunThreshold7",
-   "affix_type": "Suffix",
-   "group": "StunThreshold",
-   "level": 45,
-   "text": [
-    "+(125-163) to Stun Threshold"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "StunThreshold8",
-   "affix_type": "Suffix",
-   "group": "StunThreshold",
-   "level": 54,
-   "text": [
-    "+(164-206) to Stun Threshold"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "StunThreshold9",
-   "affix_type": "Suffix",
-   "group": "StunThreshold",
-   "level": 63,
-   "text": [
-    "+(207-253) to Stun Threshold"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "StunThreshold10",
-   "affix_type": "Suffix",
-   "group": "StunThreshold",
-   "level": 72,
-   "text": [
-    "+(254-304) to Stun Threshold"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "AttackerTakesDamage1",
-   "affix_type": "Prefix",
-   "group": "ThornsPhysicalDamage",
-   "level": 1,
-   "text": [
-    "(1-2) to (3-4) Physical Thorns damage"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "AttackerTakesDamage2",
-   "affix_type": "Prefix",
-   "group": "ThornsPhysicalDamage",
-   "level": 10,
-   "text": [
-    "(5-7) to (7-10) Physical Thorns damage"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "AttackerTakesDamage3",
-   "affix_type": "Prefix",
-   "group": "ThornsPhysicalDamage",
-   "level": 19,
-   "text": [
-    "(11-16) to (17-23) Physical Thorns damage"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "AttackerTakesDamage4",
-   "affix_type": "Prefix",
-   "group": "ThornsPhysicalDamage",
-   "level": 38,
-   "text": [
-    "(24-35) to (36-53) Physical Thorns damage"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "AttackerTakesDamage5",
-   "affix_type": "Prefix",
-   "group": "ThornsPhysicalDamage",
-   "level": 48,
-   "text": [
-    "(40-60) to (61-92) Physical Thorns damage"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "AttackerTakesDamage6",
-   "affix_type": "Prefix",
-   "group": "ThornsPhysicalDamage",
-   "level": 63,
-   "text": [
-    "(64-97) to (98-145) Physical Thorns damage"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "AttackerTakesDamage7",
-   "affix_type": "Prefix",
-   "group": "ThornsPhysicalDamage",
-   "level": 74,
-   "text": [
-    "(101-151) to (152-220) Physical Thorns damage"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LifeRegeneration1",
-   "affix_type": "Suffix",
-   "group": "LifeRegeneration",
-   "level": 1,
-   "text": [
-    "(1-2) Life Regeneration per second"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LifeRegeneration2",
-   "affix_type": "Suffix",
-   "group": "LifeRegeneration",
-   "level": 5,
-   "text": [
-    "(2.1-3) Life Regeneration per second"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LifeRegeneration3",
-   "affix_type": "Suffix",
-   "group": "LifeRegeneration",
-   "level": 11,
-   "text": [
-    "(3.1-4) Life Regeneration per second"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LifeRegeneration4",
-   "affix_type": "Suffix",
-   "group": "LifeRegeneration",
-   "level": 17,
-   "text": [
-    "(4.1-6) Life Regeneration per second"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LifeRegeneration5",
-   "affix_type": "Suffix",
-   "group": "LifeRegeneration",
-   "level": 26,
-   "text": [
-    "(6.1-9) Life Regeneration per second"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LifeRegeneration6",
-   "affix_type": "Suffix",
-   "group": "LifeRegeneration",
-   "level": 35,
-   "text": [
-    "(9.1-13) Life Regeneration per second"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LifeRegeneration7",
-   "affix_type": "Suffix",
-   "group": "LifeRegeneration",
-   "level": 47,
-   "text": [
-    "(13.1-18) Life Regeneration per second"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LifeRegeneration8_",
-   "affix_type": "Suffix",
-   "group": "LifeRegeneration",
-   "level": 58,
-   "text": [
-    "(18.1-23) Life Regeneration per second"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "LifeRegeneration9",
-   "affix_type": "Suffix",
-   "group": "LifeRegeneration",
-   "level": 68,
-   "text": [
-    "(23.1-29) Life Regeneration per second"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskLifeRecoveryRate1",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskLifeRecoveryRate",
-   "level": 1,
-   "text": [
-    "(5-10)% increased Flask Life Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskLifeRecoveryRate2",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskLifeRecoveryRate",
-   "level": 16,
-   "text": [
-    "(11-16)% increased Flask Life Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskLifeRecoveryRate3_",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskLifeRecoveryRate",
-   "level": 33,
-   "text": [
-    "(17-22)% increased Flask Life Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskLifeRecoveryRate4",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskLifeRecoveryRate",
-   "level": 46,
-   "text": [
-    "(23-28)% increased Flask Life Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskLifeRecoveryRate5",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskLifeRecoveryRate",
-   "level": 60,
-   "text": [
-    "(29-34)% increased Flask Life Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskLifeRecoveryRate6",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskLifeRecoveryRate",
-   "level": 75,
-   "text": [
-    "(35-40)% increased Flask Life Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskManaRecoveryRate1_",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskManaRecoveryRate",
-   "level": 5,
-   "text": [
-    "(5-10)% increased Flask Mana Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskManaRecoveryRate2",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskManaRecoveryRate",
-   "level": 11,
-   "text": [
-    "(11-16)% increased Flask Mana Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskManaRecoveryRate3_",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskManaRecoveryRate",
-   "level": 26,
-   "text": [
-    "(17-22)% increased Flask Mana Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskManaRecoveryRate4__",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskManaRecoveryRate",
-   "level": 36,
-   "text": [
-    "(23-28)% increased Flask Mana Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskManaRecoveryRate5",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskManaRecoveryRate",
-   "level": 54,
-   "text": [
-    "(29-34)% increased Flask Mana Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltFlaskManaRecoveryRate6",
-   "affix_type": "Prefix",
-   "group": "BeltFlaskManaRecoveryRate",
-   "level": 63,
-   "text": [
-    "(35-40)% increased Flask Mana Recovery rate"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedCharmDuration1",
-   "affix_type": "Prefix",
-   "group": "BeltIncreasedCharmDuration",
-   "level": 8,
-   "text": [
-    "(4-9)% increased Charm Effect Duration"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedCharmDuration2",
-   "affix_type": "Prefix",
-   "group": "BeltIncreasedCharmDuration",
-   "level": 33,
-   "text": [
-    "(10-15)% increased Charm Effect Duration"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedCharmDuration3",
-   "affix_type": "Prefix",
-   "group": "BeltIncreasedCharmDuration",
-   "level": 46,
-   "text": [
-    "(16-21)% increased Charm Effect Duration"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedCharmDuration4",
-   "affix_type": "Prefix",
-   "group": "BeltIncreasedCharmDuration",
-   "level": 60,
-   "text": [
-    "(22-27)% increased Charm Effect Duration"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedCharmDuration5",
-   "affix_type": "Prefix",
-   "group": "BeltIncreasedCharmDuration",
-   "level": 75,
-   "text": [
-    "(28-33)% increased Charm Effect Duration"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedFlaskChargesGained1",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedFlaskChargesGained",
-   "level": 2,
-   "text": [
-    "(5-10)% increased Flask Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedFlaskChargesGained2",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedFlaskChargesGained",
-   "level": 16,
-   "text": [
-    "(11-16)% increased Flask Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedFlaskChargesGained3_____",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedFlaskChargesGained",
-   "level": 32,
-   "text": [
-    "(17-22)% increased Flask Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedFlaskChargesGained4",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedFlaskChargesGained",
-   "level": 48,
-   "text": [
-    "(23-28)% increased Flask Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedFlaskChargesGained5_",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedFlaskChargesGained",
-   "level": 70,
-   "text": [
-    "(29-34)% increased Flask Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedFlaskChargesGained6",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedFlaskChargesGained",
-   "level": 81,
-   "text": [
-    "(35-40)% increased Flask Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedFlaskChargesUsed1",
-   "affix_type": "Suffix",
-   "group": "BeltReducedFlaskChargesUsed",
-   "level": 3,
-   "text": [
-    "(8-10)% reduced Flask Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedFlaskChargesUsed2",
-   "affix_type": "Suffix",
-   "group": "BeltReducedFlaskChargesUsed",
-   "level": 18,
-   "text": [
-    "(11-13)% reduced Flask Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedFlaskChargesUsed3",
-   "affix_type": "Suffix",
-   "group": "BeltReducedFlaskChargesUsed",
-   "level": 33,
-   "text": [
-    "(14-16)% reduced Flask Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedFlaskChargesUsed4",
-   "affix_type": "Suffix",
-   "group": "BeltReducedFlaskChargesUsed",
-   "level": 50,
-   "text": [
-    "(17-19)% reduced Flask Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedFlaskChargesUsed5",
-   "affix_type": "Suffix",
-   "group": "BeltReducedFlaskChargesUsed",
-   "level": 72,
-   "text": [
-    "(20-22)% reduced Flask Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedFlaskChargesUsed6",
-   "affix_type": "Suffix",
-   "group": "BeltReducedFlaskChargesUsed",
-   "level": 81,
-   "text": [
-    "(23-25)% reduced Flask Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedCharmChargesGained1",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedCharmChargesGained",
-   "level": 2,
-   "text": [
-    "(5-10)% increased Charm Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedCharmChargesGained2",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedCharmChargesGained",
-   "level": 16,
-   "text": [
-    "(11-16)% increased Charm Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedCharmChargesGained3",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedCharmChargesGained",
-   "level": 32,
-   "text": [
-    "(17-22)% increased Charm Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedCharmChargesGained4",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedCharmChargesGained",
-   "level": 48,
-   "text": [
-    "(23-28)% increased Charm Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedCharmChargesGained5",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedCharmChargesGained",
-   "level": 70,
-   "text": [
-    "(29-34)% increased Charm Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltIncreasedCharmChargesGained6",
-   "affix_type": "Suffix",
-   "group": "BeltIncreasedCharmChargesGained",
-   "level": 81,
-   "text": [
-    "(35-40)% increased Charm Charges gained"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedCharmChargesUsed1",
-   "affix_type": "Suffix",
-   "group": "BeltReducedCharmChargesUsed",
-   "level": 3,
-   "text": [
-    "(8-10)% reduced Charm Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedCharmChargesUsed2",
-   "affix_type": "Suffix",
-   "group": "BeltReducedCharmChargesUsed",
-   "level": 18,
-   "text": [
-    "(11-13)% reduced Charm Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedCharmChargesUsed3",
-   "affix_type": "Suffix",
-   "group": "BeltReducedCharmChargesUsed",
-   "level": 33,
-   "text": [
-    "(14-16)% reduced Charm Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedCharmChargesUsed4",
-   "affix_type": "Suffix",
-   "group": "BeltReducedCharmChargesUsed",
-   "level": 50,
-   "text": [
-    "(17-19)% reduced Charm Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedCharmChargesUsed5",
-   "affix_type": "Suffix",
-   "group": "BeltReducedCharmChargesUsed",
-   "level": 72,
-   "text": [
-    "(20-22)% reduced Charm Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "BeltReducedCharmChargesUsed6",
-   "affix_type": "Suffix",
-   "group": "BeltReducedCharmChargesUsed",
-   "level": 81,
-   "text": [
-    "(23-25)% reduced Charm Charges used"
-   ],
-   "weight": 1,
-   "source": "base"
-  },
-  {
-   "mod_id": "EssenceFireRecoupLife1",
-   "affix_type": "Suffix",
-   "group": "EssenceFireRecoupLife",
-   "level": 72,
-   "text": [
-    "(26-30)% of Fire Damage taken Recouped as Life"
-   ],
-   "weight": 0,
-   "source": "essence_only"
-  }
+  {"mod_id": "Strength1", "affix_type": "Suffix", "group": "Strength", "level": 1, "text": ["+(5-8) to Strength"], "weight": 1, "source": "base", "affix_name": "of the Brute", "tier": 9, "ranges": [[5, 8]], "mod_tags": ["attribute"]},
+  {"mod_id": "Strength2", "affix_type": "Suffix", "group": "Strength", "level": 11, "text": ["+(9-12) to Strength"], "weight": 1, "source": "base", "affix_name": "of the Wrestler", "tier": 8, "ranges": [[9, 12]], "mod_tags": ["attribute"]},
+  {"mod_id": "Strength3", "affix_type": "Suffix", "group": "Strength", "level": 22, "text": ["+(13-16) to Strength"], "weight": 1, "source": "base", "affix_name": "of the Bear", "tier": 7, "ranges": [[13, 16]], "mod_tags": ["attribute"]},
+  {"mod_id": "Strength4", "affix_type": "Suffix", "group": "Strength", "level": 33, "text": ["+(17-20) to Strength"], "weight": 1, "source": "base", "affix_name": "of the Lion", "tier": 6, "ranges": [[17, 20]], "mod_tags": ["attribute"]},
+  {"mod_id": "Strength5", "affix_type": "Suffix", "group": "Strength", "level": 44, "text": ["+(21-24) to Strength"], "weight": 1, "source": "base", "affix_name": "of the Gorilla", "tier": 5, "ranges": [[21, 24]], "mod_tags": ["attribute"]},
+  {"mod_id": "Strength6", "affix_type": "Suffix", "group": "Strength", "level": 55, "text": ["+(25-27) to Strength"], "weight": 1, "source": "base", "affix_name": "of the Goliath", "tier": 4, "ranges": [[25, 27]], "mod_tags": ["attribute"]},
+  {"mod_id": "Strength7", "affix_type": "Suffix", "group": "Strength", "level": 66, "text": ["+(28-30) to Strength"], "weight": 1, "source": "base", "affix_name": "of the Leviathan", "tier": 3, "ranges": [[28, 30]], "mod_tags": ["attribute"]},
+  {"mod_id": "Strength8", "affix_type": "Suffix", "group": "Strength", "level": 74, "text": ["+(31-33) to Strength"], "weight": 1, "source": "base", "affix_name": "of the Titan", "tier": 2, "ranges": [[31, 33]], "mod_tags": ["attribute"]},
+  {"mod_id": "Strength9", "affix_type": "Suffix", "group": "Strength", "level": 81, "text": ["+(34-36) to Strength"], "weight": 1, "source": "base", "affix_name": "of the Gods", "tier": 1, "ranges": [[34, 36]], "mod_tags": ["attribute"]},
+  {"mod_id": "FireResist1", "affix_type": "Suffix", "group": "FireResistance", "level": 1, "text": ["+(6-10)% to Fire Resistance"], "weight": 1, "source": "base", "affix_name": "of the Whelpling", "tier": 8, "ranges": [[6, 10]], "mod_tags": ["elemental_resistance", "fire_resistance", "elemental", "fire", "resistance"]},
+  {"mod_id": "FireResist2", "affix_type": "Suffix", "group": "FireResistance", "level": 12, "text": ["+(11-15)% to Fire Resistance"], "weight": 1, "source": "base", "affix_name": "of the Salamander", "tier": 7, "ranges": [[11, 15]], "mod_tags": ["elemental_resistance", "fire_resistance", "elemental", "fire", "resistance"]},
+  {"mod_id": "FireResist3", "affix_type": "Suffix", "group": "FireResistance", "level": 24, "text": ["+(16-20)% to Fire Resistance"], "weight": 1, "source": "base", "affix_name": "of the Drake", "tier": 6, "ranges": [[16, 20]], "mod_tags": ["elemental_resistance", "fire_resistance", "elemental", "fire", "resistance"]},
+  {"mod_id": "FireResist4", "affix_type": "Suffix", "group": "FireResistance", "level": 36, "text": ["+(21-25)% to Fire Resistance"], "weight": 1, "source": "base", "affix_name": "of the Kiln", "tier": 5, "ranges": [[21, 25]], "mod_tags": ["elemental_resistance", "fire_resistance", "elemental", "fire", "resistance"]},
+  {"mod_id": "FireResist5", "affix_type": "Suffix", "group": "FireResistance", "level": 48, "text": ["+(26-30)% to Fire Resistance"], "weight": 1, "source": "base", "affix_name": "of the Furnace", "tier": 4, "ranges": [[26, 30]], "mod_tags": ["elemental_resistance", "fire_resistance", "elemental", "fire", "resistance"]},
+  {"mod_id": "FireResist6", "affix_type": "Suffix", "group": "FireResistance", "level": 60, "text": ["+(31-35)% to Fire Resistance"], "weight": 1, "source": "base", "affix_name": "of the Volcano", "tier": 3, "ranges": [[31, 35]], "mod_tags": ["elemental_resistance", "fire_resistance", "elemental", "fire", "resistance"]},
+  {"mod_id": "FireResist7", "affix_type": "Suffix", "group": "FireResistance", "level": 71, "text": ["+(36-40)% to Fire Resistance"], "weight": 1, "source": "base", "affix_name": "of Magma", "tier": 2, "ranges": [[36, 40]], "mod_tags": ["elemental_resistance", "fire_resistance", "elemental", "fire", "resistance"]},
+  {"mod_id": "FireResist8", "affix_type": "Suffix", "group": "FireResistance", "level": 82, "text": ["+(41-45)% to Fire Resistance"], "weight": 1, "source": "base", "affix_name": "of Tzteosh", "tier": 1, "ranges": [[41, 45]], "mod_tags": ["elemental_resistance", "fire_resistance", "elemental", "fire", "resistance"]},
+  {"mod_id": "ColdResist1", "affix_type": "Suffix", "group": "ColdResistance", "level": 1, "text": ["+(6-10)% to Cold Resistance"], "weight": 1, "source": "base", "affix_name": "of the Seal", "tier": 8, "ranges": [[6, 10]], "mod_tags": ["cold_resistance", "elemental_resistance", "elemental", "cold", "resistance"]},
+  {"mod_id": "ColdResist2", "affix_type": "Suffix", "group": "ColdResistance", "level": 14, "text": ["+(11-15)% to Cold Resistance"], "weight": 1, "source": "base", "affix_name": "of the Penguin", "tier": 7, "ranges": [[11, 15]], "mod_tags": ["cold_resistance", "elemental_resistance", "elemental", "cold", "resistance"]},
+  {"mod_id": "ColdResist3", "affix_type": "Suffix", "group": "ColdResistance", "level": 26, "text": ["+(16-20)% to Cold Resistance"], "weight": 1, "source": "base", "affix_name": "of the Narwhal", "tier": 6, "ranges": [[16, 20]], "mod_tags": ["cold_resistance", "elemental_resistance", "elemental", "cold", "resistance"]},
+  {"mod_id": "ColdResist4", "affix_type": "Suffix", "group": "ColdResistance", "level": 38, "text": ["+(21-25)% to Cold Resistance"], "weight": 1, "source": "base", "affix_name": "of the Yeti", "tier": 5, "ranges": [[21, 25]], "mod_tags": ["cold_resistance", "elemental_resistance", "elemental", "cold", "resistance"]},
+  {"mod_id": "ColdResist5", "affix_type": "Suffix", "group": "ColdResistance", "level": 50, "text": ["+(26-30)% to Cold Resistance"], "weight": 1, "source": "base", "affix_name": "of the Walrus", "tier": 4, "ranges": [[26, 30]], "mod_tags": ["cold_resistance", "elemental_resistance", "elemental", "cold", "resistance"]},
+  {"mod_id": "ColdResist6", "affix_type": "Suffix", "group": "ColdResistance", "level": 60, "text": ["+(31-35)% to Cold Resistance"], "weight": 1, "source": "base", "affix_name": "of the Polar Bear", "tier": 3, "ranges": [[31, 35]], "mod_tags": ["cold_resistance", "elemental_resistance", "elemental", "cold", "resistance"]},
+  {"mod_id": "ColdResist7", "affix_type": "Suffix", "group": "ColdResistance", "level": 71, "text": ["+(36-40)% to Cold Resistance"], "weight": 1, "source": "base", "affix_name": "of the Ice", "tier": 2, "ranges": [[36, 40]], "mod_tags": ["cold_resistance", "elemental_resistance", "elemental", "cold", "resistance"]},
+  {"mod_id": "ColdResist8", "affix_type": "Suffix", "group": "ColdResistance", "level": 82, "text": ["+(41-45)% to Cold Resistance"], "weight": 1, "source": "base", "affix_name": "of Haast", "tier": 1, "ranges": [[41, 45]], "mod_tags": ["cold_resistance", "elemental_resistance", "elemental", "cold", "resistance"]},
+  {"mod_id": "LightningResist1", "affix_type": "Suffix", "group": "LightningResistance", "level": 1, "text": ["+(6-10)% to Lightning Resistance"], "weight": 1, "source": "base", "affix_name": "of the Cloud", "tier": 8, "ranges": [[6, 10]], "mod_tags": ["elemental_resistance", "lightning_resistance", "elemental", "lightning", "resistance"]},
+  {"mod_id": "LightningResist2", "affix_type": "Suffix", "group": "LightningResistance", "level": 13, "text": ["+(11-15)% to Lightning Resistance"], "weight": 1, "source": "base", "affix_name": "of the Squall", "tier": 7, "ranges": [[11, 15]], "mod_tags": ["elemental_resistance", "lightning_resistance", "elemental", "lightning", "resistance"]},
+  {"mod_id": "LightningResist3", "affix_type": "Suffix", "group": "LightningResistance", "level": 25, "text": ["+(16-20)% to Lightning Resistance"], "weight": 1, "source": "base", "affix_name": "of the Storm", "tier": 6, "ranges": [[16, 20]], "mod_tags": ["elemental_resistance", "lightning_resistance", "elemental", "lightning", "resistance"]},
+  {"mod_id": "LightningResist4", "affix_type": "Suffix", "group": "LightningResistance", "level": 37, "text": ["+(21-25)% to Lightning Resistance"], "weight": 1, "source": "base", "affix_name": "of the Thunderhead", "tier": 5, "ranges": [[21, 25]], "mod_tags": ["elemental_resistance", "lightning_resistance", "elemental", "lightning", "resistance"]},
+  {"mod_id": "LightningResist5", "affix_type": "Suffix", "group": "LightningResistance", "level": 49, "text": ["+(26-30)% to Lightning Resistance"], "weight": 1, "source": "base", "affix_name": "of the Tempest", "tier": 4, "ranges": [[26, 30]], "mod_tags": ["elemental_resistance", "lightning_resistance", "elemental", "lightning", "resistance"]},
+  {"mod_id": "LightningResist6", "affix_type": "Suffix", "group": "LightningResistance", "level": 60, "text": ["+(31-35)% to Lightning Resistance"], "weight": 1, "source": "base", "affix_name": "of the Maelstrom", "tier": 3, "ranges": [[31, 35]], "mod_tags": ["elemental_resistance", "lightning_resistance", "elemental", "lightning", "resistance"]},
+  {"mod_id": "LightningResist7", "affix_type": "Suffix", "group": "LightningResistance", "level": 71, "text": ["+(36-40)% to Lightning Resistance"], "weight": 1, "source": "base", "affix_name": "of the Lightning", "tier": 2, "ranges": [[36, 40]], "mod_tags": ["elemental_resistance", "lightning_resistance", "elemental", "lightning", "resistance"]},
+  {"mod_id": "LightningResist8", "affix_type": "Suffix", "group": "LightningResistance", "level": 82, "text": ["+(41-45)% to Lightning Resistance"], "weight": 1, "source": "base", "affix_name": "of Ephij", "tier": 1, "ranges": [[41, 45]], "mod_tags": ["elemental_resistance", "lightning_resistance", "elemental", "lightning", "resistance"]},
+  {"mod_id": "ChaosResist1", "affix_type": "Suffix", "group": "ChaosResistance", "level": 16, "text": ["+(4-7)% to Chaos Resistance"], "weight": 1, "source": "base", "affix_name": "of the Lost", "tier": 6, "ranges": [[4, 7]], "mod_tags": ["chaos_resistance", "chaos", "resistance"]},
+  {"mod_id": "ChaosResist2", "affix_type": "Suffix", "group": "ChaosResistance", "level": 30, "text": ["+(8-11)% to Chaos Resistance"], "weight": 1, "source": "base", "affix_name": "of Banishment", "tier": 5, "ranges": [[8, 11]], "mod_tags": ["chaos_resistance", "chaos", "resistance"]},
+  {"mod_id": "ChaosResist3", "affix_type": "Suffix", "group": "ChaosResistance", "level": 44, "text": ["+(12-15)% to Chaos Resistance"], "weight": 1, "source": "base", "affix_name": "of Eviction", "tier": 4, "ranges": [[12, 15]], "mod_tags": ["chaos_resistance", "chaos", "resistance"]},
+  {"mod_id": "ChaosResist4", "affix_type": "Suffix", "group": "ChaosResistance", "level": 56, "text": ["+(16-19)% to Chaos Resistance"], "weight": 1, "source": "base", "affix_name": "of Expulsion", "tier": 3, "ranges": [[16, 19]], "mod_tags": ["chaos_resistance", "chaos", "resistance"]},
+  {"mod_id": "ChaosResist5", "affix_type": "Suffix", "group": "ChaosResistance", "level": 68, "text": ["+(20-23)% to Chaos Resistance"], "weight": 1, "source": "base", "affix_name": "of Exile", "tier": 2, "ranges": [[20, 23]], "mod_tags": ["chaos_resistance", "chaos", "resistance"]},
+  {"mod_id": "ChaosResist6", "affix_type": "Suffix", "group": "ChaosResistance", "level": 81, "text": ["+(24-27)% to Chaos Resistance"], "weight": 1, "source": "base", "affix_name": "of Bameth", "tier": 1, "ranges": [[24, 27]], "mod_tags": ["chaos_resistance", "chaos", "resistance"]},
+  {"mod_id": "IncreasedLife1", "affix_type": "Prefix", "group": "IncreasedLife", "level": 1, "text": ["+(10-19) to maximum Life"], "weight": 1, "source": "base", "affix_name": "Hale", "tier": 10, "ranges": [[10, 19]], "mod_tags": ["resource", "life"]},
+  {"mod_id": "IncreasedLife2", "affix_type": "Prefix", "group": "IncreasedLife", "level": 6, "text": ["+(20-29) to maximum Life"], "weight": 1, "source": "base", "affix_name": "Healthy", "tier": 9, "ranges": [[20, 29]], "mod_tags": ["resource", "life"]},
+  {"mod_id": "IncreasedLife3", "affix_type": "Prefix", "group": "IncreasedLife", "level": 16, "text": ["+(30-39) to maximum Life"], "weight": 1, "source": "base", "affix_name": "Sanguine", "tier": 8, "ranges": [[30, 39]], "mod_tags": ["resource", "life"]},
+  {"mod_id": "IncreasedLife4", "affix_type": "Prefix", "group": "IncreasedLife", "level": 24, "text": ["+(40-59) to maximum Life"], "weight": 1, "source": "base", "affix_name": "Stalwart", "tier": 7, "ranges": [[40, 59]], "mod_tags": ["resource", "life"]},
+  {"mod_id": "IncreasedLife5", "affix_type": "Prefix", "group": "IncreasedLife", "level": 33, "text": ["+(60-79) to maximum Life"], "weight": 1, "source": "base", "affix_name": "Stout", "tier": 6, "ranges": [[60, 79]], "mod_tags": ["resource", "life"]},
+  {"mod_id": "IncreasedLife6", "affix_type": "Prefix", "group": "IncreasedLife", "level": 38, "text": ["+(80-99) to maximum Life"], "weight": 1, "source": "base", "affix_name": "Robust", "tier": 5, "ranges": [[80, 99]], "mod_tags": ["resource", "life"]},
+  {"mod_id": "IncreasedLife7", "affix_type": "Prefix", "group": "IncreasedLife", "level": 46, "text": ["+(100-119) to maximum Life"], "weight": 1, "source": "base", "affix_name": "Rotund", "tier": 4, "ranges": [[100, 119]], "mod_tags": ["resource", "life"]},
+  {"mod_id": "IncreasedLife8", "affix_type": "Prefix", "group": "IncreasedLife", "level": 54, "text": ["+(120-139) to maximum Life"], "weight": 1, "source": "base", "affix_name": "Virile", "tier": 3, "ranges": [[120, 139]], "mod_tags": ["resource", "life"]},
+  {"mod_id": "IncreasedLife9", "affix_type": "Prefix", "group": "IncreasedLife", "level": 60, "text": ["+(140-159) to maximum Life"], "weight": 1, "source": "base", "affix_name": "Athlete's", "tier": 2, "ranges": [[140, 159]], "mod_tags": ["resource", "life"]},
+  {"mod_id": "IncreasedLife10", "affix_type": "Prefix", "group": "IncreasedLife", "level": 65, "text": ["+(160-179) to maximum Life"], "weight": 1, "source": "base", "affix_name": "Fecund", "tier": 1, "ranges": [[160, 179]], "mod_tags": ["resource", "life"]},
+  {"mod_id": "IncreasedMana1", "affix_type": "Prefix", "group": "IncreasedMana", "level": 1, "text": ["+(10-14) to maximum Mana"], "weight": 1, "source": "base", "affix_name": "Beryl", "tier": 9, "ranges": [[10, 14]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "IncreasedMana2", "affix_type": "Prefix", "group": "IncreasedMana", "level": 6, "text": ["+(15-24) to maximum Mana"], "weight": 1, "source": "base", "affix_name": "Cobalt", "tier": 8, "ranges": [[15, 24]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "IncreasedMana3", "affix_type": "Prefix", "group": "IncreasedMana", "level": 16, "text": ["+(25-34) to maximum Mana"], "weight": 1, "source": "base", "affix_name": "Azure", "tier": 7, "ranges": [[25, 34]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "IncreasedMana4", "affix_type": "Prefix", "group": "IncreasedMana", "level": 25, "text": ["+(35-54) to maximum Mana"], "weight": 1, "source": "base", "affix_name": "Teal", "tier": 6, "ranges": [[35, 54]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "IncreasedMana5", "affix_type": "Prefix", "group": "IncreasedMana", "level": 33, "text": ["+(55-64) to maximum Mana"], "weight": 1, "source": "base", "affix_name": "Cerulean", "tier": 5, "ranges": [[55, 64]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "IncreasedMana6", "affix_type": "Prefix", "group": "IncreasedMana", "level": 38, "text": ["+(65-79) to maximum Mana"], "weight": 1, "source": "base", "affix_name": "Aqua", "tier": 4, "ranges": [[65, 79]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "IncreasedMana7", "affix_type": "Prefix", "group": "IncreasedMana", "level": 46, "text": ["+(80-89) to maximum Mana"], "weight": 1, "source": "base", "affix_name": "Opalescent", "tier": 3, "ranges": [[80, 89]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "IncreasedMana8", "affix_type": "Prefix", "group": "IncreasedMana", "level": 54, "text": ["+(90-104) to maximum Mana"], "weight": 1, "source": "base", "affix_name": "Gentian", "tier": 2, "ranges": [[90, 104]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "IncreasedMana9", "affix_type": "Prefix", "group": "IncreasedMana", "level": 60, "text": ["+(105-124) to maximum Mana"], "weight": 1, "source": "base", "affix_name": "Chalybeous", "tier": 1, "ranges": [[105, 124]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "IncreasedPhysicalDamageReductionRating1", "affix_type": "Prefix", "group": "PhysicalDamageReductionRating", "level": 1, "text": ["+(12-22) to Armour"], "weight": 1, "source": "base", "affix_name": "Lacquered", "tier": 10, "ranges": [[12, 22]], "mod_tags": ["defences", "armour"]},
+  {"mod_id": "IncreasedPhysicalDamageReductionRating2", "affix_type": "Prefix", "group": "PhysicalDamageReductionRating", "level": 11, "text": ["+(23-51) to Armour"], "weight": 1, "source": "base", "affix_name": "Studded", "tier": 9, "ranges": [[23, 51]], "mod_tags": ["defences", "armour"]},
+  {"mod_id": "IncreasedPhysicalDamageReductionRating3", "affix_type": "Prefix", "group": "PhysicalDamageReductionRating", "level": 16, "text": ["+(52-68) to Armour"], "weight": 1, "source": "base", "affix_name": "Ribbed", "tier": 8, "ranges": [[52, 68]], "mod_tags": ["defences", "armour"]},
+  {"mod_id": "IncreasedPhysicalDamageReductionRating4", "affix_type": "Prefix", "group": "PhysicalDamageReductionRating", "level": 25, "text": ["+(69-107) to Armour"], "weight": 1, "source": "base", "affix_name": "Fortified", "tier": 7, "ranges": [[69, 107]], "mod_tags": ["defences", "armour"]},
+  {"mod_id": "IncreasedPhysicalDamageReductionRating5", "affix_type": "Prefix", "group": "PhysicalDamageReductionRating", "level": 33, "text": ["+(108-140) to Armour"], "weight": 1, "source": "base", "affix_name": "Plated", "tier": 6, "ranges": [[108, 140]], "mod_tags": ["defences", "armour"]},
+  {"mod_id": "IncreasedPhysicalDamageReductionRating6", "affix_type": "Prefix", "group": "PhysicalDamageReductionRating", "level": 46, "text": ["+(141-186) to Armour"], "weight": 1, "source": "base", "affix_name": "Carapaced", "tier": 5, "ranges": [[141, 186]], "mod_tags": ["defences", "armour"]},
+  {"mod_id": "IncreasedPhysicalDamageReductionRating7", "affix_type": "Prefix", "group": "PhysicalDamageReductionRating", "level": 54, "text": ["+(187-225) to Armour"], "weight": 1, "source": "base", "affix_name": "Encased", "tier": 4, "ranges": [[187, 225]], "mod_tags": ["defences", "armour"]},
+  {"mod_id": "IncreasedPhysicalDamageReductionRating8_", "affix_type": "Prefix", "group": "PhysicalDamageReductionRating", "level": 65, "text": ["+(226-267) to Armour"], "weight": 1, "source": "base", "affix_name": "Enveloped", "tier": 3, "ranges": [[226, 267]], "mod_tags": ["defences", "armour"]},
+  {"mod_id": "IncreasedPhysicalDamageReductionRating9", "affix_type": "Prefix", "group": "PhysicalDamageReductionRating", "level": 70, "text": ["+(268-311) to Armour"], "weight": 1, "source": "base", "affix_name": "Abating", "tier": 2, "ranges": [[268, 311]], "mod_tags": ["defences", "armour"]},
+  {"mod_id": "IncreasedPhysicalDamageReductionRating10", "affix_type": "Prefix", "group": "PhysicalDamageReductionRating", "level": 80, "text": ["+(312-351) to Armour"], "weight": 1, "source": "base", "affix_name": "Unmoving", "tier": 1, "ranges": [[312, 351]], "mod_tags": ["defences", "armour"]},
+  {"mod_id": "IncreasedEnergyShield1", "affix_type": "Prefix", "group": "EnergyShield", "level": 1, "text": ["+(8-14) to maximum Energy Shield"], "weight": 1, "source": "base", "affix_name": "Shining", "tier": 10, "ranges": [[8, 14]], "mod_tags": ["defences", "energy_shield"]},
+  {"mod_id": "IncreasedEnergyShield2", "affix_type": "Prefix", "group": "EnergyShield", "level": 11, "text": ["+(15-20) to maximum Energy Shield"], "weight": 1, "source": "base", "affix_name": "Glimmering", "tier": 9, "ranges": [[15, 20]], "mod_tags": ["defences", "energy_shield"]},
+  {"mod_id": "IncreasedEnergyShield3", "affix_type": "Prefix", "group": "EnergyShield", "level": 16, "text": ["+(21-24) to maximum Energy Shield"], "weight": 1, "source": "base", "affix_name": "Glittering", "tier": 8, "ranges": [[21, 24]], "mod_tags": ["defences", "energy_shield"]},
+  {"mod_id": "IncreasedEnergyShield4", "affix_type": "Prefix", "group": "EnergyShield", "level": 25, "text": ["+(25-33) to maximum Energy Shield"], "weight": 1, "source": "base", "affix_name": "Glowing", "tier": 7, "ranges": [[25, 33]], "mod_tags": ["defences", "energy_shield"]},
+  {"mod_id": "IncreasedEnergyShield5", "affix_type": "Prefix", "group": "EnergyShield", "level": 33, "text": ["+(34-41) to maximum Energy Shield"], "weight": 1, "source": "base", "affix_name": "Radiating", "tier": 6, "ranges": [[34, 41]], "mod_tags": ["defences", "energy_shield"]},
+  {"mod_id": "IncreasedEnergyShield6", "affix_type": "Prefix", "group": "EnergyShield", "level": 46, "text": ["+(42-51) to maximum Energy Shield"], "weight": 1, "source": "base", "affix_name": "Pulsing", "tier": 5, "ranges": [[42, 51]], "mod_tags": ["defences", "energy_shield"]},
+  {"mod_id": "IncreasedEnergyShield7", "affix_type": "Prefix", "group": "EnergyShield", "level": 54, "text": ["+(52-61) to maximum Energy Shield"], "weight": 1, "source": "base", "affix_name": "Blazing", "tier": 4, "ranges": [[52, 61]], "mod_tags": ["defences", "energy_shield"]},
+  {"mod_id": "IncreasedEnergyShield8", "affix_type": "Prefix", "group": "EnergyShield", "level": 65, "text": ["+(62-70) to maximum Energy Shield"], "weight": 1, "source": "base", "affix_name": "Dazzling", "tier": 3, "ranges": [[62, 70]], "mod_tags": ["defences", "energy_shield"]},
+  {"mod_id": "IncreasedEnergyShield9", "affix_type": "Prefix", "group": "EnergyShield", "level": 70, "text": ["+(71-79) to maximum Energy Shield"], "weight": 1, "source": "base", "affix_name": "Scintillating", "tier": 2, "ranges": [[71, 79]], "mod_tags": ["defences", "energy_shield"]},
+  {"mod_id": "IncreasedEnergyShield10", "affix_type": "Prefix", "group": "EnergyShield", "level": 80, "text": ["+(80-89) to maximum Energy Shield"], "weight": 1, "source": "base", "affix_name": "Incandescent", "tier": 1, "ranges": [[80, 89]], "mod_tags": ["defences", "energy_shield"]},
+  {"mod_id": "StunThreshold1", "affix_type": "Suffix", "group": "StunThreshold", "level": 1, "text": ["+(6-11) to Stun Threshold"], "weight": 1, "source": "base", "affix_name": "of Thick Skin", "tier": 10, "ranges": [[6, 11]], "mod_tags": []},
+  {"mod_id": "StunThreshold2", "affix_type": "Suffix", "group": "StunThreshold", "level": 8, "text": ["+(12-29) to Stun Threshold"], "weight": 1, "source": "base", "affix_name": "of Reinforced Skin", "tier": 9, "ranges": [[12, 29]], "mod_tags": []},
+  {"mod_id": "StunThreshold3", "affix_type": "Suffix", "group": "StunThreshold", "level": 15, "text": ["+(30-49) to Stun Threshold"], "weight": 1, "source": "base", "affix_name": "of Stone Skin", "tier": 8, "ranges": [[30, 49]], "mod_tags": []},
+  {"mod_id": "StunThreshold4", "affix_type": "Suffix", "group": "StunThreshold", "level": 22, "text": ["+(50-72) to Stun Threshold"], "weight": 1, "source": "base", "affix_name": "of Iron Skin", "tier": 7, "ranges": [[50, 72]], "mod_tags": []},
+  {"mod_id": "StunThreshold5", "affix_type": "Suffix", "group": "StunThreshold", "level": 29, "text": ["+(73-97) to Stun Threshold"], "weight": 1, "source": "base", "affix_name": "of Steel Skin", "tier": 6, "ranges": [[73, 97]], "mod_tags": []},
+  {"mod_id": "StunThreshold6", "affix_type": "Suffix", "group": "StunThreshold", "level": 36, "text": ["+(98-124) to Stun Threshold"], "weight": 1, "source": "base", "affix_name": "of Granite Skin", "tier": 5, "ranges": [[98, 124]], "mod_tags": []},
+  {"mod_id": "StunThreshold7", "affix_type": "Suffix", "group": "StunThreshold", "level": 45, "text": ["+(125-163) to Stun Threshold"], "weight": 1, "source": "base", "affix_name": "of Platinum Skin", "tier": 4, "ranges": [[125, 163]], "mod_tags": []},
+  {"mod_id": "StunThreshold8", "affix_type": "Suffix", "group": "StunThreshold", "level": 54, "text": ["+(164-206) to Stun Threshold"], "weight": 1, "source": "base", "affix_name": "of Adamantite Skin", "tier": 3, "ranges": [[164, 206]], "mod_tags": []},
+  {"mod_id": "StunThreshold9", "affix_type": "Suffix", "group": "StunThreshold", "level": 63, "text": ["+(207-253) to Stun Threshold"], "weight": 1, "source": "base", "affix_name": "of Corundum Skin", "tier": 2, "ranges": [[207, 253]], "mod_tags": []},
+  {"mod_id": "StunThreshold10", "affix_type": "Suffix", "group": "StunThreshold", "level": 72, "text": ["+(254-304) to Stun Threshold"], "weight": 1, "source": "base", "affix_name": "of Obsidian Skin", "tier": 1, "ranges": [[254, 304]], "mod_tags": []},
+  {"mod_id": "AttackerTakesDamage1", "affix_type": "Prefix", "group": "ThornsPhysicalDamage", "level": 1, "text": ["(1-2) to (3-4) Physical Thorns damage"], "weight": 1, "source": "base", "affix_name": "Thorny", "tier": 7, "ranges": [[1, 2], [3, 4]], "mod_tags": ["physical_damage", "damage", "physical"]},
+  {"mod_id": "AttackerTakesDamage2", "affix_type": "Prefix", "group": "ThornsPhysicalDamage", "level": 10, "text": ["(5-7) to (7-10) Physical Thorns damage"], "weight": 1, "source": "base", "affix_name": "Spiny", "tier": 6, "ranges": [[5, 7], [7, 10]], "mod_tags": ["physical_damage", "damage", "physical"]},
+  {"mod_id": "AttackerTakesDamage3", "affix_type": "Prefix", "group": "ThornsPhysicalDamage", "level": 19, "text": ["(11-16) to (17-23) Physical Thorns damage"], "weight": 1, "source": "base", "affix_name": "Barbed", "tier": 5, "ranges": [[11, 16], [17, 23]], "mod_tags": ["physical_damage", "damage", "physical"]},
+  {"mod_id": "AttackerTakesDamage4", "affix_type": "Prefix", "group": "ThornsPhysicalDamage", "level": 38, "text": ["(24-35) to (36-53) Physical Thorns damage"], "weight": 1, "source": "base", "affix_name": "Pointed", "tier": 4, "ranges": [[24, 35], [36, 53]], "mod_tags": ["physical_damage", "damage", "physical"]},
+  {"mod_id": "AttackerTakesDamage5", "affix_type": "Prefix", "group": "ThornsPhysicalDamage", "level": 48, "text": ["(40-60) to (61-92) Physical Thorns damage"], "weight": 1, "source": "base", "affix_name": "Spiked", "tier": 3, "ranges": [[40, 60], [61, 92]], "mod_tags": ["physical_damage", "damage", "physical"]},
+  {"mod_id": "AttackerTakesDamage6", "affix_type": "Prefix", "group": "ThornsPhysicalDamage", "level": 63, "text": ["(64-97) to (98-145) Physical Thorns damage"], "weight": 1, "source": "base", "affix_name": "Edged", "tier": 2, "ranges": [[64, 97], [98, 145]], "mod_tags": ["physical_damage", "damage", "physical"]},
+  {"mod_id": "AttackerTakesDamage7", "affix_type": "Prefix", "group": "ThornsPhysicalDamage", "level": 74, "text": ["(101-151) to (152-220) Physical Thorns damage"], "weight": 1, "source": "base", "affix_name": "Jagged", "tier": 1, "ranges": [[101, 151], [152, 220]], "mod_tags": ["physical_damage", "damage", "physical"]},
+  {"mod_id": "LifeRegeneration1", "affix_type": "Suffix", "group": "LifeRegeneration", "level": 1, "text": ["(1-2) Life Regeneration per second"], "weight": 1, "source": "base", "affix_name": "of the Newt", "tier": 9, "ranges": [[1, 2]], "mod_tags": ["flat_life_regen", "resource", "life"]},
+  {"mod_id": "LifeRegeneration2", "affix_type": "Suffix", "group": "LifeRegeneration", "level": 5, "text": ["(2.1-3) Life Regeneration per second"], "weight": 1, "source": "base", "affix_name": "of the Lizard", "tier": 8, "ranges": [[2.1, 3]], "mod_tags": ["flat_life_regen", "resource", "life"]},
+  {"mod_id": "LifeRegeneration3", "affix_type": "Suffix", "group": "LifeRegeneration", "level": 11, "text": ["(3.1-4) Life Regeneration per second"], "weight": 1, "source": "base", "affix_name": "of the Flatworm", "tier": 7, "ranges": [[3.1, 4]], "mod_tags": ["flat_life_regen", "resource", "life"]},
+  {"mod_id": "LifeRegeneration4", "affix_type": "Suffix", "group": "LifeRegeneration", "level": 17, "text": ["(4.1-6) Life Regeneration per second"], "weight": 1, "source": "base", "affix_name": "of the Starfish", "tier": 6, "ranges": [[4.1, 6]], "mod_tags": ["flat_life_regen", "resource", "life"]},
+  {"mod_id": "LifeRegeneration5", "affix_type": "Suffix", "group": "LifeRegeneration", "level": 26, "text": ["(6.1-9) Life Regeneration per second"], "weight": 1, "source": "base", "affix_name": "of the Hydra", "tier": 5, "ranges": [[6.1, 9]], "mod_tags": ["flat_life_regen", "resource", "life"]},
+  {"mod_id": "LifeRegeneration6", "affix_type": "Suffix", "group": "LifeRegeneration", "level": 35, "text": ["(9.1-13) Life Regeneration per second"], "weight": 1, "source": "base", "affix_name": "of the Troll", "tier": 4, "ranges": [[9.1, 13]], "mod_tags": ["flat_life_regen", "resource", "life"]},
+  {"mod_id": "LifeRegeneration7", "affix_type": "Suffix", "group": "LifeRegeneration", "level": 47, "text": ["(13.1-18) Life Regeneration per second"], "weight": 1, "source": "base", "affix_name": "of Convalescence", "tier": 3, "ranges": [[13.1, 18]], "mod_tags": ["flat_life_regen", "resource", "life"]},
+  {"mod_id": "LifeRegeneration8_", "affix_type": "Suffix", "group": "LifeRegeneration", "level": 58, "text": ["(18.1-23) Life Regeneration per second"], "weight": 1, "source": "base", "affix_name": "of Recuperation", "tier": 2, "ranges": [[18.1, 23]], "mod_tags": ["flat_life_regen", "resource", "life"]},
+  {"mod_id": "LifeRegeneration9", "affix_type": "Suffix", "group": "LifeRegeneration", "level": 68, "text": ["(23.1-29) Life Regeneration per second"], "weight": 1, "source": "base", "affix_name": "of Resurgence", "tier": 1, "ranges": [[23.1, 29]], "mod_tags": ["flat_life_regen", "resource", "life"]},
+  {"mod_id": "ManaRegeneration1", "affix_type": "Suffix", "group": "ManaRegeneration", "level": 1, "text": ["(10-19)% increased Mana Regeneration Rate"], "weight": 1, "source": "base", "affix_name": "of Excitement", "tier": 6, "ranges": [[10, 19]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "ManaRegeneration2", "affix_type": "Suffix", "group": "ManaRegeneration", "level": 18, "text": ["(20-29)% increased Mana Regeneration Rate"], "weight": 1, "source": "base", "affix_name": "of Joy", "tier": 5, "ranges": [[20, 29]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "ManaRegeneration3", "affix_type": "Suffix", "group": "ManaRegeneration", "level": 29, "text": ["(30-39)% increased Mana Regeneration Rate"], "weight": 1, "source": "base", "affix_name": "of Elation", "tier": 4, "ranges": [[30, 39]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "ManaRegeneration4", "affix_type": "Suffix", "group": "ManaRegeneration", "level": 42, "text": ["(40-49)% increased Mana Regeneration Rate"], "weight": 1, "source": "base", "affix_name": "of Bliss", "tier": 3, "ranges": [[40, 49]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "ManaRegeneration5", "affix_type": "Suffix", "group": "ManaRegeneration", "level": 55, "text": ["(50-59)% increased Mana Regeneration Rate"], "weight": 1, "source": "base", "affix_name": "of Euphoria", "tier": 2, "ranges": [[50, 59]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "ManaRegeneration6", "affix_type": "Suffix", "group": "ManaRegeneration", "level": 79, "text": ["(60-69)% increased Mana Regeneration Rate"], "weight": 1, "source": "base", "affix_name": "of Nirvana", "tier": 1, "ranges": [[60, 69]], "mod_tags": ["resource", "mana"]},
+  {"mod_id": "BeltFlaskLifeRecoveryRate1", "affix_type": "Prefix", "group": "BeltFlaskLifeRecoveryRate", "level": 1, "text": ["(5-10)% increased Flask Life Recovery rate"], "weight": 1, "source": "base", "affix_name": "Restoring", "tier": 6, "ranges": [[5, 10]], "mod_tags": ["flask", "resource", "life"]},
+  {"mod_id": "BeltFlaskLifeRecoveryRate2", "affix_type": "Prefix", "group": "BeltFlaskLifeRecoveryRate", "level": 16, "text": ["(11-16)% increased Flask Life Recovery rate"], "weight": 1, "source": "base", "affix_name": "Recovering", "tier": 5, "ranges": [[11, 16]], "mod_tags": ["flask", "resource", "life"]},
+  {"mod_id": "BeltFlaskLifeRecoveryRate3_", "affix_type": "Prefix", "group": "BeltFlaskLifeRecoveryRate", "level": 33, "text": ["(17-22)% increased Flask Life Recovery rate"], "weight": 1, "source": "base", "affix_name": "Renewing", "tier": 4, "ranges": [[17, 22]], "mod_tags": ["flask", "resource", "life"]},
+  {"mod_id": "BeltFlaskLifeRecoveryRate4", "affix_type": "Prefix", "group": "BeltFlaskLifeRecoveryRate", "level": 46, "text": ["(23-28)% increased Flask Life Recovery rate"], "weight": 1, "source": "base", "affix_name": "Refreshing", "tier": 3, "ranges": [[23, 28]], "mod_tags": ["flask", "resource", "life"]},
+  {"mod_id": "BeltFlaskLifeRecoveryRate5", "affix_type": "Prefix", "group": "BeltFlaskLifeRecoveryRate", "level": 60, "text": ["(29-34)% increased Flask Life Recovery rate"], "weight": 1, "source": "base", "affix_name": "Rejuvenating", "tier": 2, "ranges": [[29, 34]], "mod_tags": ["flask", "resource", "life"]},
+  {"mod_id": "BeltFlaskLifeRecoveryRate6", "affix_type": "Prefix", "group": "BeltFlaskLifeRecoveryRate", "level": 75, "text": ["(35-40)% increased Flask Life Recovery rate"], "weight": 1, "source": "base", "affix_name": "Regenerating", "tier": 1, "ranges": [[35, 40]], "mod_tags": ["flask", "resource", "life"]},
+  {"mod_id": "BeltFlaskManaRecoveryRate1_", "affix_type": "Prefix", "group": "BeltFlaskManaRecoveryRate", "level": 5, "text": ["(5-10)% increased Flask Mana Recovery rate"], "weight": 1, "source": "base", "affix_name": "Affecting", "tier": 6, "ranges": [[5, 10]], "mod_tags": ["flask", "resource", "mana"]},
+  {"mod_id": "BeltFlaskManaRecoveryRate2", "affix_type": "Prefix", "group": "BeltFlaskManaRecoveryRate", "level": 11, "text": ["(11-16)% increased Flask Mana Recovery rate"], "weight": 1, "source": "base", "affix_name": "Stirring", "tier": 5, "ranges": [[11, 16]], "mod_tags": ["flask", "resource", "mana"]},
+  {"mod_id": "BeltFlaskManaRecoveryRate3_", "affix_type": "Prefix", "group": "BeltFlaskManaRecoveryRate", "level": 26, "text": ["(17-22)% increased Flask Mana Recovery rate"], "weight": 1, "source": "base", "affix_name": "Heartening", "tier": 4, "ranges": [[17, 22]], "mod_tags": ["flask", "resource", "mana"]},
+  {"mod_id": "BeltFlaskManaRecoveryRate4__", "affix_type": "Prefix", "group": "BeltFlaskManaRecoveryRate", "level": 36, "text": ["(23-28)% increased Flask Mana Recovery rate"], "weight": 1, "source": "base", "affix_name": "Exciting", "tier": 3, "ranges": [[23, 28]], "mod_tags": ["flask", "resource", "mana"]},
+  {"mod_id": "BeltFlaskManaRecoveryRate5", "affix_type": "Prefix", "group": "BeltFlaskManaRecoveryRate", "level": 54, "text": ["(29-34)% increased Flask Mana Recovery rate"], "weight": 1, "source": "base", "affix_name": "Galvanising", "tier": 2, "ranges": [[29, 34]], "mod_tags": ["flask", "resource", "mana"]},
+  {"mod_id": "BeltFlaskManaRecoveryRate6", "affix_type": "Prefix", "group": "BeltFlaskManaRecoveryRate", "level": 63, "text": ["(35-40)% increased Flask Mana Recovery rate"], "weight": 1, "source": "base", "affix_name": "Inspiring", "tier": 1, "ranges": [[35, 40]], "mod_tags": ["flask", "resource", "mana"]},
+  {"mod_id": "BeltIncreasedCharmDuration1", "affix_type": "Prefix", "group": "BeltIncreasedCharmDuration", "level": 8, "text": ["(4-9)% increased Charm Effect Duration"], "weight": 1, "source": "base", "affix_name": "Conservative", "tier": 5, "ranges": [[4, 9]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltIncreasedCharmDuration2", "affix_type": "Prefix", "group": "BeltIncreasedCharmDuration", "level": 33, "text": ["(10-15)% increased Charm Effect Duration"], "weight": 1, "source": "base", "affix_name": "Transformative", "tier": 4, "ranges": [[10, 15]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltIncreasedCharmDuration3", "affix_type": "Prefix", "group": "BeltIncreasedCharmDuration", "level": 46, "text": ["(16-21)% increased Charm Effect Duration"], "weight": 1, "source": "base", "affix_name": "Progressive", "tier": 3, "ranges": [[16, 21]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltIncreasedCharmDuration4", "affix_type": "Prefix", "group": "BeltIncreasedCharmDuration", "level": 60, "text": ["(22-27)% increased Charm Effect Duration"], "weight": 1, "source": "base", "affix_name": "Innovative", "tier": 2, "ranges": [[22, 27]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltIncreasedCharmDuration5", "affix_type": "Prefix", "group": "BeltIncreasedCharmDuration", "level": 75, "text": ["(28-33)% increased Charm Effect Duration"], "weight": 1, "source": "base", "affix_name": "Revolutionary", "tier": 1, "ranges": [[28, 33]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltFlaskChargeGeneration1", "affix_type": "Prefix", "group": "AllFlaskChargeGeneration", "level": 1, "text": ["Flasks gain (0.3-0.35) charges per Second"], "weight": 1, "source": "base", "affix_name": "Lush", "tier": 5, "ranges": [[0.3, 0.35]], "mod_tags": []},
+  {"mod_id": "BeltFlaskChargeGeneration2", "affix_type": "Prefix", "group": "AllFlaskChargeGeneration", "level": 16, "text": ["Flasks gain (0.37-0.42) charges per Second"], "weight": 1, "source": "base", "affix_name": "Flourishing", "tier": 4, "ranges": [[0.37, 0.42]], "mod_tags": []},
+  {"mod_id": "BeltFlaskChargeGeneration3", "affix_type": "Prefix", "group": "AllFlaskChargeGeneration", "level": 32, "text": ["Flasks gain (0.43-0.48) charges per Second"], "weight": 1, "source": "base", "affix_name": "Fecund", "tier": 3, "ranges": [[0.43, 0.48]], "mod_tags": []},
+  {"mod_id": "BeltFlaskChargeGeneration4", "affix_type": "Prefix", "group": "AllFlaskChargeGeneration", "level": 55, "text": ["Flasks gain (0.5-0.55) charges per Second"], "weight": 1, "source": "base", "affix_name": "Verdant", "tier": 2, "ranges": [[0.5, 0.55]], "mod_tags": []},
+  {"mod_id": "BeltFlaskChargeGeneration5", "affix_type": "Prefix", "group": "AllFlaskChargeGeneration", "level": 75, "text": ["Flasks gain (0.57-0.62) charges per Second"], "weight": 1, "source": "base", "affix_name": "Sylvan", "tier": 1, "ranges": [[0.57, 0.62]], "mod_tags": []},
+  {"mod_id": "BeltIncreasedFlaskChargesGained1", "affix_type": "Suffix", "group": "BeltIncreasedFlaskChargesGained", "level": 2, "text": ["(5-10)% increased Flask Charges gained"], "weight": 1, "source": "base", "affix_name": "of Refilling", "tier": 6, "ranges": [[5, 10]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltIncreasedFlaskChargesGained2", "affix_type": "Suffix", "group": "BeltIncreasedFlaskChargesGained", "level": 16, "text": ["(11-16)% increased Flask Charges gained"], "weight": 1, "source": "base", "affix_name": "of Restocking", "tier": 5, "ranges": [[11, 16]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltIncreasedFlaskChargesGained3_____", "affix_type": "Suffix", "group": "BeltIncreasedFlaskChargesGained", "level": 32, "text": ["(17-22)% increased Flask Charges gained"], "weight": 1, "source": "base", "affix_name": "of Replenishing", "tier": 4, "ranges": [[17, 22]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltIncreasedFlaskChargesGained4", "affix_type": "Suffix", "group": "BeltIncreasedFlaskChargesGained", "level": 48, "text": ["(23-28)% increased Flask Charges gained"], "weight": 1, "source": "base", "affix_name": "of Pouring", "tier": 3, "ranges": [[23, 28]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltIncreasedFlaskChargesGained5_", "affix_type": "Suffix", "group": "BeltIncreasedFlaskChargesGained", "level": 70, "text": ["(29-34)% increased Flask Charges gained"], "weight": 1, "source": "base", "affix_name": "of Brimming", "tier": 2, "ranges": [[29, 34]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltIncreasedFlaskChargesGained6", "affix_type": "Suffix", "group": "BeltIncreasedFlaskChargesGained", "level": 81, "text": ["(35-40)% increased Flask Charges gained"], "weight": 1, "source": "base", "affix_name": "of Overflowing", "tier": 1, "ranges": [[35, 40]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltReducedFlaskChargesUsed1", "affix_type": "Suffix", "group": "BeltReducedFlaskChargesUsed", "level": 3, "text": ["(8-10)% reduced Flask Charges used"], "weight": 1, "source": "base", "affix_name": "of Sipping", "tier": 6, "ranges": [[8, 10]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltReducedFlaskChargesUsed2", "affix_type": "Suffix", "group": "BeltReducedFlaskChargesUsed", "level": 18, "text": ["(11-13)% reduced Flask Charges used"], "weight": 1, "source": "base", "affix_name": "of Imbibing", "tier": 5, "ranges": [[11, 13]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltReducedFlaskChargesUsed3", "affix_type": "Suffix", "group": "BeltReducedFlaskChargesUsed", "level": 33, "text": ["(14-16)% reduced Flask Charges used"], "weight": 1, "source": "base", "affix_name": "of Relishing", "tier": 4, "ranges": [[14, 16]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltReducedFlaskChargesUsed4", "affix_type": "Suffix", "group": "BeltReducedFlaskChargesUsed", "level": 50, "text": ["(17-19)% reduced Flask Charges used"], "weight": 1, "source": "base", "affix_name": "of Savouring", "tier": 3, "ranges": [[17, 19]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltReducedFlaskChargesUsed5", "affix_type": "Suffix", "group": "BeltReducedFlaskChargesUsed", "level": 72, "text": ["(20-22)% reduced Flask Charges used"], "weight": 1, "source": "base", "affix_name": "of Reveling", "tier": 2, "ranges": [[20, 22]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltReducedFlaskChargesUsed6", "affix_type": "Suffix", "group": "BeltReducedFlaskChargesUsed", "level": 81, "text": ["(23-25)% reduced Flask Charges used"], "weight": 1, "source": "base", "affix_name": "of Nourishing", "tier": 1, "ranges": [[23, 25]], "mod_tags": ["flask"]},
+  {"mod_id": "BeltIncreasedCharmChargesGained1", "affix_type": "Suffix", "group": "BeltIncreasedCharmChargesGained", "level": 2, "text": ["(5-10)% increased Charm Charges gained"], "weight": 1, "source": "base", "affix_name": "of Plenty", "tier": 6, "ranges": [[5, 10]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltIncreasedCharmChargesGained2", "affix_type": "Suffix", "group": "BeltIncreasedCharmChargesGained", "level": 16, "text": ["(11-16)% increased Charm Charges gained"], "weight": 1, "source": "base", "affix_name": "of Surplus", "tier": 5, "ranges": [[11, 16]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltIncreasedCharmChargesGained3", "affix_type": "Suffix", "group": "BeltIncreasedCharmChargesGained", "level": 32, "text": ["(17-22)% increased Charm Charges gained"], "weight": 1, "source": "base", "affix_name": "of Fertility", "tier": 4, "ranges": [[17, 22]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltIncreasedCharmChargesGained4", "affix_type": "Suffix", "group": "BeltIncreasedCharmChargesGained", "level": 48, "text": ["(23-28)% increased Charm Charges gained"], "weight": 1, "source": "base", "affix_name": "of Bounty", "tier": 3, "ranges": [[23, 28]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltIncreasedCharmChargesGained5", "affix_type": "Suffix", "group": "BeltIncreasedCharmChargesGained", "level": 70, "text": ["(29-34)% increased Charm Charges gained"], "weight": 1, "source": "base", "affix_name": "of the Harvest", "tier": 2, "ranges": [[29, 34]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltIncreasedCharmChargesGained6", "affix_type": "Suffix", "group": "BeltIncreasedCharmChargesGained", "level": 81, "text": ["(35-40)% increased Charm Charges gained"], "weight": 1, "source": "base", "affix_name": "of Abundance", "tier": 1, "ranges": [[35, 40]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltReducedCharmChargesUsed1", "affix_type": "Suffix", "group": "BeltReducedCharmChargesUsed", "level": 3, "text": ["(8-10)% reduced Charm Charges used"], "weight": 1, "source": "base", "affix_name": "of Austerity", "tier": 6, "ranges": [[8, 10]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltReducedCharmChargesUsed2", "affix_type": "Suffix", "group": "BeltReducedCharmChargesUsed", "level": 18, "text": ["(11-13)% reduced Charm Charges used"], "weight": 1, "source": "base", "affix_name": "of Frugality", "tier": 5, "ranges": [[11, 13]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltReducedCharmChargesUsed3", "affix_type": "Suffix", "group": "BeltReducedCharmChargesUsed", "level": 33, "text": ["(14-16)% reduced Charm Charges used"], "weight": 1, "source": "base", "affix_name": "of Temperance", "tier": 4, "ranges": [[14, 16]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltReducedCharmChargesUsed4", "affix_type": "Suffix", "group": "BeltReducedCharmChargesUsed", "level": 50, "text": ["(17-19)% reduced Charm Charges used"], "weight": 1, "source": "base", "affix_name": "of Restraint", "tier": 3, "ranges": [[17, 19]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltReducedCharmChargesUsed5", "affix_type": "Suffix", "group": "BeltReducedCharmChargesUsed", "level": 72, "text": ["(20-22)% reduced Charm Charges used"], "weight": 1, "source": "base", "affix_name": "of Economy", "tier": 2, "ranges": [[20, 22]], "mod_tags": ["charm"]},
+  {"mod_id": "BeltReducedCharmChargesUsed6", "affix_type": "Suffix", "group": "BeltReducedCharmChargesUsed", "level": 81, "text": ["(23-25)% reduced Charm Charges used"], "weight": 1, "source": "base", "affix_name": "of Scarcity", "tier": 1, "ranges": [[23, 25]], "mod_tags": ["charm"]},
+  {"mod_id": "MinionMovementSpeed1", "affix_type": "Suffix", "group": "MinionMovementSpeed", "level": 27, "text": ["Minions have (5-7)% increased Movement Speed"], "weight": 1, "source": "base", "affix_name": "of Persuasion", "tier": 4, "ranges": [[5, 7]], "mod_tags": ["minion_speed", "speed", "minion"]},
+  {"mod_id": "MinionMovementSpeed2", "affix_type": "Suffix", "group": "MinionMovementSpeed", "level": 48, "text": ["Minions have (8-10)% increased Movement Speed"], "weight": 1, "source": "base", "affix_name": "of Pressure", "tier": 3, "ranges": [[8, 10]], "mod_tags": ["minion_speed", "speed", "minion"]},
+  {"mod_id": "MinionMovementSpeed3", "affix_type": "Suffix", "group": "MinionMovementSpeed", "level": 68, "text": ["Minions have (11-13)% increased Movement Speed"], "weight": 1, "source": "base", "affix_name": "of Coercion", "tier": 2, "ranges": [[11, 13]], "mod_tags": ["minion_speed", "speed", "minion"]},
+  {"mod_id": "MinionMovementSpeed4", "affix_type": "Suffix", "group": "MinionMovementSpeed", "level": 77, "text": ["Minions have (14-16)% increased Movement Speed"], "weight": 1, "source": "base", "affix_name": "of Compulsion", "tier": 1, "ranges": [[14, 16]], "mod_tags": ["minion_speed", "speed", "minion"]},
+  {"mod_id": "MinionLifeRing1", "affix_type": "Prefix", "group": "MinionLife", "level": 18, "text": ["Minions have (7-10)% increased maximum Life"], "weight": 1, "source": "base", "affix_name": "Bearing", "tier": 6, "ranges": [[7, 10]], "mod_tags": ["resource", "life", "minion"]},
+  {"mod_id": "MinionLifeRing2", "affix_type": "Prefix", "group": "MinionLife", "level": 29, "text": ["Minions have (11-14)% increased maximum Life"], "weight": 1, "source": "base", "affix_name": "Bracing", "tier": 5, "ranges": [[11, 14]], "mod_tags": ["resource", "life", "minion"]},
+  {"mod_id": "MinionLifeRing3", "affix_type": "Prefix", "group": "MinionLife", "level": 41, "text": ["Minions have (15-18)% increased maximum Life"], "weight": 1, "source": "base", "affix_name": "Toughening", "tier": 4, "ranges": [[15, 18]], "mod_tags": ["resource", "life", "minion"]},
+  {"mod_id": "MinionLifeRing4", "affix_type": "Prefix", "group": "MinionLife", "level": 52, "text": ["Minions have (19-22)% increased maximum Life"], "weight": 1, "source": "base", "affix_name": "Reinforcing", "tier": 3, "ranges": [[19, 22]], "mod_tags": ["resource", "life", "minion"]},
+  {"mod_id": "MinionLifeRing5", "affix_type": "Prefix", "group": "MinionLife", "level": 67, "text": ["Minions have (23-26)% increased maximum Life"], "weight": 1, "source": "base", "affix_name": "Bolstering", "tier": 2, "ranges": [[23, 26]], "mod_tags": ["resource", "life", "minion"]},
+  {"mod_id": "MinionLifeRing6", "affix_type": "Prefix", "group": "MinionLife", "level": 75, "text": ["Minions have (27-30)% increased maximum Life"], "weight": 1, "source": "base", "affix_name": "Fortifying", "tier": 1, "ranges": [[27, 30]], "mod_tags": ["resource", "life", "minion"]},
+  {"mod_id": "MinionReviveSpeed1", "affix_type": "Prefix", "group": "MinionReviveSpeed", "level": 24, "text": ["Minions Revive (1-2)% faster"], "weight": 1, "source": "base", "affix_name": "Stirring", "tier": 4, "ranges": [[1, 2]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionReviveSpeed2", "affix_type": "Prefix", "group": "MinionReviveSpeed", "level": 45, "text": ["Minions Revive (3-5)% faster"], "weight": 1, "source": "base", "affix_name": "Rousing", "tier": 3, "ranges": [[3, 5]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionReviveSpeed3", "affix_type": "Prefix", "group": "MinionReviveSpeed", "level": 63, "text": ["Minions Revive (7-9)% faster"], "weight": 1, "source": "base", "affix_name": "Waking", "tier": 2, "ranges": [[7, 9]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionReviveSpeed4", "affix_type": "Prefix", "group": "MinionReviveSpeed", "level": 76, "text": ["Minions Revive (10-12)% faster"], "weight": 1, "source": "base", "affix_name": "Restless", "tier": 1, "ranges": [[10, 12]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionCommandSkillDamage1", "affix_type": "Prefix", "group": "MinionCommandSkillDamage", "level": 18, "text": ["Minions deal (13-20)% increased Damage with Command Skills"], "weight": 1, "source": "base", "affix_name": "Guide's", "tier": 6, "ranges": [[13, 20]], "mod_tags": ["minion_damage", "damage", "minion"]},
+  {"mod_id": "MinionCommandSkillDamage2", "affix_type": "Prefix", "group": "MinionCommandSkillDamage", "level": 35, "text": ["Minions deal (21-28)% increased Damage with Command Skills"], "weight": 1, "source": "base", "affix_name": "Lookout's", "tier": 5, "ranges": [[21, 28]], "mod_tags": ["minion_damage", "damage", "minion"]},
+  {"mod_id": "MinionCommandSkillDamage3", "affix_type": "Prefix", "group": "MinionCommandSkillDamage", "level": 44, "text": ["Minions deal (29-36)% increased Damage with Command Skills"], "weight": 1, "source": "base", "affix_name": "Watcher's", "tier": 4, "ranges": [[29, 36]], "mod_tags": ["minion_damage", "damage", "minion"]},
+  {"mod_id": "MinionCommandSkillDamage4", "affix_type": "Prefix", "group": "MinionCommandSkillDamage", "level": 52, "text": ["Minions deal (37-44)% increased Damage with Command Skills"], "weight": 1, "source": "base", "affix_name": "Sentry's", "tier": 3, "ranges": [[37, 44]], "mod_tags": ["minion_damage", "damage", "minion"]},
+  {"mod_id": "MinionCommandSkillDamage5", "affix_type": "Prefix", "group": "MinionCommandSkillDamage", "level": 63, "text": ["Minions deal (45-52)% increased Damage with Command Skills"], "weight": 1, "source": "base", "affix_name": "Shepherd's", "tier": 2, "ranges": [[45, 52]], "mod_tags": ["minion_damage", "damage", "minion"]},
+  {"mod_id": "MinionCommandSkillDamage6", "affix_type": "Prefix", "group": "MinionCommandSkillDamage", "level": 81, "text": ["Minions deal (53-61)% increased Damage with Command Skills"], "weight": 1, "source": "base", "affix_name": "Custodian's", "tier": 1, "ranges": [[53, 61]], "mod_tags": ["minion_damage", "damage", "minion"]},
+  {"mod_id": "MinionGemLevelBelt1", "affix_type": "Suffix", "group": "GlobalIncreaseMinionSpellSkillGemLevel", "level": 36, "text": ["+1 to Level of all Minion Skills"], "weight": 1, "source": "base", "affix_name": "of the Taskmaster", "tier": 2, "ranges": [], "mod_tags": ["minion", "gem"]},
+  {"mod_id": "MinionGemLevelBelt2", "affix_type": "Suffix", "group": "GlobalIncreaseMinionSpellSkillGemLevel", "level": 64, "text": ["+2 to Level of all Minion Skills"], "weight": 1, "source": "base", "affix_name": "of the Despot", "tier": 1, "ranges": [], "mod_tags": ["minion", "gem"]},
+  {"mod_id": "MinionImmobilisationBuildup1", "affix_type": "Suffix", "group": "MinionImmobilisationBuildup", "level": 16, "text": ["Minions have (20-25)% increased Immobilisation buildup"], "weight": 1, "source": "base", "affix_name": "of Clutching", "tier": 6, "ranges": [[20, 25]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionImmobilisationBuildup2", "affix_type": "Suffix", "group": "MinionImmobilisationBuildup", "level": 34, "text": ["Minions have (26-31)% increased Immobilisation buildup"], "weight": 1, "source": "base", "affix_name": "of Grasping", "tier": 5, "ranges": [[26, 31]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionImmobilisationBuildup3", "affix_type": "Suffix", "group": "MinionImmobilisationBuildup", "level": 48, "text": ["Minions have (32-37)% increased Immobilisation buildup"], "weight": 1, "source": "base", "affix_name": "of Gripping", "tier": 4, "ranges": [[32, 37]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionImmobilisationBuildup4", "affix_type": "Suffix", "group": "MinionImmobilisationBuildup", "level": 56, "text": ["Minions have (38-43)% increased Immobilisation buildup"], "weight": 1, "source": "base", "affix_name": "of Snaring", "tier": 3, "ranges": [[38, 43]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionImmobilisationBuildup5", "affix_type": "Suffix", "group": "MinionImmobilisationBuildup", "level": 65, "text": ["Minions have (44-49)% increased Immobilisation buildup"], "weight": 1, "source": "base", "affix_name": "of Grappling", "tier": 2, "ranges": [[44, 49]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionImmobilisationBuildup6", "affix_type": "Suffix", "group": "MinionImmobilisationBuildup", "level": 74, "text": ["Minions have (50-55)% increased Immobilisation buildup"], "weight": 1, "source": "base", "affix_name": "of Seizing", "tier": 1, "ranges": [[50, 55]], "mod_tags": ["minion"]},
+  {"mod_id": "OfferingDuration1", "affix_type": "Suffix", "group": "OfferingDuration", "level": 15, "text": ["Offering Skills have (6-15)% increased Duration"], "weight": 1, "source": "base", "affix_name": "of Tradition", "tier": 5, "ranges": [[6, 15]], "mod_tags": ["minion"]},
+  {"mod_id": "OfferingDuration2", "affix_type": "Suffix", "group": "OfferingDuration", "level": 29, "text": ["Offering Skills have (16-25)% increased Duration"], "weight": 1, "source": "base", "affix_name": "of Observance", "tier": 4, "ranges": [[16, 25]], "mod_tags": ["minion"]},
+  {"mod_id": "OfferingDuration3", "affix_type": "Suffix", "group": "OfferingDuration", "level": 47, "text": ["Offering Skills have (26-35)% increased Duration"], "weight": 1, "source": "base", "affix_name": "of the Rite", "tier": 3, "ranges": [[26, 35]], "mod_tags": ["minion"]},
+  {"mod_id": "OfferingDuration4", "affix_type": "Suffix", "group": "OfferingDuration", "level": 68, "text": ["Offering Skills have (36-45)% increased Duration"], "weight": 1, "source": "base", "affix_name": "of Ceremony", "tier": 2, "ranges": [[36, 45]], "mod_tags": ["minion"]},
+  {"mod_id": "OfferingDuration5", "affix_type": "Suffix", "group": "OfferingDuration", "level": 79, "text": ["Offering Skills have (46-55)% increased Duration"], "weight": 1, "source": "base", "affix_name": "of Liturgy", "tier": 1, "ranges": [[46, 55]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionAreaOfEffect1", "affix_type": "Suffix", "group": "MinionAreaOfEffect", "level": 23, "text": ["Minions have (5-8)% increased Area of Effect"], "weight": 1, "source": "base", "affix_name": "of Scurrying", "tier": 5, "ranges": [[5, 8]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionAreaOfEffect2", "affix_type": "Suffix", "group": "MinionAreaOfEffect", "level": 36, "text": ["Minions have (9-12)% increased Area of Effect"], "weight": 1, "source": "base", "affix_name": "of Bustling", "tier": 4, "ranges": [[9, 12]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionAreaOfEffect3", "affix_type": "Suffix", "group": "MinionAreaOfEffect", "level": 49, "text": ["Minions have (13-16)% increased Area of Effect"], "weight": 1, "source": "base", "affix_name": "of Trampling", "tier": 3, "ranges": [[13, 16]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionAreaOfEffect4", "affix_type": "Suffix", "group": "MinionAreaOfEffect", "level": 61, "text": ["Minions have (17-20)% increased Area of Effect"], "weight": 1, "source": "base", "affix_name": "of Storming", "tier": 2, "ranges": [[17, 20]], "mod_tags": ["minion"]},
+  {"mod_id": "MinionAreaOfEffect5", "affix_type": "Suffix", "group": "MinionAreaOfEffect", "level": 73, "text": ["Minions have (21-24)% increased Area of Effect"], "weight": 1, "source": "base", "affix_name": "of Stampeding", "tier": 1, "ranges": [[21, 24]], "mod_tags": ["minion"]},
+  {"mod_id": "SpellDamageDuringManaFlaskEffect1", "affix_type": "Prefix", "group": "SpellDamageDuringManaFlaskEffect", "level": 12, "text": ["(20-25)% increased Spell Damage during any Flask Effect"], "weight": 1, "source": "base", "affix_name": "Activating", "tier": 6, "ranges": [[20, 25]], "mod_tags": ["caster_damage", "damage", "caster"]},
+  {"mod_id": "SpellDamageDuringManaFlaskEffect2", "affix_type": "Prefix", "group": "SpellDamageDuringManaFlaskEffect", "level": 26, "text": ["(26-31)% increased Spell Damage during any Flask Effect"], "weight": 1, "source": "base", "affix_name": "Stimulating", "tier": 5, "ranges": [[26, 31]], "mod_tags": ["caster_damage", "damage", "caster"]},
+  {"mod_id": "SpellDamageDuringManaFlaskEffect3", "affix_type": "Prefix", "group": "SpellDamageDuringManaFlaskEffect", "level": 39, "text": ["(32-37)% increased Spell Damage during any Flask Effect"], "weight": 1, "source": "base", "affix_name": "Awakening", "tier": 4, "ranges": [[32, 37]], "mod_tags": ["caster_damage", "damage", "caster"]},
+  {"mod_id": "SpellDamageDuringManaFlaskEffect4", "affix_type": "Prefix", "group": "SpellDamageDuringManaFlaskEffect", "level": 53, "text": ["(38-43)% increased Spell Damage during any Flask Effect"], "weight": 1, "source": "base", "affix_name": "Elevating", "tier": 3, "ranges": [[38, 43]], "mod_tags": ["caster_damage", "damage", "caster"]},
+  {"mod_id": "SpellDamageDuringManaFlaskEffect5", "affix_type": "Prefix", "group": "SpellDamageDuringManaFlaskEffect", "level": 67, "text": ["(44-49)% increased Spell Damage during any Flask Effect"], "weight": 1, "source": "base", "affix_name": "Energising", "tier": 2, "ranges": [[44, 49]], "mod_tags": ["caster_damage", "damage", "caster"]},
+  {"mod_id": "SpellDamageDuringManaFlaskEffect6", "affix_type": "Prefix", "group": "SpellDamageDuringManaFlaskEffect", "level": 80, "text": ["(50-55)% increased Spell Damage during any Flask Effect"], "weight": 1, "source": "base", "affix_name": "Exhilarating", "tier": 1, "ranges": [[50, 55]], "mod_tags": ["caster_damage", "damage", "caster"]},
+  {"mod_id": "DamageRemovedFromManaBeforeLife1", "affix_type": "Prefix", "group": "DamageRemovedFromManaBeforeLife", "level": 23, "text": ["(4-6)% of Damage is taken from Mana before Life"], "weight": 1, "source": "base", "affix_name": "Taxing", "tier": 4, "ranges": [[4, 6]], "mod_tags": ["resource", "life", "mana"]},
+  {"mod_id": "DamageRemovedFromManaBeforeLife2", "affix_type": "Prefix", "group": "DamageRemovedFromManaBeforeLife", "level": 39, "text": ["(7-9)% of Damage is taken from Mana before Life"], "weight": 1, "source": "base", "affix_name": "Draining", "tier": 3, "ranges": [[7, 9]], "mod_tags": ["resource", "life", "mana"]},
+  {"mod_id": "DamageRemovedFromManaBeforeLife3", "affix_type": "Prefix", "group": "DamageRemovedFromManaBeforeLife", "level": 52, "text": ["(10-12)% of Damage is taken from Mana before Life"], "weight": 1, "source": "base", "affix_name": "Exhausting", "tier": 2, "ranges": [[10, 12]], "mod_tags": ["resource", "life", "mana"]},
+  {"mod_id": "DamageRemovedFromManaBeforeLife4", "affix_type": "Prefix", "group": "DamageRemovedFromManaBeforeLife", "level": 77, "text": ["(13-15)% of Damage is taken from Mana before Life"], "weight": 1, "source": "base", "affix_name": "Enervating", "tier": 1, "ranges": [[13, 15]], "mod_tags": ["resource", "life", "mana"]},
+  {"mod_id": "RemnantGrantEffectTwiceChance1", "affix_type": "Suffix", "group": "RemnantGrantEffectTwiceChance", "level": 24, "text": ["(4-6)% chance for Remnants you pick up to count as picking up an additional Remnant"], "weight": 1, "source": "base", "affix_name": "of Accumulation", "tier": 5, "ranges": [[4, 6]], "mod_tags": []},
+  {"mod_id": "RemnantGrantEffectTwiceChance2", "affix_type": "Suffix", "group": "RemnantGrantEffectTwiceChance", "level": 37, "text": ["(7-9)% chance for Remnants you pick up to count as picking up an additional Remnant"], "weight": 1, "source": "base", "affix_name": "of Proliferation", "tier": 4, "ranges": [[7, 9]], "mod_tags": []},
+  {"mod_id": "RemnantGrantEffectTwiceChance3", "affix_type": "Suffix", "group": "RemnantGrantEffectTwiceChance", "level": 49, "text": ["(10-12)% chance for Remnants you pick up to count as picking up an additional Remnant"], "weight": 1, "source": "base", "affix_name": "of Expansion", "tier": 3, "ranges": [[10, 12]], "mod_tags": []},
+  {"mod_id": "RemnantGrantEffectTwiceChance4", "affix_type": "Suffix", "group": "RemnantGrantEffectTwiceChance", "level": 61, "text": ["(13-14)% chance for Remnants you pick up to count as picking up an additional Remnant"], "weight": 1, "source": "base", "affix_name": "of Magnification", "tier": 2, "ranges": [[13, 14]], "mod_tags": []},
+  {"mod_id": "RemnantGrantEffectTwiceChance5", "affix_type": "Suffix", "group": "RemnantGrantEffectTwiceChance", "level": 73, "text": ["(15-16)% chance for Remnants you pick up to count as picking up an additional Remnant"], "weight": 1, "source": "base", "affix_name": "of Multiplication", "tier": 1, "ranges": [[15, 16]], "mod_tags": []},
+  {"mod_id": "CastSpeedDuringManaFlaskEffect1", "affix_type": "Suffix", "group": "CastSpeedDuringManaFlaskEffect", "level": 22, "text": ["(8-10)% increased Cast Speed during any Mana Flask Effect"], "weight": 1, "source": "base", "affix_name": "of Hurrying", "tier": 4, "ranges": [[8, 10]], "mod_tags": ["caster_speed", "caster", "speed"]},
+  {"mod_id": "CastSpeedDuringManaFlaskEffect2", "affix_type": "Suffix", "group": "CastSpeedDuringManaFlaskEffect", "level": 41, "text": ["(11-13)% increased Cast Speed during any Mana Flask Effect"], "weight": 1, "source": "base", "affix_name": "of Quickening", "tier": 3, "ranges": [[11, 13]], "mod_tags": ["caster_speed", "caster", "speed"]},
+  {"mod_id": "CastSpeedDuringManaFlaskEffect3", "affix_type": "Suffix", "group": "CastSpeedDuringManaFlaskEffect", "level": 59, "text": ["(14-16)% increased Cast Speed during any Mana Flask Effect"], "weight": 1, "source": "base", "affix_name": "of Hastening", "tier": 2, "ranges": [[14, 16]], "mod_tags": ["caster_speed", "caster", "speed"]},
+  {"mod_id": "CastSpeedDuringManaFlaskEffect4", "affix_type": "Suffix", "group": "CastSpeedDuringManaFlaskEffect", "level": 76, "text": ["(17-19)% increased Cast Speed during any Mana Flask Effect"], "weight": 1, "source": "base", "affix_name": "of Accelerating", "tier": 1, "ranges": [[17, 19]], "mod_tags": ["caster_speed", "caster", "speed"]},
+  {"mod_id": "SpellCooldownRecovery1", "affix_type": "Prefix", "group": "SpellCooldownRecovery", "level": 12, "text": ["Spells have (2-4)% increased Cooldown Recovery Rate"], "weight": 1, "source": "base", "affix_name": "Imaginative", "tier": 5, "ranges": [[2, 4]], "mod_tags": ["caster"]},
+  {"mod_id": "SpellCooldownRecovery2", "affix_type": "Prefix", "group": "SpellCooldownRecovery", "level": 28, "text": ["Spells have (6-10)% increased Cooldown Recovery Rate"], "weight": 1, "source": "base", "affix_name": "Inventive", "tier": 4, "ranges": [[6, 10]], "mod_tags": ["caster"]},
+  {"mod_id": "SpellCooldownRecovery3", "affix_type": "Prefix", "group": "SpellCooldownRecovery", "level": 41, "text": ["Spells have (11-15)% increased Cooldown Recovery Rate"], "weight": 1, "source": "base", "affix_name": "Pioneering", "tier": 3, "ranges": [[11, 15]], "mod_tags": ["caster"]},
+  {"mod_id": "SpellCooldownRecovery4", "affix_type": "Prefix", "group": "SpellCooldownRecovery", "level": 59, "text": ["Spells have (16-20)% increased Cooldown Recovery Rate"], "weight": 1, "source": "base", "affix_name": "Trailblazing", "tier": 2, "ranges": [[16, 20]], "mod_tags": ["caster"]},
+  {"mod_id": "SpellCooldownRecovery5", "affix_type": "Prefix", "group": "SpellCooldownRecovery", "level": 74, "text": ["Spells have (21-25)% increased Cooldown Recovery Rate"], "weight": 1, "source": "base", "affix_name": "Ingenious", "tier": 1, "ranges": [[21, 25]], "mod_tags": ["caster"]}
  ]
 }

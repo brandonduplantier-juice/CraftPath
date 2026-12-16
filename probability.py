@@ -1,73 +1,78 @@
-"""
-probability.py
-Core probability math for crafting steps.
-
-Given an item state and the set of mods that an "add a modifier" action can
-produce, the chance of landing a specific desired mod on one attempt is:
-
-    p = weight(desired) / sum(weight(m) for m in addable pool)
-
-The addable pool respects: item level gating, already-filled groups, and which
-affix slot types are currently open. Expected attempts to land it is 1/p
-(mean of a geometric distribution); probability within N attempts is
-1 - (1 - p)^N.
-
-NOTE: this models a uniform "add a random eligible mod" currency such as an
-Exalted Orb on a rare. Currencies with different selection rules (essences =
-forced mod, omens = constrained add, runes = unverified) are layered on top in
-the methods module; they reuse these helpers but change which pool/weights apply.
-"""
+"""Single-roll model arithmetic. Repetition assumes independent identical trials."""
 from __future__ import annotations
+
 from dataclasses import dataclass
+from enum import Enum
+from math import expm1, fsum, isfinite, log1p
+
+
+class Provenance(str, Enum):
+    VERIFIED = "verified"
+    EMPIRICAL = "empirically_estimated"
+    USER_SUPPLIED = "user_supplied"
+    ASSUMED_UNIFORM = "assumed_uniform"
+    ELIGIBILITY_ONLY = "eligibility_only"
+    UNKNOWN = "unknown"
 
 
 def addable_pool(state, mods):
-    """Mods that an unconstrained add-action could currently place."""
-    return [m for m in mods if state.can_add(m)]
+    return [m for m in mods if state.can_add(m) and m.weight_for(state.base_token) > 0]
 
 
-def hit_probability(state, mods, target_mod_id) -> float:
-    """P(landing target_mod_id) on a single unconstrained add action."""
+def hit_probability(state, mods, target_mod_id, *, provenance=Provenance.ELIGIBILITY_ONLY):
+    """Unknown odds return None. Unavailable targets have zero probability."""
     pool = addable_pool(state, mods)
-    total = sum(m.weight_for(state.base_token) for m in pool)
-    if total == 0:
-        return 0.0
     tgt = next((m for m in pool if m.mod_id == target_mod_id), None)
-    if tgt is None:                      # target not addable in this state
-        return 0.0
-    return tgt.weight_for(state.base_token) / total
+    if tgt is None:
+        return 0.
+    provenance = Provenance(provenance)
+    if provenance == Provenance.ASSUMED_UNIFORM:
+        return 1. / len(pool)
+    if provenance not in (Provenance.USER_SUPPLIED, Provenance.VERIFIED):
+        return None
+    weights = [m.weight_for(state.base_token) for m in pool]
+    if any(not isfinite(w) for w in weights):
+        raise ValueError("Invalid weight.")
+    return tgt.weight_for(state.base_token) / fsum(weights)
 
 
-def expected_attempts(p: float) -> float:
-    return float("inf") if p <= 0 else 1.0 / p
+def expected_attempts(p):
+    if p is None:
+        return None
+    if not 0 <= p <= 1:
+        raise ValueError("Probability outside [0, 1].")
+    return float("inf") if p == 0 else 1. / p
 
 
-def prob_within(p: float, n: int) -> float:
-    return 0.0 if p <= 0 else 1.0 - (1.0 - p) ** n
+def prob_within(p, n: int):
+    if p is None:
+        return None
+    if type(n) is not int or n < 0 or not 0 <= p <= 1:
+        raise ValueError("Invalid trial count or probability.")
+    if n == 0 or p == 0:
+        return 0.
+    return 1. if p == 1 else -expm1(n * log1p(-p))
 
 
-@dataclass
+@dataclass(frozen=True)
 class StepEstimate:
     target: str
-    p: float
-    exp_attempts: float
-    p_in_10: float
+    p: float | None
+    exp_attempts: float | None
+    p_in_10: float | None
     reachable: bool
+    provenance: Provenance
 
     def __str__(self):
         if not self.reachable:
-            return f"{self.target}: UNREACHABLE in this state (bricked for this target)"
-        return (f"{self.target}: p={self.p:.4f}  "
-                f"~{self.exp_attempts:.1f} attempts avg  "
-                f"({self.p_in_10*100:.1f}% within 10)")
+            return f"{self.target}: unavailable on this roll"
+        if self.p is None:
+            return f"{self.target}: eligible, probability unknown"
+        return (f"{self.target} ({self.provenance.value}): p={self.p:.4f}, "
+                f"{self.exp_attempts:.1f} independent trials on average")
 
 
-def estimate_step(state, mods, target_mod_id) -> StepEstimate:
-    p = hit_probability(state, mods, target_mod_id)
-    return StepEstimate(
-        target=target_mod_id,
-        p=p,
-        exp_attempts=expected_attempts(p),
-        p_in_10=prob_within(p, 10),
-        reachable=p > 0,
-    )
+def estimate_step(state, mods, target_mod_id, *, provenance=Provenance.ELIGIBILITY_ONLY):
+    p = hit_probability(state, mods, target_mod_id, provenance=provenance)
+    return StepEstimate(target_mod_id, p, expected_attempts(p), prob_within(p, 10),
+                        p != 0., Provenance(provenance))

@@ -1,0 +1,260 @@
+{
+  "local": {
+    "suite": "combined",
+    "timestamp": "2026-12-15T23:29:49.467982+00:00",
+    "head": "feee07a2bc3563a87f614c3e2b38f03fde857f9b",
+    "checkout_tree": "0938cc113b0e72dda2d8d0ac58c670cf07a683a3",
+    "pr_head": null,
+    "github_sha": null,
+    "merge_sha": null,
+    "run_id": null,
+    "dirty": false,
+    "application_sha256": "4adb1871b53c2024cedc21b98d8c3b4e24d5355a70c1ce88db1864433119bdbf",
+    "data_revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+    "patch": "1.0.0b Hotfix 2",
+    "python": "3.13.17",
+    "system": "Windows-11-10.0.26300-SP0",
+    "dependencies": {
+      "Flask": "3.1.3",
+      "Werkzeug": "3.1.9",
+      "numpy": "2.5.5",
+      "playwright": "1.60.0"
+    },
+    "browser_channel": "msedge",
+    "baseline": {
+      "head": "caa8c5d50ffc9f620da6b043db386de955ae73e7",
+      "tree": "9c0fd130cd371b7eb1bea3786891df08a14e8cd5"
+    }
+  },
+  "linux": {
+    "suite": "journey",
+    "timestamp": "2026-12-15T23:30:10.274934+00:00",
+    "head": "23b18acb2211ca6aa6e136b54fe5997895e85c1d",
+    "checkout_tree": "0938cc113b0e72dda2d8d0ac58c670cf07a683a3",
+    "pr_head": "feee07a2bc3563a87f614c3e2b38f03fde857f9b",
+    "github_sha": "23b18acb2211ca6aa6e136b54fe5997895e85c1d",
+    "merge_sha": "23b18acb2211ca6aa6e136b54fe5997895e85c1d",
+    "run_id": "49674305814",
+    "dirty": false,
+    "application_sha256": "4adb1871b53c2024cedc21b98d8c3b4e24d5355a70c1ce88db1864433119bdbf",
+    "data_revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+    "patch": "1.0.0b Hotfix 2",
+    "python": "3.11.18",
+    "system": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "dependencies": {
+      "Flask": "3.1.3",
+      "Werkzeug": "3.1.9",
+      "numpy": "2.4.6",
+      "playwright": "1.60.0"
+    },
+    "browser_channel": "chrome",
+    "baseline": {
+      "head": "caa8c5d50ffc9f620da6b043db386de955ae73e7",
+      "tree": "9c0fd130cd371b7eb1bea3786891df08a14e8cd5"
+    }
+  },
+  "coverage": {
+    "core": {
+      "suite": "core",
+      "application_sha256": "4adb1871b53c2024cedc21b98d8c3b4e24d5355a70c1ce88db1864433119bdbf",
+      "before": 173,
+      "after": 177,
+      "counts": {
+        "pass": 177
+      },
+      "added": [
+        "dps/pure-chaos",
+        "dps/pure-elemental",
+        "paste/conflicting-class",
+        "paste/named-rare"
+      ]
+    },
+    "rules": {
+      "suite": "rules",
+      "application_sha256": "4adb1871b53c2024cedc21b98d8c3b4e24d5355a70c1ce88db1864433119bdbf",
+      "before": 5352,
+      "after": 5360,
+      "counts": {
+        "pass": 5360
+      },
+      "added": [
+        [
+          "",
+          "Orb of Transmutation",
+          "Dusk Ring Dexterity1"
+        ],
+        [
+          "",
+          "Orb of Transmutation",
+          "Dusk Ring IncreasedMana1"
+        ],
+        [
+          "",
+          "Orb of Transmutation",
+          "Penumbra Amulet unresolved layout"
+        ],
+        [
+          "",
+          "Orb of Transmutation",
+          "Penumbra Ring unresolved layout"
+        ],
+        [
+          "",
+          "Orb of Transmutation",
+          "Tenebrous Amulet unresolved layout"
+        ],
+        [
+          "",
+          "Orb of Transmutation",
+          "Tenebrous Ring unresolved layout"
+        ],
+        [
+          "",
+          "Regal Orb",
+          "Dusk Ring two prefixes into Rare"
+        ],
+        [
+          "",
+          "modifier origins",
+          "independent crafted and desecrated lines"
+        ]
+      ]
+    },
+    "inventory": {
+      "suite": "inventory",
+      "application_sha256": "4adb1871b53c2024cedc21b98d8c3b4e24d5355a70c1ce88db1864433119bdbf",
+      "before": 6231,
+      "after": 6231,
+      "counts": {
+        "pass": 6231
+      },
+      "added": []
+    },
+    "journey": {
+      "suite": "journey",
+      "application_sha256": "4adb1871b53c2024cedc21b98d8c3b4e24d5355a70c1ce88db1864433119bdbf",
+      "before": 43,
+      "after": 64,
+      "counts": {
+        "pass": 64
+      },
+      "added": [
+        "expire/export",
+        "expire/focus",
+        "expire/open",
+        "expire/visibility",
+        "malformed/affix",
+        "malformed/cost",
+        "malformed/dps",
+        "malformed/parse",
+        "malformed/prepare",
+        "malformed/quote",
+        "malformed/render",
+        "malformed/start",
+        "malformed/step",
+        "partial_dps",
+        "pending/action",
+        "pending/denomination",
+        "pending/item",
+        "pending/manual",
+        "pending/partial",
+        "pending/strategy",
+        "repeated"
+      ]
+    }
+  },
+  "browsers": {
+    "windows-edge": {
+      "environment": {
+        "candidate": "feee07a2bc3563a87f614c3e2b38f03fde857f9b",
+        "channel": "msedge",
+        "engine": "chromium",
+        "browser": "159.0.4402.55",
+        "os": "Windows",
+        "python": "3.13.17",
+        "playwright": "1.60.0",
+        "axe": "4.14.0",
+        "emulated": true,
+        "prices": "synthetic",
+        "tested": "2026-12-15T23:29:51.040956+00:00"
+      },
+      "passed": 64,
+      "scans": 24
+    },
+    "windows-chrome": {
+      "environment": {
+        "candidate": "feee07a2bc3563a87f614c3e2b38f03fde857f9b",
+        "channel": "chrome",
+        "engine": "chromium",
+        "browser": "159.0.8154.59",
+        "os": "Windows",
+        "python": "3.13.17",
+        "playwright": "1.60.0",
+        "axe": "4.14.0",
+        "emulated": true,
+        "prices": "synthetic",
+        "tested": "2026-12-15T23:30:29.377435+00:00"
+      },
+      "passed": 64,
+      "scans": 24
+    },
+    "windows-firefox": {
+      "environment": {
+        "candidate": "feee07a2bc3563a87f614c3e2b38f03fde857f9b",
+        "channel": "firefox",
+        "engine": "firefox",
+        "browser": "159.0",
+        "os": "Windows",
+        "python": "3.13.17",
+        "playwright": "1.65.1",
+        "axe": "not run",
+        "emulated": true,
+        "prices": "synthetic",
+        "tested": "2026-12-15T23:30:29.670015+00:00"
+      },
+      "passed": 9,
+      "scans": 0
+    },
+    "windows-webkit": {
+      "environment": {
+        "candidate": "feee07a2bc3563a87f614c3e2b38f03fde857f9b",
+        "channel": "webkit",
+        "engine": "webkit",
+        "browser": "27.2",
+        "os": "Windows",
+        "python": "3.13.17",
+        "playwright": "1.65.1",
+        "axe": "not run",
+        "emulated": true,
+        "prices": "synthetic",
+        "tested": "2026-12-15T23:31:08.599171+00:00"
+      },
+      "passed": 9,
+      "scans": 0
+    },
+    "linux-chrome": {
+      "environment": {
+        "candidate": "23b18acb2211ca6aa6e136b54fe5997895e85c1d",
+        "channel": "chrome",
+        "engine": "chromium",
+        "browser": "158.0.8127.88",
+        "os": "Linux",
+        "python": "3.11.18",
+        "playwright": "1.60.0",
+        "axe": "4.14.0",
+        "emulated": true,
+        "prices": "synthetic",
+        "tested": "2026-12-15T23:30:14.974551+00:00"
+      },
+      "passed": 64,
+      "scans": 24
+    }
+  },
+  "mutants": [
+    "mutation/ceiling",
+    "mutation/side",
+    "mutation/mass"
+  ],
+  "before": 11799,
+  "after": 11832
+}

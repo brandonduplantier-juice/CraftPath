@@ -1,0 +1,207 @@
+"""Versioned operations for exact item states. Evidence and boundaries in MECHANICS.md."""
+from dataclasses import dataclass, replace
+
+from catalog import bases, pool, table
+from item_state import ItemState, RolledAffix, magic_restriction
+
+PATCH = "1.0.0b Hotfix 2"
+FLOORS = {
+    "Transmutation": (44, 70), "Augmentation": (44, 70),
+    "Regal": (35, 50), "Exalted": (35, 50),
+    "Chaos": (35, 50), "Forgemark": (35, 50),
+}
+UPGRADES = {
+    "Transmutation": ("Normal", "Magic"), "Augmentation": ("Magic", "Magic"),
+    "Regal": ("Magic", "Rare"), "Exalted": ("Rare", "Rare"), "Chaos": ("Rare", "Rare"),
+}
+ORB = {}
+for family in UPGRADES:
+    name = "Orb of " + family if family in ("Transmutation", "Augmentation") else family + " Orb"
+    for prefix, floor in zip(("", "Greater ", "Perfect "), (0, *FLOORS[family])):
+        ORB[prefix + name] = (family, floor)
+
+IRON = ("Crimson Iron", "Sanguine Iron", "Sovereign Iron")
+HIDE = ("Scarlet Hide", "Incurable Hide", "Undying Hide")
+GOLD = ("Vermilion Gold", "Auric Gold", "Eternal Gold")
+# GGG's Full Release page exposes these limits in the item tooltips under
+# "Reforge Your Items". A maximum ITEM level is separate from a minimum
+# MODIFIER level. Abbreviated currency descriptions omit the former.
+# Keep higher-tier materials reference-only until their full eligibility is
+# verified; a drop level or an omitted cap does not establish a usage rule.
+FORGEMARK_MAX_ITEM_LEVEL = {IRON[0]: 64, HIDE[0]: 64, GOLD[0]: 64}
+OMENS = {"Omen of " + hand + " " + kind: (family, side)
+         for hand, side in (("Sinistral", "Prefix"), ("Dextral", "Suffix"))
+         for kind, family in (("Coronation", "Regal"), ("Exaltation", "Exalted"),
+                              ("Erasure", "Chaos"), ("Annulment", "Annulment"))}
+UNSUPPORTED = {
+    "Flux": "One random modifier transforms. Compatible replacement sets and protections are unresolved.",
+    "Verisium": "Import the resulting Runeforged base. Conversion recipes are not modeled.",
+    "Celestial Alloy": "Martial effect is now critical chance. Alloy combinations are not verified.",
+    "Desecration": "Full slots risk random removal. Reveal and Omen interactions are unverified.",
+    "Upgrading Forgemark": "Acts 1 and 2 only, item level at most 35. Campaign context is unknown.",
+    "Bloodmark": "Exclusive Bloodforged pool unavailable.",
+    "Greater/Perfect Forgemark": "Full material usage restrictions are unverified. "
+        "Minimum modifier levels and drop levels do not establish item eligibility; execution is withheld.",
+}
+EXTRAS = ("Orb of Annulment", "Orb of Alchemy", "Divine Orb", "Fracturing Orb")
+
+
+def marks(cls):
+    if cls in ("Ring", "Amulet"):
+        return GOLD
+    if cls in ("Body Armour", "Boots", "Gloves", "Helmet", "Belt", "Focus",
+               "Buckler", "CrestShield", "TowerShield", "Targe"):
+        return HIDE
+    return IRON
+
+
+def methods(cls):
+    return [*ORB, *EXTRAS, *marks(cls), *OMENS,
+            *(e["name"] for e in table("essences_by_class").get(cls, [])
+              if e["mod"] and e["mod"] in table("essence_mods") and e["name"] not in ("Essence of Delirium", "Essence of Insanity",
+                                                "Essence of Hysteria", "Essence of Horror"))]
+
+
+def additions(state, floor=0, side=None):
+    """All legal ordinary rolls, including tiers that miss a goal."""
+    if not state.editable() or state.item_level < floor:
+        return ()
+    groups = state.filled_groups()
+    free = {"Prefix": state.open_pre(), "Suffix": state.open_suf()}
+    candidates = [m for m in pool(state.base_token).values() if m["level"] <= state.item_level
+                  and m["group"] not in groups and free[m["affix_type"]] > 0
+                  and (not side or m["affix_type"] == side)]
+    highest = {}
+    for row in candidates:
+        highest[row["group"]] = max(row["level"], highest.get(row["group"], 0))
+    return tuple(m for m in candidates if m["level"] >= min(floor, highest[m["group"]]))
+
+
+@dataclass(frozen=True)
+class Option:
+    currency: str
+    reason: str
+    rolls: tuple[dict, ...] = ()
+    at_risk: tuple[RolledAffix, ...] = ()
+    irreversible: bool = False
+    omen: str = ""
+    forced: bool = False
+    repeat: int = 1
+    uncertain: bool = False
+
+
+def candidates(item: ItemState):
+    """Enumerate actions without scoring them. Do not commit a random result."""
+    if not item.editable():
+        return
+    removable = tuple(a for a in item.affixes if not a.fractured)
+    for name, (family, floor) in ORB.items():
+        required, result = UPGRADES[family]
+        if required != item.rarity or floor > item.item_level:
+            continue
+        if result == "Magic" and magic_restriction(item.base_name):
+            continue
+        after = replace(item, rarity=result)
+        steering = [(None, "")] + [(side, omen) for omen, (kind, side) in OMENS.items() if kind == family]
+        for side, omen in steering:
+            if family == "Chaos":
+                risk = tuple(a for a in removable if not side or a.affix_type == side)
+                if not risk:
+                    continue
+                pools = [additions(item.without(a), floor) for a in risk]
+                if not all(pools):
+                    continue
+                rows = {m["mod_id"]: m for entries in pools for m in entries}
+                yield Option(name, "Remove one random eligible modifier, then roll a replacement. "
+                             "The pool shown is the union across removals.", tuple(rows.values()),
+                             risk, True, omen, uncertain=True)
+            else:
+                rows = additions(after, floor, side)
+                if rows:
+                    desc = f"Add one random {side.lower() if side else 'modifier'}."
+                    if result != required:
+                        desc += f" The item becomes {result}."
+                    if floor:
+                        desc += f" Level {floor} floor, with the last-tier exception."
+                    yield Option(name, desc, rows, omen=omen)
+    if item.rarity == "Normal" and not item.affixes and not (item.prefix_delta or item.suffix_delta):
+        yield Option("Orb of Alchemy", "Upgrade to Rare with four random modifiers. "
+                     "The pool shows first-roll eligibility.", additions(replace(item, rarity="Rare")),
+                     irreversible=True, repeat=4, uncertain=True)
+    if removable and any("(" in t for a in removable for t in pool(item.base_token).get(a.mod_id, {}).get("text", [])):
+        yield Option("Divine Orb", "Reroll numeric values within their tiers. Good rolls can decrease.",
+                     at_risk=removable, irreversible=True, uncertain=True)
+    if removable:
+        for omen, side in [("", None)] + [(o, s) for o, (f, s) in OMENS.items() if f == "Annulment"]:
+            risk = tuple(a for a in removable if not side or a.affix_type == side)
+            if risk:
+                yield Option("Orb of Annulment", "Remove one eligible modifier. Adding a new one costs extra.",
+                             at_risk=risk, irreversible=True, omen=omen)
+    if item.rarity == "Rare" and not any(a.fractured for a in item.affixes):
+        eligible = tuple(a for a in removable if not a.desecrated)
+        if len(eligible) >= 4:
+            yield Option("Fracturing Orb", "Permanently lock one eligible modifier at random.",
+                         at_risk=eligible, irreversible=True, uncertain=True)
+        for target in eligible:
+            if target.crafted:
+                continue
+            for mark, floor in zip(marks(item.item_class), (0, *FLOORS["Forgemark"])):
+                maximum = FORGEMARK_MAX_ITEM_LEVEL.get(mark)
+                if maximum is None or item.item_level > maximum:
+                    continue
+                rows = additions(item.without(target), floor)
+                if rows:
+                    yield Option(mark, f"Select only “{target.line}”. Apply the mark, then use Varric’s Reforging Bench. "
+                                 "The new random modifier becomes permanently fractured. "
+                                 "Ordinary pool shown for reference. No guaranteed replacement.",
+                                 rows, (target,), True, uncertain=True)
+    if not item.has_crafted():
+        ordinary = pool(item.base_token)
+        for entry in table("essences_by_class").get(item.item_class, []):
+            name, mid = entry["name"], entry["mod"]
+            row = ordinary.get(mid) or table("essence_mods").get(mid)
+            if not row or max(entry["lvl"], row["level"]) > item.item_level:
+                continue
+            if row["group"] in item.filled_groups() or "Display" in mid:
+                continue
+            breach = name == "Essence of the Breach"
+            special = name.startswith("Perfect ") or breach
+            if name not in methods(item.item_class) or (entry["lvl"] == 1 and not breach):
+                continue
+            if special:
+                if item.rarity != "Rare" or not removable or (breach and len(removable) < len(item.affixes)):
+                    continue
+                outcomes = [item.without(a) for a in removable]
+            elif item.rarity == "Magic" and mid in ordinary:
+                outcomes = [replace(item, rarity="Rare")]
+            else:
+                continue
+            forced = RolledAffix.from_row(row, crafted=True, fractured=breach)
+            if not all(s.can_add(forced) for s in outcomes):
+                continue
+            for s in outcomes:
+                s.with_added(forced)  # validate every branch before exposing this action
+            yield Option(name, ("Remove one random modifier and add " if special else
+                                "Upgrade Magic to Rare and add ") + " / ".join(row["text"]) +
+                         (" as a fractured crafted modifier." if breach else " as a crafted modifier."),
+                         (row,), removable if special else (), special, forced=True)
+
+
+def utility(item):
+    """Separate non-affix operations. Never infer a rune or a quality roll."""
+    if not item.editable():
+        return []
+    base = bases()[item.base_name]
+    result = []
+    caster = item.item_class in ("Wand", "Staff", "Sceptre")
+    if item.quality < 20 and "quality" in base:
+        if caster:
+            result.append("Arcanist's Etcher")
+        elif "weapon" in base:
+            result.append("Blacksmith's Whetstone")
+        elif "armour" in base:
+            result.append("Armourer's Scrap")
+    if not item.sockets and not item.runes and base.get("socketLimit", 0) and (
+            "armour" in base or "weapon" in base or item.item_class in ("Wand", "Staff")):
+        result.append("Artificer's Orb")
+    return result

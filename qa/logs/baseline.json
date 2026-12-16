@@ -1,0 +1,77 @@
+{
+  "environment": {
+    "command": [
+      "python",
+      "-c",
+      "import platform,sys; print(platform.platform(),platform.machine(),sys.version)"
+    ],
+    "rc": 0,
+    "elapsed_s": 0.27
+  },
+  "compile": {
+    "command": [
+      "python",
+      "-c",
+      "import pathlib,subprocess; files=[pathlib.Path(p) for p in subprocess.check_output([\"git\",\"ls-files\",\"-z\",\"*.py\"]).decode().split(chr(0)) if p]; assert files; [compile(p.read_bytes(),str(p),\"exec\") for p in files];print(\"Compiled\",len(files),\"files\")"
+    ],
+    "rc": 0,
+    "elapsed_s": 0.82
+  },
+  "pip": {
+    "command": [
+      "python",
+      "-m",
+      "pip",
+      "check"
+    ],
+    "rc": 0,
+    "elapsed_s": 0.86
+  },
+  "unit": {
+    "command": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-v"
+    ],
+    "rc": 0,
+    "elapsed_s": 1.82
+  },
+  "bounded": {
+    "command": [
+      "python",
+      "test_crafts.py",
+      "1"
+    ],
+    "rc": 0,
+    "elapsed_s": 1.24
+  },
+  "full": {
+    "command": [
+      "python",
+      "test_crafts.py"
+    ],
+    "rc": 0,
+    "elapsed_s": 3.98
+  },
+  "data": {
+    "command": [
+      "python",
+      "build_pools.py",
+      "--check",
+      "--compare-ref",
+      "113e9d2070eb41be56647fdaad7da322c04c585c"
+    ],
+    "rc": 0,
+    "elapsed_s": 12.55
+  },
+  "browser": {
+    "command": [
+      "python",
+      "browser_acceptance.py"
+    ],
+    "rc": 0,
+    "elapsed_s": 12.65
+  }
+}

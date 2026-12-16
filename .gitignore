@@ -15,3 +15,5 @@ dist/
 
 # Local development artifacts
 .pytest_cache/
+/qa-runs/
+/audit-output/

@@ -1,0 +1,6 @@
+{'x': 359.90625, 'y': 269.5, 'scale': 2, 'visible': True, 'w': 720, 'h': 480}
+PASS pointer
+msedge exit 0
+{'x': 359.90625, 'y': 269.5, 'scale': 2, 'visible': True, 'w': 720, 'h': 480}
+PASS pointer
+chrome exit 0

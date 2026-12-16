@@ -1,17 +1,7 @@
-"""
-wsgi.py; production entry point for Exile's Forge (free crafting optimizer).
-
-Run with a real WSGI server (not Flask's dev server) when hosting:
-    gunicorn wsgi:app
-
-For public hosting, set DEPLOY_MODE=public so market features (which need a
-user's own POESESSID) are hard-disabled server-side. The crafting optimizer -
-solver, odds, costs, desecration/putrefaction modeling; stays fully available.
-"""
+"""Public WSGI entry point. Never accept in-game sessions on a shared host."""
 import os
-# Default a hosted instance to public mode unless explicitly overridden.
-os.environ.setdefault("DEPLOY_MODE", "public")
-os.environ.setdefault("MARKET_ACCESS_MODE", "off")
+os.environ["DEPLOY_MODE"] = "public"
+os.environ["MARKET_ACCESS_MODE"] = "off"
 
 from app import app  # noqa: E402
 
