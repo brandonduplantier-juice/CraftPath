@@ -35,7 +35,8 @@ def api(check):
         ("market", None, 200, "league quotes stale retrieved_at"),
         ("data-summary", None, 403, "error"), ("set-session", {"poesessid": marker}, 403, "error"),
         ("price-check/bow", {}, 503, "error"), ("profit-scan/quiver", None, 503, "error"),
-        ("profit-putrefaction/bow", None, 503, "error"), ("build-guides", None, 422, "error"),
+        ("profit-putrefaction/bow", None, 503, "error"),
+        ("build-guides", None, 200, "status executable recipes current_templates"),
         ("parse-item", {"text": QUIVER}, 200, "matched safe warnings open_suffixes"),
         ("plan", DEMON, 200, "remaining quotes steps strategies warnings blocked provenance"),
         ("solve", LAB, 200, "restricted weights_source expected_cost distribution"),
@@ -49,6 +50,11 @@ def api(check):
         valid &= all(token not in r.text for token in (marker, "Traceback (", "SENTRY_DSN", "DATABASE_URL"))
         if path == "config":
             valid &= data["edition"] == "online" and not (data["market_live"] or data["market_available"])
+        if path == "build-guides":
+            valid &= (data["status"] == "historical" and data["executable"] is False
+                      and len(data["recipes"]) == 39 and len(data["current_templates"]) == 63
+                      and all(r["status"] == "historical" and r["executable"] is False
+                              and r["cost_status"] == "historical_estimate" for r in data["recipes"]))
         if body is LAB:
             valid &= data["restricted"] and data["weights_source"] == "assumed_uniform"
         if status >= 400:

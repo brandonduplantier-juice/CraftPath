@@ -7,16 +7,24 @@
   <title>CraftPath · Path of Exile 2 crafting planner</title>
   <link rel="icon" href="/static/workspace.crest.svg">
   <link rel="stylesheet" href="/static/workspace.css">
+  <link rel="stylesheet" href="/static/library.css">
   <script src="/static/workspace.js" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#stage">Skip to workspace</a>
   <header>
     <div class="wrap top">
-      <div class="brand"><img src="/static/workspace.crest.svg" alt="" width="42" height="48">Craft<span>Path</span></div>
+      <a class="brand" href="/" aria-label="CraftPath home"><img src="/static/workspace.crest.svg" alt="" width="42" height="48">Craft<span>Path</span></a>
       <div class="league" id="league"></div>
       <nav id="tools" aria-label="Tools"></nav>
     </div>
+    <nav class="wrap site-nav" id="site-nav" aria-label="Main navigation">
+      <a href="/" aria-current="page">Planner</a>
+      <a href="/equipment" target="_blank" rel="noopener">Equipment &amp; modifiers</a>
+      <a href="/guides" target="_blank" rel="noopener">Guides</a>
+      <a href="/methods" target="_blank" rel="noopener">Methods &amp; materials</a>
+      <a href="/lab" target="_blank" rel="noopener">Probability lab</a>
+    </nav>
   </header>
   <main class="wrap">
     <nav aria-label="Plan progress"><ol id="progress"></ol></nav>
@@ -35,7 +43,8 @@
       <div id="sources"></div>
       <div class="fine">
         <span>CraftPath for Path of Exile 2 · Independent of Grinding Gear Games</span>
-        <a href="/legacy" target="_blank" rel="noopener">Probability lab ↗</a>
+        <a href="/guides" target="_blank" rel="noopener">Crafting guides ↗</a>
+        <a href="/methods" target="_blank" rel="noopener">Methods and materials ↗</a>
         <a href="https://ko-fi.com/juice6121" target="_blank" rel="noopener">Support CraftPath ↗</a>
       </div>
     </div>

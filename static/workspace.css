@@ -21,7 +21,8 @@
   --pad: clamp(1rem, 2vw, 1.75rem);
 }
 * { box-sizing:border-box }
-[hidden], :is(#status,#error,#dialog-error,#dialog-status,#targets,#results):empty { display:none }
+[hidden] { display:none !important }
+:is(#status,#error,#dialog-error,#dialog-status,#targets,#results):empty { display:none }
 html { min-width: 0; background:var(--ink) }
 body {
   margin:0; color:var(--text); font: .9375rem/1.5 var(--font);

@@ -31,7 +31,7 @@ class Guided(unittest.TestCase):
         p = quiver(finished_price=20)
         self.assertEqual(set(s["id"] for s in p["strategies"]), {"keep","buy","partial","scratch","modify","forge"})
         self.assertFalse(steps(p))
-        self.assertIn("+1 Projectile", " ".join(p["warnings"]))
+        self.assertIn("+1 to Level of all Projectile Skills", " ".join(p["warnings"]))
         self.assertIn("No seventh", " ".join(p["warnings"]))
         self.assertFalse(any("Exalted" in s["currency"] for s in steps(quiver(risk=True))))
         self.assertTrue(any("Projectile Skills" in line for s in steps(quiver(risk=True))

@@ -41,3 +41,16 @@ jobs:
         run: |
           python -m pip install "playwright==1.60.0"
           python browser_acceptance.py
+      - name: General-purpose feature parity on desktop, tablet and mobile
+        env:
+          CRAFTPATH_BROWSER: chrome
+          CRAFTPATH_GENERAL_SHOTS: qa-runs/general
+        run: python general_browser_acceptance.py
+      - name: Preserve general-purpose interface evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: general-purpose-interface
+          path: qa-runs/general/
+          if-no-files-found: warn
+          retention-days: 10

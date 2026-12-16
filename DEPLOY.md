@@ -11,17 +11,19 @@
 
 ## Migration
 
-Deploy code, static files, templates and schema 2 data from the same commit. No database migration or new secrets are required. Restart workers and reload old browser tabs after exporting any plans. Bundled quotes are ignored. Each worker refreshes on request.
+Deploy code, static files, templates and schema 2 data from the same commit. No database migration or new secrets are required. Restart workers and reload old browser tabs after exporting any plans. Unversioned bundled quotes are ignored. A validated versioned exchange snapshot can be shared by workers and `python prices.py`; it retains its original expiry. `CRAFTPATH_PRICE_CACHE` can select a writable shared path. A cache write failure preserves the in-memory observation and reports that it was not shared.
 
-Move pasted-item clients to `/api/parse-item` and `/api/plan`. Anonymous junk counts are rejected. POST requests require JSON. The solver requires explicit model consent. The 0.5 recipes, reveal estimates and unsupported profit scans are gated off. Prior plans do not import automatically. Rebuild desktop separately after packaging verification. The older release binary does not contain this web update.
+Move pasted-item clients to `/api/parse-item` and `/api/plan`. Anonymous junk counts are rejected. POST requests require JSON. The solver requires explicit model consent and validates exact owned-item state. The 0.5 guide corpus is available again as historical reference through `/api/build-guides` and `/guides`; its prices and steps are not current executable advice. Current goal templates and reference catalogs are exposed through `/api/library`. Unverified reveal estimates and profit scans remain withheld. Prior plans do not import automatically. Rebuild desktop separately after packaging verification. The older release binary does not contain this web update.
 
 ## After approval only
 
 Merge through GitHub. Watch the existing Render automatic deploy and confirm the deployed SHA matches the merge. If auto-deploy has been disabled, confirm the intended commit before using the existing service's manual deploy control. Avoid duplicate builds. Check [the hosted application](https://craftpath.onrender.com).
 
-- Verify `/`, `/legacy` and `/api/workspace` return 200. Check assets, patch, league and revision.
+- Verify `/`, `/equipment`, `/guides`, `/methods`, `/lab`, `/legacy`, `/api/workspace` and `/api/library` return 200. Check navigation, assets, patch, league and revision.
 - Verify `/api/config` reports online mode with authenticated market off. POST empty JSON objects to `/api/set-session` and `/api/price-check/bow` and expect 403 and 503. Never use a real session.
-- Import both samples. Verify zero slots on Demon Needle and no removal under default protection. Compare a partial Primed Quiver, paste a synthetic result, check spending and export. Verify the bow DPS display.
+- Follow non-bow templates into the planner, including armour, a ring, a caster weapon and an offhand. Verify that each retains its own base and goals. Open ordinary and desecrated modifiers, class/slot/budget guides and method/material references. Confirm archived guides are labeled historical and unavailable bases are not offered as executable crafts.
+- Import the regression samples. Verify zero slots on Demon Needle and no removal under default protection. Compare a partial item, paste a synthetic result, check spending and export. Verify complete and partial weapon DPS handling.
+- Run a fresh probability scenario and an owned-item scenario. Check model consent, starting state, selected goals, failed-roll branches and search-scope disclosure. A conditional estimate is not a verified in-game price or probability.
 - Refresh currency once. Confirm missing rates remain unavailable. Review errors, response times and worker memory without recording clipboard data.
 
 ## Roll back

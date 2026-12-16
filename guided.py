@@ -225,8 +225,6 @@ def plan_item(body):
                 blocked.add(mark + " is withheld until its full usage restrictions are verified.")
             elif state.item_level > maximum:
                 blocked.add(f"{mark} supports item level {maximum} or below; this item is level {state.item_level}.")
-    if state and any(a.mod_id == "GlobalProjectileSkillGemLevel1" and not a.fractured for a in state.affixes):
-        warnings.append("Protect +1 Projectile Skills. Random removal can lose this valuable suffix.")
     if state and state.has_crafted():
         blocked.add("A crafted modifier already occupies the crafted slot.")
     if not state:
@@ -238,6 +236,13 @@ def plan_item(body):
         if not (protected | supplied) <= present or protected & supplied:
             raise ValueError("Review protected and sacrificial modifiers.")
         protected |= present - supplied
+        required_lines = [a.line for a in state.affixes if not a.fractured
+                          and a.mod_id in protected and a.group in goals
+                          and goals[a.group]["status"] == "required"
+                          and a.mod_id in goals[a.group]["eligible"]]
+        if required_lines:
+            warnings.append("Random removal can lose required modifiers if you allow protected losses: "
+                            + "; ".join(required_lines) + ".")
     finished, partial, blank = (amount(body.get(k + "_price"), k + " price")
                                 for k in ("finished", "partial", "base"))
     def add(key, title, detail, cost, status):
@@ -248,8 +253,7 @@ def plan_item(body):
     add("buy", "Buy finished", f"Verify every required tier on {target} before paying. "
         "An asking price does not establish a sale.", finished,
         "Enter asking price" if finished is None else "Within budget")
-    partial_hint = ("Look for +1 Projectile Skills and 14–16% attack speed with open prefixes."
-                    if token == "quiver" else "Look for the hardest required rolls with open slots.")
+    partial_hint = "Look for the hardest required rolls with open slots for your remaining goals."
     partial_item = None
     partial_status = "Paste partial item"
     if body.get("partial_text"):
@@ -336,8 +340,8 @@ def plan_item(body):
         summary = "A guaranteed modifier is available. Check the cost and roll range."
     else:
         summary = "Compare the next action with a verified asking price."
-    if token == "bow":
-        warnings.append("Weapon DPS uses displayed properties. Ice Shot and Snipe character damage can differ.")
+    if item["dps"] is not None:
+        warnings.append("Weapon DPS uses displayed properties. Skill effects and character damage require a separate build calculation.")
     if any(s["conditional"] for s in steps):
         warnings.append("Unpriced steps require a cost check before spending. No completion price is known.")
     # Keep JSON numbers at the boundary. Arithmetic above uses integer counts or exact decimals.
