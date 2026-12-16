@@ -1,5 +1,6 @@
 // CraftPath guided planner. All item and plan decisions come from the server.
 // Keep pasted text, overrides and history in this tab's memory only.
+import {families, familyFor, equipmentIcon, tradeUrl, libraryNav, tierFloorAllows} from './ui-common.js';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
@@ -31,7 +32,7 @@ const stages = ['Item', 'Goal', 'Constraints', 'Plan', 'Execute'];
 const units = {'Divine Orb': 'Div', 'Exalted Orb': 'Ex', 'Chaos Orb': 'Chaos'};
 function fresh() {
   return {
-    step: 0, mode: 'paste', entry: {text: ''}, base: 'Primed Quiver', level: 82,
+    step: 0, mode: 'paste', entry: {text: ''}, base: '', family: '', pool: '', level: 82,
     item: null, mods: [], goals: [], search: '', side: '', protected: [], history: [],
     config: {budget: 100, unit: 'Divine Orb', spent: 0, overrides: {}, experimental: false, risk: false},
     plan: null, strategy: '', actionIndex: 0, result: '', paid: ''
@@ -39,6 +40,7 @@ function fresh() {
 }
 let state = fresh();
 let data;
+let library = {templates:[]};
 let market = {prices: {}};
 let task;
 const modal = $('#modal');
@@ -62,7 +64,8 @@ const amountError = 'Use an amount from 0 to 10,000,000 with at most 8 decimal p
 const money = (n, unit = state.config.unit) => n == null ? 'Unknown' :
   Number(n).toLocaleString('en-US', {maximumFractionDigits: 8}) + ' ' + units[unit];
 const mod = id => state.mods.find(m => m.id === id);
-const tradeLink = () => `<a href="https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(data.league)}" target="_blank" rel="noopener">Search trade ↗</a>`;
+const tradeLink = (base = state.item?.base_name || state.base, level = state.item?.item_level || state.level, rarity = '') =>
+  `<a href="${esc(tradeUrl(data.league,base,level,rarity))}" target="_blank" rel="noopener">Search ${base ? esc(base) + ' on ' : ''}trade ↗</a>`;
 const TTL = 900000;
 const expired = stamp => stamp && !(Date.now() - Date.parse(stamp) < TTL && Date.now() >= Date.parse(stamp));
 const staleMarket = () => market.stale || expired(market.retrieved_at);
@@ -250,10 +253,36 @@ function go(step, next = state) {
   state = next;
 }
 const title = (text, info = '') => `<div class="heading"><h1 tabindex="-1">${text}</h1>${info}</div>`;
+function classOptions() {
+  const seen = new Map();
+  for (const b of data.bases) if (!state.family || familyFor(b.token) === state.family) seen.set(b.token,b.class_name);
+  return [...seen].sort((a,b) => a[1].localeCompare(b[1]));
+}
+function baseChoices() {
+  return data.bases.filter(b => (!state.family || familyFor(b.token) === state.family) && (!state.pool || b.token === state.pool));
+}
+function syncBaseChoice() {
+  const base = data.bases.find(b => b.name === state.base);
+  if (base) { state.family = familyFor(base.token); state.pool = base.token; }
+}
+function exampleTemplates() {
+  const picks = [
+    library.templates.find(t => t.family === 'armour'),
+    library.templates.find(t => t.family === 'jewellery'),
+    library.templates.find(t => /wand|staff/.test(t.token) && !/quarterstaff/.test(t.token)),
+    library.templates.find(t => t.family === 'offhands' && t.token !== 'quiver')
+  ];
+  return picks.filter(Boolean);
+}
 function startView() {
   const mode = state.mode;
   const paste = mode === 'paste';
   return title('Start your craft') + `
+    <p class="library-note">Plan weapons, armour, jewellery and offhands. Choose a base, improve an item you own, or compare a purchase with crafting.</p>
+    <div class="family-grid" aria-label="Equipment families">
+      ${families.map(f => `<button type="button" class="family-card" data-action="family" data-id="${f.id}" aria-pressed="${!paste && state.family === f.id}">
+        ${equipmentIcon(f.id)}<span><strong>${f.label}</strong><small>${f.description}</small></span></button>`).join('')}
+    </div>
     <div class="split">
       <form id="start" class="panel">
         <div class="modes" role="group" aria-label="Starting point">
@@ -268,24 +297,32 @@ function startView() {
           <div><h2>${mode === 'build' ? 'Choose a base' : 'Compare purchase and crafting costs'}</h2>
             <p>${mode === 'build' ? 'Start with a normal item. Its level determines which tiers can roll.' :
               'Pick the base you want. After setting your goal, add asking prices and paste a partial item to compare.'}</p></div>
+          <div class="catalogue-filters">
+            <label>Equipment family<select id="family" required>${option('','Choose a family',state.family)}${families.map(f => option(f.id,f.label,state.family)).join('')}</select></label>
+            <label>Item class<select id="pool" required>${option('','Choose an item class',state.pool)}${classOptions().map(([id,label]) => option(id,label,state.pool)).join('')}</select></label>
+          </div>
           <div class="pair">
             <label>Item base<input id="base" list="bases" autocomplete="off" required value="${esc(state.base)}"></label>
-            <datalist id="bases">${data.bases.map(b => option(b.name,b.class_name)).join('')}</datalist>
+            <datalist id="bases">${baseChoices().map(b => option(b.name,b.class_name)).join('')}</datalist>
             <label>Item level<input id="level" type="number" required min="1" max="100" value="${esc(state.level)}"></label>
           </div>
           <p id="implicit" role="status"></p>`}
-          <div class="bar">${paste ? btn('clear','Clear',null,'link') : tradeLink()}
+          <div class="bar">${paste ? btn('clear','Clear',null,'link') : tradeLink(undefined,undefined,'normal')}
             ${forward(paste ? 'Import item' : 'Choose goals')}</div>
         </div>
       </form>
-      <aside class="examples">
-        <h2>Try an example</h2>
-        <p>Explore an Ice Shot build with a ready-made goal.</p>
+      <aside class="examples compact-examples">
+        <h2>Start from a goal template</h2>
+        <p>Editable goals for different equipment. Choose your own tiers, budget and methods.</p>
+        ${exampleTemplates().map(t => `<button type="button" class="sample" data-action="template" data-id="${esc(t.id)}">
+          ${equipmentIcon(t.token)}<span><strong>${esc(t.title)}</strong>${esc(t.base_name)}</span>${icon('next')}</button>`).join('')}
+        <p><a href="/guides" target="_blank" rel="noopener">Browse all equipment templates and guides ↗</a></p>
+        <h3>Worked item examples</h3>
         ${[['quiver','Ice Shot quiver','Make room for attack speed'],['bow','Physical bow','Balance physical and cold damage']].map(([key, label, sub]) =>
           `<button class="sample" data-action="sample" data-key="${key}">
             <img alt="" src="/static/workspace.${key}.svg" width="100" height="100">
             <span><strong>${label}</strong>${sub}</span>${icon('next')}</button>`).join('')}
-        <p class="hint">${icon('guard')} Examples use a 100 Divine budget. You can adjust it before planning.</p>
+        <p class="hint">${icon('guard')} Example amounts are editable inputs, not current prices.</p>
       </aside>
     </div>`;
 }
@@ -316,6 +353,11 @@ async function loadItem(entry, sample) {
   state.lost = [];
   invalidatePlan();
   state.mods = mods;
+  state.poolInfo = pool;
+  state.methodFilter = '';
+  state.base = item.base_name;
+  state.level = item.item_level;
+  syncBaseChoice();
   state.protected = item.matched.filter(a => !same || state.protected.includes(a.mod_id) ||
     !state.lastIds?.includes(a.mod_id)).map(a => a.mod_id);
   state.lastIds = item.matched.map(a => a.mod_id);
@@ -347,7 +389,7 @@ function itemView(edit = false, it = state.item, session = state) {
   }
   return `<aside class="panel item">
     <div class="item-head">
-      ${['bow','quiver'].includes(token) ? `<img alt="" src="/static/workspace.${token}.svg" width="80" height="80">` : ''}
+      ${['bow','quiver'].includes(token) ? `<img alt="" src="/static/workspace.${token}.svg" width="80" height="80">` : equipmentIcon(token)}
       <div><small>${esc(it.rarity)} · Item level ${esc(it.item_level)}${it.corrupted ? ' · Corrupted' : ''}</small>
         <h2>${esc(it.name || it.base_name)}</h2>
         ${it.name && it.name !== it.base_name ? esc(it.base_name) : ''}
@@ -364,6 +406,7 @@ function itemView(edit = false, it = state.item, session = state) {
         ${dps.total == null ? 'Total unavailable' : esc(dps.total) + ' total'} · ${esc(dps.aps)} attacks/s</div>` :
         token === 'bow' ? '<p>Weapon DPS unavailable. Check the displayed weapon properties.</p>' : ''}
       ${edit && it.matched.length ? '<p>Keep protection on for valuable modifiers. Uncheck one to allow its removal.</p>' : ''}
+      <div class="context-links"><a href="/equipment?pool=${encodeURIComponent(token)}&base=${encodeURIComponent(it.base_name)}&level=${it.item_level}" target="_blank" rel="noopener">Browse this item's modifiers ↗</a><a href="/methods?pool=${encodeURIComponent(token)}" target="_blank" rel="noopener">Methods and materials ↗</a></div>
       ${['Prefix','Suffix'].map(side => `
         <div class="${side}"><h3>${side}es <small>${it.safe ? esc(side === 'Prefix' ? it.open_prefixes : it.open_suffixes) + ' open' : 'Check slots'}</small></h3>
           ${it.matched.filter(a => a.affix_type === side).map(affix).join('') || '<p>None</p>'}
@@ -380,17 +423,20 @@ const groupName = m => esc(m.group.replace(/([a-z])([A-Z])/g,'$1 $2'));
 const modInfo = m => `<small>${esc(m.type)} · ${m.tier != null ? 'T' + esc(m.tier) + ' · ' : ''}ilvl ${esc(m.level)} · ${groupName(m)}</small>`;
 function goalView() {
   const token = state.item.used_base;
+  const currentTemplate = library.templates.find(t => t.token === token);
   return title('Set your crafting goal') + `
     <div class="split">
       <form id="goal" class="panel body stack">
         <div class="bar"><h2>Target modifiers</h2>
-        ${data.presets[token]?.length ? btn('preset', token === 'bow' ? 'Physical bow preset' : 'Ice Shot preset','plus') : ''}</div>
+        ${data.presets[token]?.length ? btn('preset', token === 'bow' ? 'Physical bow preset' : 'Ice Shot preset','plus') : currentTemplate ? btn('template-goal','Suggested goals','plus') : ''}</div>
         <p>Pick the weakest tier you would accept. T1 is strongest. Select at least one required modifier.</p>
         <div id="targets"></div>
         <div class="pair">
-          <label>Find a modifier<input id="search" type="search" placeholder="Attack speed, cold damage…" value="${esc(state.search)}"></label>
+          <label>Find a modifier<input id="search" type="search" placeholder="Life, resistance, damage, cast speed…" value="${esc(state.search)}"></label>
           <label>Side<select id="side">${['','Prefix','Suffix'].map(t => option(t,t || 'Both',state.side)).join('')}</select></label>
         </div>
+        <label>Show method-compatible goals<select id="method-filter">${option('','All ordinary modifiers',state.methodFilter)}${option('essence','Reachable by a supported Essence',state.methodFilter)}${option('greater','Within Greater Exalted tier floor',state.methodFilter)}${option('perfect','Within Perfect Exalted tier floor',state.methodFilter)}</select></label>
+        <p class="library-note">This filters eligible modifiers, not guaranteed outcomes. <a href="/equipment?pool=${encodeURIComponent(token)}&tab=desecrated" target="_blank" rel="noopener">Explore desecrated modifiers ↗</a></p>
         <div class="bar"><div id="found" role="status"></div><a class="skip" href="#continue">Skip modifier list</a></div>
         <div id="results" tabindex="0" role="region" aria-label="Matching modifiers"></div>
         <div class="bar" id="continue" tabindex="-1">${btn('edit','Item','back','link')}${forward('Set constraints')}</div>
@@ -424,7 +470,9 @@ function conflict(m) {
 }
 function filterMods() {
   const terms = state.search.toLowerCase().split(/\s+/);
+  const floor = state.methodFilter === 'greater' ? state.poolInfo?.tier_floor?.Exalted?.[0] : state.methodFilter === 'perfect' ? state.poolInfo?.tier_floor?.Exalted?.[1] : null;
   const results = state.mods.filter(m => (!state.side || m.type === state.side) &&
+    (state.methodFilter !== 'essence' || m.essence_ok) && tierFloorAllows(m,state.mods,state.item.item_level,floor) &&
     terms.every(t => (m.text + ' ' + m.group + ' t' + m.tier).toLowerCase().includes(t)));
   $('#found').textContent = results.length ? results.length + ' matches' : 'No matching modifiers. Try a shorter search or both sides.';
   $('#results').innerHTML = results.map(m => {
@@ -472,6 +520,7 @@ function optionsView() {
           <div class="stack">
             <label class="guard risk"><input name="risk" type="checkbox"${checked(c.risk)}>Allow actions that could remove protected modifiers</label>
             <div class="bar"><b>Allowed currencies</b>${btn('all','Select all',null,'link')}${btn('none','Clear all',null,'link')}</div>
+            <div class="method-pills" aria-label="Method presets">${[['add','Add modifiers'],['essence','Essences'],['change','Reroll or remove']].map(([id,label]) => `<button type="button" data-action="method-group" data-id="${id}">${label}</button>`).join('')}<a href="/methods?pool=${encodeURIComponent(state.item.used_base)}" target="_blank" rel="noopener">Compare methods ↗</a></div>
             <div class="choices">${currencies().map(k => `<label class="guard"><input name="allowed" type="checkbox" value="${esc(k)}"${checked(!c.allowed || c.allowed.includes(k))}>${esc(k)}</label>`).join('')}</div>
           </div>
         </details>
@@ -819,12 +868,37 @@ function updateGoals(focusIndex) {
 function boot() {
   return run('Loading item data…', async () => {
     data = await api('workspace');
-    market = await api('market').catch(() => ({prices:{}, error:'Price data unavailable. Use manual overrides.'}));
+    [market,library] = await Promise.all([
+      api('market').catch(() => ({prices:{}, error:'Price data unavailable. Use manual overrides.'})),
+      api('library').catch(() => ({templates:[],error:'The guide catalogue is unavailable. You can still choose any supported base.'}))
+    ]);
     $('#league').textContent = data.league;
+    $('#site-nav').innerHTML = libraryNav('/',true);
+    const params = new URLSearchParams(location.search);
+    const template = library.templates.find(t => t.id === params.get('template'));
+    if (template) return loadTemplate(template);
+    const base = data.bases.find(b => b.name === params.get('base'));
+    if (base) {
+      const level = Math.max(1,Math.min(100,Number(params.get('level')) || 82));
+      await loadItem({base_name:base.name,item_level:level});
+      const wanted = (params.get('goals') || '').split(',').filter(Boolean);
+      for (const id of wanted) {
+        const m = mod(id);
+        if (m && !conflict(m) && state.goals.length < 6) state.goals.push({id,status:'required'});
+      }
+      updateGoals(0);
+      return;
+    }
     go(0);
+    if (library.error) notice(library.error);
   }).then(() => {
     if ($('#stage .loading')) $('#stage .loading').innerHTML = btn('retry','Try again','undo');
   });
+}
+async function loadTemplate(template) {
+  await loadItem({base_name:template.base_name,item_level:template.item_level});
+  state.goals = template.goals.filter(g => mod(g.id)?.level <= state.item.item_level).map(g => ({...g}));
+  updateGoals(0);
 }
 function confirmNew(start) {
   showDialog('Start a new craft?', `
@@ -868,6 +942,26 @@ const actions = {
     go(0);
     $(mode === 'paste' ? '#raw' : '#base').focus();
   },
+  family: ({id}) => {
+    state.mode = 'build';
+    state.family = id;
+    state.pool = state.base = '';
+    go(0);
+    $('#pool').focus();
+  },
+  template: ({id}) => {
+    const template = library.templates.find(t => t.id === id);
+    if (!template) return notice('This template is unavailable. Choose a base to create your own goal.');
+    const load = () => run('Loading equipment goal…', () => loadTemplate(template));
+    if (state.item) confirmNew(load); else load();
+  },
+  'template-goal': () => {
+    const template = library.templates.find(t => t.token === state.item.used_base);
+    if (!template) return;
+    state.goals = template.goals.filter(g => mod(g.id)?.level <= state.item.item_level).map(g => ({...g}));
+    updateGoals(0);
+    if (!state.goals.length) notice('Choose a lower tier for this item level.');
+  },
   sample: ({key}) => {
     const load = () => run('Importing example…', () => loadItem({text:data.examples[key]},key));
     if (state.item) confirmNew(load);
@@ -893,6 +987,11 @@ const actions = {
   },
   none: () => {
     document.querySelectorAll('[name=allowed]').forEach(el => el.checked = false);
+    readOptions();
+  },
+  'method-group': ({id}) => {
+    const pattern = id === 'essence' ? /Essence/ : id === 'add' ? /Transmutation|Augmentation|Regal|Exalted/ : /Chaos|Annulment|Divine|Iron|Hide|Gold/;
+    document.querySelectorAll('[name=allowed]').forEach(el => el.checked = pattern.test(el.value));
     readOptions();
   },
   partial: () => {
@@ -922,6 +1021,8 @@ modal.addEventListener('cancel', e => {
 });
 $('#cancel').addEventListener('click', actions.cancel);
 document.addEventListener('click', e => {
+  const currentNav = e.target.closest('#site-nav a[aria-current="page"], a.brand');
+  if (currentNav) { e.preventDefault(); if (!task && data && !state.item) go(0); return; }
   const button = e.target.closest('button[data-action]');
   if (button && (!task || button.dataset.action === 'cancel')) actions[button.dataset.action](button.dataset);
 });
@@ -931,10 +1032,20 @@ document.addEventListener('focusin', ({target:el}) => {
 document.addEventListener('input', ({target:el}) => {
   switch (el.id) {
     case 'raw': state.draft = el.value; break;
-    case 'base': state.base = el.value; previewBase(); break;
+    case 'family': state.family = el.value; state.pool = state.base = ''; go(0); $('#pool').focus(); break;
+    case 'pool': state.pool = el.value; state.base = ''; go(0); $('#base').focus(); break;
+    case 'base':
+      state.base = el.value;
+      syncBaseChoice();
+      if ($('#family')) $('#family').value = state.family;
+      if ($('#pool')) $('#pool').innerHTML = option('','Choose an item class',state.pool) + classOptions().map(([id,label]) => option(id,label,state.pool)).join('');
+      if ($('#bases')) $('#bases').innerHTML = baseChoices().map(b => option(b.name,b.class_name)).join('');
+      previewBase();
+      break;
     case 'level': state.level = el.value; break;
     case 'search': state.search = el.value; filterMods(); break;
     case 'side': state.side = el.value; filterMods(); break;
+    case 'method-filter': state.methodFilter = el.value; filterMods(); break;
     case 'action': enterExecution(state.strategy,Number(el.value)); $('#action').focus(); break;
     case 'performed': {
       // Completing an initially blank description is one edit, not a new

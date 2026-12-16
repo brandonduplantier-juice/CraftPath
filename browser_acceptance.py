@@ -119,6 +119,8 @@ def check(browser, origin, width):
     loc("[data-action=execute][data-id=scratch]").click()
     expect(loc("#stage")).to_contain_text("Orb of Transmutation")
     page.goto(origin + "/legacy")
+    loc("#class").select_option("quiver")
+    loc("#lab-base").select_option("Primed Quiver")
     loc("#targets-lab select").first.select_option("ProjectileSpeed5")
     loc('[name="White Base"]').fill("1")
     loc('[name="Orb of Transmutation"]').fill("0.1")

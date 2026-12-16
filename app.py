@@ -4,9 +4,6 @@ import json, os
 from decimal import Decimal, InvalidOperation
 from flask import Flask, jsonify, request, send_from_directory
 
-import solver as solver_mod
-from solver import Solver, State
-import math
 import threading
 import prices
 from catalog import table, pool
@@ -70,7 +67,7 @@ def security(response):
     response.headers["X-Frame-Options"] = "DENY"
     if request.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
-    if request.path in ("/", "/legacy"):
+    if request.path in ("/", "/legacy", "/lab", "/equipment", "/guides", "/methods"):
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; "
             "form-action 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'")
@@ -190,8 +187,16 @@ def index():
 
 
 @app.route("/legacy")
+@app.route("/lab")
 def sandbox():
     return send_from_directory(resource_path("templates"), "sandbox.html")
+
+
+@app.route("/equipment")
+@app.route("/guides")
+@app.route("/methods")
+def library_page():
+    return send_from_directory(resource_path("templates"), "library.html")
 
 
 @app.route("/api/bases")
@@ -209,6 +214,33 @@ def api_market():
 def workspace():
     from guided import workspace_data
     return jsonify(workspace_data())
+
+
+@app.route("/api/library")
+def api_library():
+    from crafting_library import library_data
+    return jsonify(library_data())
+
+
+@app.route("/api/library/references/<kind>")
+def api_library_reference(kind):
+    from crafting_library import reference_data
+    try:
+        return jsonify(reference_data(kind))
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 404
+
+
+@app.route("/api/library/trade")
+def api_library_trade():
+    from crafting_library import trade_url
+    try:
+        name = request.args.get("base_name", "")
+        level = int(request.args.get("item_level", "82"))
+        rarity = request.args.get("rarity", "normal") or None
+        return jsonify(url=trade_url(name, level, rarity))
+    except (TypeError, ValueError) as exc:
+        return jsonify(error=str(exc)), 400
 
 
 def _checked(fn, *, money_fields=()):
@@ -343,10 +375,19 @@ def api_prices():
     return jsonify(_prices())
 
 
-@app.route("/api/putrefaction/<base>")
 @app.route("/api/build-guides")
-def historical_guides(base=None):
-    return jsonify(status="unsupported", error="Archived 0.5 recipes cannot establish current outcomes."), 422
+def api_build_guides():
+    from crafting_library import historical_guides, current_templates
+    return jsonify(**historical_guides(), current_templates=current_templates())
+
+
+@app.route("/api/putrefaction/<base>")
+def putrefaction_reference(base):
+    if not _class_for_token(base):
+        return jsonify(error="Unknown equipment pool."), 404
+    return jsonify(status="unsupported", expected_cost=None,
+                   error="Current reveal and Putrefaction probabilities are not established.",
+                   reference_url="/methods?reference=desecrated", modifier_url="/api/desecrated/" + base), 422
 
 
 @app.route("/api/profit-scan/<base>")
@@ -490,94 +531,14 @@ def api_solve():
     if not _solver_slot.acquire(blocking=False):
         return jsonify(status="limited", error="Another solve is running. Retry shortly."), 429
     try:
-        return _checked(experiment, money_fields=("budget",))
+        return _checked(experiment, money_fields=("budget", "spent"))
     finally:
         _solver_slot.release()
 
 
-class Essence(SimpleNamespace):
-    def forced_mod(self, cls):
-        return self.mod
-
-
 def experiment(body):
-    if body.get("experimental") is not True:
-        return dict(status="unsupported", expected_cost=None,
-                    msg="Request experimental uniform weights explicitly or use the guided planner.")
-    base, ilvl = body["base"], body["item_level"]
-    info = next((b for b in table("bases_index") if b["token"] == base), None)
-    if not info or type(ilvl) is not int:
-        raise ValueError("Unknown pool or item level.")
-    if info.get("availability") == "unconfirmed":
-        return dict(status="unsupported", expected_cost=None,
-                    msg="Availability of this pool is unconfirmed in the current league.")
-    budget = prices.amount(body.get("budget"), "budget")
-    mods, _ = _load_mod_pool(base)
-    targets = []
-    for side in ("prefixes", "suffixes"):
-        ids = body.get(side, [])
-        if not isinstance(ids, list) or len(ids) > 3:
-            raise ValueError("Select up to three targets per side.")
-        for mid in ids:
-            if mid.startswith("AbyssMod"):
-                return dict(status="unsupported", expected_cost=None, msg="Unknown reveal weights.")
-            if mid not in pool(base) or pool(base)[mid]["affix_type"].lower() != side[:-2]:
-                raise ValueError("Target is not on that side of this equipment pool.")
-        targets.extend(ids)
-    if any(body.get(k) for k in ("have_prefixes", "have_suffixes", "junk_prefixes", "junk_suffixes", "text")):
-        raise ValueError("Use the guided planner for an existing item.")
-    if len(targets) > 3:
-        return dict(status="unsupported", not_viable_by_slamming=True,
-                    msg="The experimental search supports at most three targets.")
-    cls = info["class_name"]
-    # A supplied scenario must be reproducible independent of worker market state.
-    rates = prices.validated(body["prices"]) if "prices" in body else _prices()["prices"]
-    sv = Solver(mods, base, ilvl, targets, rates, item_class=cls,
-                essences=[Essence(**e) for e in _essences_by_class().get(cls, [])],
-                essence_prices=prices.validated(body.get("essence_prices", {})),
-                enabled_methods=body.get("methods"))
-    start = State(body.get("start_rarity", "Normal"), frozenset())
-    try:
-        values, policy = sv.solve(start)
-    except solver_mod.SearchLimit as exc:
-        return dict(status="limited", msg=str(exc))
-    total = values.get(start, math.inf)
-    if not math.isfinite(total):
-        return dict(status="unreachable", bricked=True, expected_cost=None,
-                    msg="No proper policy with these prices and limits. Include White Base for restarts.")
-    distribution = {}
-    steps, seen, current = [], set(), start
-    while current in policy and current not in seen and len(steps) < 16:
-        seen.add(current)
-        label = policy[current]
-        _, cost, outs = next(a for a in sv.actions(current) if a[0] == label)
-        def progress(ns):
-            return len(ns.secured - current.secured)
-        _, nxt = max(outs, key=lambda pair: (progress(pair[1]), -values.get(pair[1], math.inf)))
-        # Exact repeat-until-hit distribution only if every failure buys
-        # another fresh base under the selected policy.
-        if current == solver_mod.FRESH and len(targets) == 1 and sv.base_cost:
-            hit = math.fsum(p for p, ns in outs if sv.is_goal(ns))
-            if 0 < hit <= 1 and all(sv.is_goal(ns) or policy.get(ns) == solver_mod.RESTART for _, ns in outs):
-                first_cost = Decimal(str(cost))
-                cycle = first_cost + Decimal(str(sv.base_cost))
-                def percentile(q):
-                    attempts = 1 if hit == 1 else math.ceil(math.log1p(-q) / math.log1p(-hit))
-                    return float(first_cost + (attempts - 1) * cycle)
-                distribution = dict(median=percentile(.5), p90=percentile(.9), per_attempt=hit)
-                if budget is not None:
-                    n = 0 if first_cost > budget else 1 + int((budget - first_cost) // cycle)
-                    distribution["within_budget"] = (float(n > 0) if hit == 1 else
-                                                     -math.expm1(n * math.log1p(-hit)))
-        steps.append(dict(action=label, cost=cost,
-                          p=sum(p for p, ns in outs if progress(ns)),
-                          secures=[dict(mod=goal, group=sv.mods[goal].group) for goal in targets
-                                   if any(sv.mods[goal].group == sv.mods[mid].group
-                                          for mid in nxt.secured - current.secured)]))
-        current = nxt
-    return dict(status="ok", steps=steps, expected_cost=total, restricted=sv.restricted,
-                weights_source="assumed_uniform", unit=prices.EX, distribution=distribution,
-                msg="Experimental model. Example branch only. Initial base excluded.")
+    from scenario import solve_scenario
+    return solve_scenario(body, snapshot=None if "prices" in body else _prices())
 
 
 if __name__ == "__main__":

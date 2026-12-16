@@ -1,0 +1,81 @@
+.site-nav { display:flex; gap:.25rem 1.5rem; flex-wrap:wrap; padding:.5rem 0 .875rem }
+.site-nav a { color:var(--muted); text-decoration:none; padding:.45rem 0; border-bottom:2px solid transparent; font-size:.875rem }
+.site-nav a[aria-current=page] { color:var(--gold); border-color:var(--gold) }
+.site-nav a:hover { color:var(--pale) }
+a.brand { color:var(--text); text-decoration:none }
+.equipment-icon { width:2.75rem; height:2.75rem; flex:none; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; color:var(--gold) }
+.item-head>.equipment-icon { width:4rem; height:4rem }
+.page-intro { margin:2rem 0 1.5rem; max-width:54rem }
+.page-intro p { font-size:1rem; color:var(--muted); margin-top:.625rem }
+.eyebrow { text-transform:uppercase; letter-spacing:.1em; font-size:.75rem; color:var(--teal); font-weight:650 }
+.family-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; margin:1rem 0 }
+.family-card { display:flex; gap:.75rem; align-items:center; padding:1rem; text-align:left; border:1px solid var(--edge); background:var(--surface); text-decoration:none; color:var(--text); border-radius:var(--cut) }
+.family-card strong,.family-card small { display:block }
+.family-card small { color:var(--muted); font-size:.75rem; font-weight:400; margin-top:.2rem }
+.family-card[aria-pressed=true] { border-color:var(--gold); background:#30291f }
+.family-card:hover { border-color:var(--gold); color:var(--text); text-decoration:none }
+.family-card .equipment-icon { width:2rem; height:2rem }
+.catalogue-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem }
+.catalogue-filters label,.library-controls label { min-width:0 }
+.catalogue-filters select { width:100% }
+.catalogue-layout { display:grid; grid-template-columns:18rem minmax(0,1fr); gap:1.25rem; align-items:start }
+.library-sidebar { position:sticky; top:1rem }
+.library-sidebar a { display:block; margin-top:.5rem }
+.library-controls { display:flex; flex-wrap:wrap; align-items:end; gap:1rem }
+.library-controls>label { flex:1; min-width:min(100%,11rem) }
+.library-controls .guard { flex:0 0 auto; min-width:0 }
+.library-controls .guard input { width:auto }
+.library-tabs { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:.5rem }
+.library-tabs button[aria-pressed=true] { background:#30291f; color:var(--pale); border-color:var(--gold) }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:1rem }
+.guide-card { display:flex; flex-direction:column; gap:.75rem }
+.guide-card h2,.guide-card h3 { margin:0 }
+.guide-card>.bar { margin-top:auto }
+.guide-card .equipment-icon { width:2rem; height:2rem }
+.tag { display:inline-block; padding:.2rem .5rem; border:1px solid var(--line); border-radius:3px; color:var(--muted); font-size:.75rem; font-weight:500 }
+.tag.current { color:var(--teal); border-color:#416b64 }
+.tag.historical,.tag.restricted { color:var(--warn); border-color:#845b45 }
+.table-wrap { max-width:100%; overflow:auto; border:1px solid var(--line); border-radius:var(--cut) }
+.catalogue-table { width:100%; border-collapse:collapse; font-size:.875rem }
+.catalogue-table th { text-align:left; color:var(--gold); background:var(--raised); font-weight:600 }
+.catalogue-table th,.catalogue-table td { padding:.75rem; border-bottom:1px solid var(--line); vertical-align:top }
+.catalogue-table td small { display:block; color:var(--muted); margin-top:.25rem }
+.catalogue-table .side-cell { white-space:nowrap }
+.catalogue-table td:last-child { min-width:9rem }
+.mod-summary { display:flex; flex-wrap:wrap; gap:.75rem; font-size:.8125rem; color:var(--muted) }
+.library-empty { padding:2rem; text-align:center; color:var(--muted); background:var(--surface); border:1px solid var(--line) }
+.library-note { color:var(--muted); font-size:.875rem }
+.library-count { font: .8125rem var(--mono); color:var(--teal) }
+.reference-record { padding:1rem 0; border-top:1px solid var(--line) }
+.reference-record dl { display:grid; grid-template-columns:minmax(7rem,1fr) 3fr; gap:.375rem 1rem; margin:.75rem 0 0; font-size:.875rem }
+.reference-record dt { color:var(--muted) }
+.reference-record dd { margin:0; min-width:0; white-space:pre-wrap }
+.reference-record summary { font-size:.9375rem }
+.recipe-steps li { margin-block:.6rem }
+.context-links { display:flex; flex-wrap:wrap; gap:.5rem 1rem; font-size:.8125rem; margin-top:.75rem }
+.context-links a { padding:.25rem 0 }
+.compact-examples .sample { padding:.875rem; gap:.75rem; font-size:.8125rem }
+.compact-examples .sample::before { display:none }
+.compact-examples .sample strong { font-size:1rem; margin-bottom:.2rem }
+.compact-examples .sample .equipment-icon { width:2.25rem; height:2.25rem }
+.compact-examples .sample+.sample { margin-top:.625rem }
+.compact-examples details { margin-top:1rem }
+.compact-examples details .sample img { width:2.5rem; height:2.5rem }
+.method-pills { display:flex; flex-wrap:wrap; gap:.5rem; padding:.25rem 0 }
+.method-pills button { min-height:2.25rem; padding:.375rem .625rem; font-weight:500 }
+.lab-step { border-left:3px solid var(--teal); padding:1rem; background:var(--surface) }
+.lab-step h3 { margin:0 0 .5rem }
+.lab-branches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; margin-top:1rem }
+.lab-branches>div { background:var(--field); padding:.75rem; border:1px solid var(--line); border-radius:var(--cut) }
+.lab-metrics { display:flex; flex-wrap:wrap; gap:1rem; padding:1rem; border-top:2px solid var(--gold); background:var(--surface) }
+.lab-metrics strong { display:block; font-size:1.15rem }
+.lab-metrics span { color:var(--muted); font-size:.8125rem }
+.lab-owned { padding:1rem; border:1px solid var(--line) }
+.lab-target { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.5rem }
+.lab-target button { padding:.375rem .75rem }
+.lab-rates { max-height:24rem; overflow:auto; padding:.25rem }
+.lab-rates label { font-size:.875rem }
+.current-preset { padding:.875rem; border:1px solid #416b64; border-radius:var(--cut) }
+@media(max-width:65rem) { .family-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } .catalogue-layout { grid-template-columns:15rem minmax(0,1fr) } }
+@media(max-width:55rem) { .catalogue-layout { grid-template-columns:1fr } .library-sidebar { position:static } .catalogue-filters { grid-template-columns:1fr 1fr } .catalogue-filters>label:last-child { grid-column:1/-1 } .site-nav { gap:.25rem 1rem } }
+@media(max-width:38rem) { .family-grid { gap:.5rem } .family-card { padding:.75rem; gap:.5rem } .family-card small { display:none } .family-card .equipment-icon { width:1.6rem; height:1.6rem } .catalogue-filters { grid-template-columns:1fr } .catalogue-filters>label:last-child { grid-column:auto } .site-nav { gap:.125rem .875rem } .site-nav a { font-size:.8125rem } .page-intro { margin-top:1.5rem } .lab-branches { grid-template-columns:1fr } .reference-record dl { grid-template-columns:1fr } .reference-record dd { margin-bottom:.5rem } }

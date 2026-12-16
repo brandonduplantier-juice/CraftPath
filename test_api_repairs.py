@@ -61,7 +61,7 @@ class APIRepairs(unittest.TestCase):
     def test_lab_requires_confirmed_pool(self):
         lab = dict(experimental=True, item_level=82, prefixes=[PHYS], prices={"White Base": 1, TRANS: 1})
         for token in ("claw", "flail", "one_hand_axe", "two_hand_axe"):
-            with self.subTest(token=token), patch("app.Solver") as solver:
+            with self.subTest(token=token), patch("scenario.Solver") as solver:
                 result = self.post("solve", dict(lab, base=token))
                 self.assertEqual(result["status"], "unsupported")
                 self.assertIn("unconfirmed", result["msg"])

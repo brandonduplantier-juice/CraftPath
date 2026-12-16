@@ -1,0 +1,193 @@
+"""Feature parity journeys through the public site, across equipment families."""
+import json
+import os
+from pathlib import Path
+import threading
+from urllib.parse import parse_qs, urlparse
+
+from playwright.sync_api import sync_playwright, expect
+from werkzeug.serving import make_server
+
+from browser_acceptance import Quiet
+from test_scenario import SIX, SIX_GOALS
+from wsgi import app
+
+
+def check(browser, origin, width, library):
+    page = browser.new_page(viewport={"width": width, "height": 900},
+                            is_mobile=width < 600, has_touch=width < 600,
+                            reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: errors.append(message.text)
+            if "Content Security Policy" in message.text else None)
+    page.set_default_timeout(8000)
+    loc = page.locator
+    templates = {row["token"]: row for row in library["templates"]}
+
+    def screen(name):
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, name)
+        if os.getenv("CRAFTPATH_GENERAL_SHOTS") and width in (1440, 390):
+            target = Path(os.environ["CRAFTPATH_GENERAL_SHOTS"])
+            target.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=target / f"{name}-{width}.png", full_page=True)
+
+    def submit(form):
+        loc(f"#{form} button[type=submit]").click()
+
+    def navigation():
+        for path in ("/", "/equipment", "/guides", "/methods", "/lab"):
+            expect(loc(f'#site-nav a[href="{path}"]')).to_have_count(1)
+
+    page.goto(origin)
+    loc("#raw").wait_for()
+    navigation()
+    screen("general-home")
+    loc('[data-mode="build"]').click()
+    expect(loc("#base")).to_have_value("")
+    expect(loc("#family")).to_have_value("")
+    expect(loc("#pool")).to_have_value("")
+
+    # A visitor can start a non-bow craft through the public equipment picker.
+    chosen = templates["boots_str"]
+    loc("#family").select_option("armour")
+    loc("#pool").select_option("boots_str")
+    loc("#base").fill(chosen["base_name"])
+    loc("#level").fill("82")
+    submit("start")
+    expect(loc(".item")).to_contain_text(chosen["base_name"])
+    loc('[data-action="template-goal"]').click()
+    expect(loc("[data-goal]")).to_have_count(3)
+    submit("goal")
+    submit("options")
+    expect(loc("#stage")).to_contain_text("Start a new " + chosen["base_name"])
+    screen("armour-plan")
+
+    # Templates carry the actual item and goals, not just a decorative card.
+    tokens = ("ring", "wand", "one_hand_mace", "shield_str", "crossbow") if width == 1440 else ("ring", "wand")
+    for token in tokens:
+        template = templates[token]
+        page.goto(origin + "/?template=" + template["id"])
+        expect(loc(".item")).to_contain_text(template["base_name"])
+        expect(loc("[data-goal]")).to_have_count(3)
+        submit("goal")
+        submit("options")
+        expect(loc("#stage")).to_contain_text("Start a new " + template["base_name"])
+        assert not loc("#error").inner_text().strip()
+
+    # Browse an ordinary modifier, preserve the edited level in both links,
+    # and pass a selected stat from the reference browser into the planner.
+    page.goto(origin + "/equipment")
+    loc("#equipment-class").wait_for()
+    navigation()
+    loc("#family").select_option("jewellery")
+    loc("#equipment-class").select_option("ring")
+    loc("#equipment-base").select_option("Topaz Ring")
+    loc("#equipment-level").fill("70")
+    loc("#modifier-search").fill("maximum life")
+    loc('[data-add-goal]:not([disabled])').first.click()
+    handoff = loc("#selected-goals a").get_attribute("href")
+    assert parse_qs(urlparse(handoff).query)["level"] == ["70"]
+    base_link = loc(".library-sidebar a.primary-link").get_attribute("href")
+    assert parse_qs(urlparse(base_link).query)["level"] == ["70"]
+    trade = loc('.library-sidebar a[href*="/trade2/"]').get_attribute("href")
+    query = json.loads(parse_qs(urlparse(trade).query)["q"][0])["query"]
+    assert query["type"] == "Topaz Ring"
+    assert query["filters"]["misc_filters"]["filters"]["ilvl"]["min"] == 70
+    screen("equipment-modifiers")
+    loc('[data-tab="desecrated"]').click()
+    loc("#modifier-search").fill("")
+    expect(loc("#modifier-count")).to_contain_text("reveal odds unknown")
+    expect(loc("#modifier-table")).to_contain_text("Reference only")
+    assert loc("[data-add-goal]").count() == 0
+    page.goto(origin + handoff)
+    expect(loc(".item")).to_contain_text("Topaz Ring")
+    expect(loc("[data-goal]")).to_have_count(1)
+    submit("goal")
+    submit("options")
+    expect(loc("#stage")).to_contain_text("Start a new Topaz Ring")
+
+    page.goto(origin + "/guides")
+    loc("#guide-count").wait_for()
+    navigation()
+    expect(loc("#guide-count")).to_have_text("63 current goal templates")
+    loc("#guide-family").select_option("armour")
+    assert loc("#guide-results a[href*='/?template=']").count() >= 4
+    screen("equipment-guides")
+    loc('[data-collection="historical"]').click()
+    expect(loc("#guide-count")).to_have_text("39 historical recipes")
+    loc("#guide-class").select_option("warrior")
+    loc("#guide-slot").select_option("weapon")
+    loc("#guide-budget").select_option("low")
+    expect(loc("#guide-results article")).to_have_count(1)
+    loc("#guide-results summary").first.click()
+    expect(loc("#guide-results .recipe-steps")).to_be_visible()
+    expect(loc("#guide-results .tag.historical")).to_contain_text("Historical")
+    screen("historical-guide")
+
+    page.goto(origin + "/methods")
+    loc("#method-count").wait_for()
+    navigation()
+    loc("#method-search").fill("Crimson Iron")
+    expect(loc("#method-results article")).to_have_count(1)
+    loc("#method-results summary").click()
+    expect(loc("#method-results")).to_contain_text("64")
+    screen("crafting-methods")
+    references = library["references"] if width == 1440 else [r for r in library["references"] if r["id"] in ("runes", "essences")]
+    for ref in references:
+        loc(f'[data-reference="{ref["id"]}"]').click()
+        expect(loc("#reference-count")).to_have_text(str(ref["count"]) + " records")
+        loc("#reference-rows details summary").first.click()
+        assert loc("#reference-rows details").first.inner_text().strip()
+
+    page.goto(origin + "/lab")
+    loc('#lab[data-ready="true"]').wait_for()
+    navigation()
+    expect(loc("#lab-import-panel")).not_to_be_visible()
+    screen("general-lab")
+    if width in (1440, 390):
+        # A six-goal owned item with a 4-prefix/2-suffix base must remain an
+        # actual supported public workflow, not only an internal solver test.
+        loc("#lab-mode").select_option("owned")
+        expect(loc("#lab-import-panel")).to_be_visible()
+        loc("#lab-raw").fill(SIX)
+        loc("#lab-import").click()
+        expect(loc("#lab-owned")).to_contain_text("Dusk Ring")
+        loc('[data-lab-protect="Dexterity1"]').uncheck()
+        for i, mid in enumerate(SIX_GOALS + ["Strength1", "FireResist1"]):
+            loc(f'[data-lab-goal="{i}"]').select_option(mid)
+        for name in ("Exalted Orb", "Orb of Annulment", "Omen of Dextral Annulment"):
+            loc(f'#rates [name="{name}"]').fill("1")
+        loc("#consent").check()
+        submit("lab")
+        expect(loc("#answer")).to_contain_text("51.75 Ex")
+        expect(loc("#answer")).to_contain_text("Omen of Dextral Annulment")
+        loc("#answer .lab-step details summary").first.click()
+        screen("owned-six-goal-model")
+        with page.expect_download() as event:
+            loc("#lab-export").click()
+        exported = json.loads(event.value.path().read_text(encoding="utf8"))
+        assert len(exported["input"]["prefixes"]) == 4
+        assert len(exported["input"]["suffixes"]) == 2
+        assert len(exported["input"]["protected"]) == 5
+        assert exported["result"]["example_reaches_goal"]
+        assert exported["result"]["model"]["verified"] is False
+    assert not errors, errors
+    print(f"PASS {width}px: neutral entry, armour craft, {len(tokens)} other equipment templates, "
+          f"modifier handoff, desecrated reference, class/slot/budget guides, {len(references)} material catalogues, navigation")
+    page.close()
+
+
+if __name__ == "__main__":
+    library = app.test_client().get("/api/library").json
+    server = make_server("127.0.0.1", 0, app, threaded=True, request_handler=Quiet)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(channel=os.getenv("CRAFTPATH_BROWSER") or None, headless=True)
+            for width in (1440, 768, 390):
+                check(browser, f"http://127.0.0.1:{server.server_port}", width, library)
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()

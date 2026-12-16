@@ -1,49 +1,45 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Probability lab · CraftPath</title>
   <link rel="icon" href="/static/workspace.crest.svg">
-  <link rel="stylesheet" href="/static/workspace.css">
+  <link rel="stylesheet" href="/static/workspace.css"><link rel="stylesheet" href="/static/library.css">
   <script src="/static/sandbox.js" type="module"></script>
 </head>
 <body>
-<header><div class="wrap top">
-  <div class="brand"><img src="/static/workspace.crest.svg" alt="" width="42" height="48">Craft<span>Path</span></div>
-  <a href="/">Guided planner</a>
-</div></header>
-<main class="wrap stack">
-  <h1>Probability lab</h1>
-  <p>Explore a hypothetical craft from a normal base with standard slots. This experiment assigns equal weight to each eligible modifier. Actual game probabilities are unknown.</p>
+<a class="skip" href="#lab-main">Skip to probability lab</a>
+<header><div class="wrap top"><a class="brand" href="/"><img src="/static/workspace.crest.svg" alt="" width="42" height="48">Craft<span>Path</span></a><div class="league" id="lab-league"></div></div><nav class="wrap site-nav" id="site-nav" aria-label="Main navigation"><a href="/">Planner</a><a href="/equipment">Equipment &amp; modifiers</a><a href="/guides">Guides</a><a href="/methods">Methods &amp; materials</a><a href="/lab" aria-current="page">Probability lab</a></nav></header>
+<main class="wrap" id="lab-main">
+  <div class="page-intro"><div class="eyebrow">Advanced crafting model</div><h1>Probability lab</h1><p>Compare conditional crafting paths from a new base or an item you own. Explore costs, branches and recovery under an explicit probability assumption.</p></div>
   <div class="split">
     <form class="panel body stack" id="lab">
-      <div class="fields">
-        <label>Equipment pool<select id="class" required></select></label>
-        <label>Item level<input type="number" min="1" max="100" value="82" id="level" required></label>
-      </div>
-      <h2>Minimum tiers</h2>
-      <div class="stack" id="targets-lab"></div>
+      <h2>Starting item</h2>
+      <label>Starting point<select id="lab-mode"><option value="fresh">New normal base</option><option value="owned">Item I already own</option></select></label>
+      <section id="lab-import-panel" class="stack" hidden>
+        <label>Copied item text<textarea id="lab-raw" rows="6" maxlength="12000" spellcheck="false" placeholder="Paste the complete English item text…"></textarea></label>
+        <button type="button" id="lab-import">Import owned item</button><div id="lab-owned"></div>
+      </section>
+      <div class="fields"><label>Equipment family<select id="lab-family"><option value="">All families</option></select></label><label>Equipment pool<select id="class" required><option value="">Choose equipment</option></select></label></div>
+      <div class="pair"><label>Exact base<select id="lab-base" required><option value="">Choose a base</option></select></label><label>Item level<input type="number" min="1" max="100" value="82" id="level" required></label></div>
+      <div class="context-links"><a id="lab-browse" href="/equipment">Browse modifiers</a><a href="/methods" target="_blank" rel="noopener">Methods and materials ↗</a></div>
+      <h2>Target modifiers</h2>
+      <p class="library-note">Select up to six compatible groups within this base's prefix and suffix capacity. A tier is the weakest acceptable tier; exact roll values are not modelled.</p>
+      <label>Filter goal options<input type="search" id="lab-goal-search" placeholder="Life, resistances, spell damage…"></label><div class="stack" id="targets-lab"></div>
       <h2>Costs in Exalted Orbs</h2>
-      <p>Enter the replacement price of a fresh base and at least one method. Leave methods blank to exclude them. The initial base is already owned.</p>
-      <div class="fields" id="rates"></div>
-      <label>Budget after initial purchase<input type="number" step="any" min="0" id="budget"></label>
+      <p>Enter current costs for methods you want considered. Blank methods are excluded. The current item or initial base is already owned; the replacement-base price applies when the model restarts.</p>
+      <label>Find a material<input type="search" id="lab-rate-search" placeholder="Exalted, Essence, Chaos…"></label><div class="fields lab-rates" id="rates"></div>
+      <label>Budget after initial purchase<input type="number" step="any" min="0" max="10000000" id="budget"></label>
       <label class="guard"><input id="consent" type="checkbox" required>Use experimental uniform weights</label>
-      <div class="bar"><button class="primary" type="submit">Run model</button><button type="button" id="stop" hidden>Cancel</button></div>
+      <p class="library-note">Every eligible random modifier receives equal assumed weight. Actual spawn probabilities are unknown. Calculated paths depend on this model and your prices.</p>
+      <div class="bar"><button class="primary" type="submit" disabled>Run model</button><button type="button" id="stop" hidden>Cancel</button></div>
     </form>
     <aside class="stack">
-      <section class="panel body stack" aria-live="polite" id="answer">
-        <h2>Conditional estimates</h2>
-        <p>Enter your prices to see the result. No market rates are assumed.</p>
-      </section>
-      <section class="panel body stack">
-        <h2>Search limits</h2>
-        <p>Up to three target groups. A miss usually means buying another normal base. Only a guaranteed Essence finish can rescue a single-target Magic miss here.</p>
-        <p>Expectations apply to this limited model. Median, 90th percentile and budget odds appear only for independent one-roll attempts with a restart on every miss.</p>
-        <p>All price inputs belong to this experiment. Exchange refreshes in the guided workspace do not change the model.</p>
-      </section>
+      <section class="panel body stack" aria-live="polite" id="answer"><h2>Conditional estimates</h2><p>Choose equipment and goals, then supply your prices. No live listing or completion cost is assumed.</p></section>
+      <section class="panel body stack"><h2>What the model can tell you</h2><p>The result shows the scope actually searched, an example path, possible outcomes and costs under the stated assumptions.</p><p>Median, 90th percentile and budget probability appear only when the returned model supports that calculation. Search limits and unsupported mechanics stay explicit.</p><p>For a real craft, the <a href="/">guided planner</a> tracks actual spending and replans from each pasted result.</p></section>
     </aside>
   </div>
 </main>
+<footer><div class="wrap fine"><span>CraftPath for Path of Exile 2 · Independent of Grinding Gear Games</span><a href="/guides">Equipment goal templates</a><a href="https://ko-fi.com/juice6121" target="_blank" rel="noopener">Support CraftPath ↗</a></div></footer>
 </body>
 </html>

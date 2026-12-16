@@ -42,7 +42,13 @@ def cases(suite, out):
     def key(row):
         if suite == "rules":
             return (row["pool"], row["operation"], row["case"])
-        return row["id" if suite == "core" else "name"]
+        identifier = row["id" if suite == "core" else "name"]
+        # The restored guide API now returns a labeled historical corpus rather
+        # than disabling the entire feature. The same case still runs, with
+        # stronger corpus/status assertions. Keep its frozen coverage lineage.
+        if suite == "core" and identifier == "api/build-guides-422":
+            return "api/build-guides-200"
+        return identifier
     original, new = (Counter(map(key, rows)) for rows in (old, current))
     assert not original - new, f"Missing regression cases: {original-new}"
     if suite == "journey":

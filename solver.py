@@ -1,4 +1,4 @@
-"""Bounded stochastic shortest-path experiments on fresh, ordinary equipment.
+"""Bounded stochastic shortest-path experiments on exact equipment states.
 
 The input weights are a model, never evidence of in-game odds. See SOLVER.md for
 the restricted policy class used on large pools and the termination criteria.
@@ -13,7 +13,7 @@ from time import monotonic
 import numpy as np
 
 from crafting_rules import FLOORS
-from item_state import SLOTS as CAPS
+from item_state import SLOTS as CAPS, capacity as item_capacity
 from probability import Provenance
 
 
@@ -31,6 +31,7 @@ class State:
     crafted: frozenset[str] = frozenset()
     fractured: frozenset[str] = frozenset()
     protected: frozenset[str] = frozenset()
+    desecrated: frozenset[str] = frozenset()
 
     @property
     def present(self):
@@ -64,8 +65,26 @@ class Solver:
                  exalt_omen_cost=None, annul_omen_cost=None,
                  coronation_omen_cost=None, erasure_omen_cost=None,
                  greater_exalt_omen_cost=None,
-                 enabled_methods=None, *, provenance=Provenance.ASSUMED_UNIFORM):
+                 enabled_methods=None, *, provenance=Provenance.ASSUMED_UNIFORM,
+                 base_name="", allowed=None, policy_mode="restart", max_mutable_junk=1):
         self.base = base_token
+        self.base_name = base_name
+        self.capacities = {rarity: item_capacity(base_name, rarity)
+                           for rarity in ("Normal", "Rare")}
+        try:
+            self.capacities["Magic"] = item_capacity(base_name, "Magic")
+        except ValueError:
+            self.capacities["Magic"] = None
+        if policy_mode not in ("restart", "recovery", "full"):
+            raise ValueError("Unknown search policy.")
+        if type(max_mutable_junk) is not int or not 0 <= max_mutable_junk <= 6:
+            raise ValueError("Invalid recovery bound.")
+        if allowed is not None and (not isinstance(allowed, (list, set, tuple)) or
+                                    not all(isinstance(n, str) for n in allowed)):
+            raise ValueError("Allowed materials must be names.")
+        self.allowed = set(allowed) if allowed is not None else None
+        self.policy_mode = policy_mode
+        self.max_mutable_junk = max_mutable_junk
         self.ilvl = item_level
         self.mods = {m.mod_id: m for m in mods}
         self.wanted = frozenset(wanted_ids)
@@ -81,18 +100,27 @@ class Solver:
             raise ValueError("Targets cannot share a modifier group.")
         self.wanted_pre = {mid for mid in self.wanted if self._prefix(mid)}
         self.wanted_suf = self.wanted - self.wanted_pre
-        if max(len(self.wanted_pre), len(self.wanted_suf)) > 3:
+        if any(n > cap for n, cap in zip((len(self.wanted_pre), len(self.wanted_suf)),
+                                        self.capacities["Rare"])):
             raise ValueError("Too many targets on one side.")
         # Legacy readers use these fields. Reveal mechanics have no verified
         # distribution and cannot be folded into ordinary additions.
         self.desec_wanted_pre_ids, self.desec_wanted_suf_ids = set(), set()
         self.wanted_group_members = {}
+        def effect(mod):
+            if not hasattr(mod, "text"):
+                return None
+            from item_parser import _norm
+            return tuple(_norm(t) for t in mod.text)
         for mid in self.wanted:
             goal = self.mods[mid]
+            if goal.level > self.ilvl:
+                raise ValueError("A target exceeds the item level.")
             self.wanted_group_members[goal.group] = {
                 m.mod_id for m in self.mods.values()
                 if m.group == goal.group and m.affix_type == goal.affix_type
                 and goal.level <= m.level <= self.ilvl
+                and effect(m) == effect(goal)
             }
         self.acceptable = set().union(*self.wanted_group_members.values())
         self._methods = set(enabled_methods) if enabled_methods is not None else None
@@ -112,6 +140,8 @@ class Solver:
                 mid = e.forced_mod(item_class)
                 if mid not in self.acceptable or getattr(e, "lvl", 0) > self.ilvl:
                     continue
+                if self.allowed is not None and e.name not in self.allowed:
+                    continue  # Filter before cheapest-equivalent-action reduction.
                 price = _price((essence_prices or {}).get(e.name, prices.get(e.name)))
                 if price is None:
                     continue
@@ -136,6 +166,8 @@ class Solver:
                     cheapest[key] = (name, price, mid)
             self.forcers = list(cheapest.values())
         self.converged = False
+        self.search_stats = {}
+        self.search_graph = {}
 
     def _on(self, method):
         return self._methods is None or method in self._methods
@@ -172,8 +204,9 @@ class Solver:
     def _slots(self, s):
         if s.rarity not in CAPS or not s.present <= self.mods.keys():
             raise ValueError("Unknown rarity or modifier.")
-        if (s.secured & s.junk or len(s.crafted) > 1 or
-                not (s.fractured | s.crafted | s.protected) <= s.present):
+        if (s.secured & s.junk or len(s.crafted) > 1 or len(s.desecrated) > 1 or
+                s.desecrated & (s.crafted | s.fractured) or
+                not (s.fractured | s.crafted | s.protected | s.desecrated) <= s.present):
             raise ValueError("Inconsistent affix state.")
         jp = sum(map(self._prefix, s.junk))
         if (s.junk_pre, s.junk_suf) != (jp, len(s.junk) - jp):
@@ -184,7 +217,10 @@ class Solver:
             raise ValueError("Modifier exceeds item level.")
         sec_pre = sum(map(self._prefix, s.secured))
         sec_suf = len(s.secured) - sec_pre
-        mp, ms = CAPS[s.rarity]
+        limits = self.capacities[s.rarity]
+        if limits is None:
+            raise ValueError("This base has unverified Magic affix limits.")
+        mp, ms = limits
         op, os = mp - sec_pre - s.junk_pre, ms - sec_suf - s.junk_suf
         if op < 0 or os < 0:
             raise ValueError("Affix count exceeds rarity limits.")
@@ -220,10 +256,12 @@ class Solver:
                 continue
             if not (pre if self._prefix(mid) else suf):
                 continue
-            if self.restricted and mid in self.acceptable:
-                # Accepted ordinary tiers of one group have identical side,
-                # blockers, removal risk and continuation value in this model.
-                mid = representatives.setdefault(group, mid)
+            if self.restricted and (mid in self.acceptable or self.policy_mode != "restart"):
+                # Ordinary tiers in one group/side with the same goal predicate
+                # have identical blockers, occupancy and removal behavior.
+                # Preserve every distinct group; never replace junk by counts.
+                signature = (group, self._prefix(mid), mid in self.acceptable)
+                mid = representatives.setdefault(signature, mid)
             masses[self._add(s, mid)] += w
         self._add_cache[key] = _distribution(masses)
         return self._add_cache[key]
@@ -239,7 +277,8 @@ class Solver:
             junk = s.junk - {i}
             jp = sum(map(self._prefix, junk))
             ns = replace(s, secured=s.secured - {i}, junk=junk, junk_pre=jp,
-                         junk_suf=len(junk) - jp, crafted=s.crafted - {i})
+                         junk_suf=len(junk) - jp, crafted=s.crafted - {i},
+                         desecrated=s.desecrated - {i})
             outcomes.append((1 / len(candidates), ns))
         return outcomes
 
@@ -317,9 +356,9 @@ class Solver:
             yield RESTART, self.base_cost, [(1., FRESH)]
         yield from self._essence_actions(s)
         if s.rarity == "Normal":
-            families = [("Transmutation", "Magic", None)]
+            families = [("Transmutation", "Magic", None)] if self.capacities["Magic"] else []
             cost = _price(self.prices.get("Orb of Alchemy"))
-            if cost and not self.restricted:
+            if (cost and not self.restricted and self.capacities["Rare"] == CAPS["Rare"]):
                 yield "Orb of Alchemy", cost, self._compose([(1., replace(s, rarity="Rare"))], 4)
         elif s.rarity == "Magic":
             families = [("Augmentation", "Magic", None), ("Regal", "Rare", "Coronation")]
@@ -359,8 +398,29 @@ class Solver:
     def actions(self, s):
         if s not in self._action_cache:
             self._slots(s)
-            self._action_cache[s] = [a for a in self._compute_actions(s) if a[2]]
+            def permitted(label):
+                if self.allowed is None:
+                    return True
+                materials = label.removeprefix("Essence: ").split(" + ")
+                if label == RESTART:
+                    materials = ["White Base"]
+                return all(m in self.allowed for m in materials)
+            self._action_cache[s] = [a for a in self._compute_actions(s) if a[2] and permitted(a[0])]
         return self._action_cache[s]
+
+    def _recovery_options(self, state):
+        """A bounded, legal policy class, with exact group identities retained.
+
+        At most one (by default) mutable missed affix may be kept. An imported
+        item already above the bound can use removals or replacements that do
+        not increase that count. Every outcome must fit: no conditioning on a
+        lucky result, and no invented restart when a price is missing.
+        """
+        def junk(s):
+            return len(s.junk - s.protected - s.fractured)
+        limit = max(self.max_mutable_junk, junk(state))
+        return [a for a in self.actions(state)
+                if all(junk(ns) <= limit for _, ns in a[2])]
 
     def solve(self, start: State, max_iter=200, tol=1e-10, time_budget=5.0,
               *, max_states=512, max_transitions=60000, cancelled=None, progress=None):
@@ -370,6 +430,7 @@ class Solver:
         surely. Search and numerical failures are deliberately distinct.
         """
         self.converged = False
+        self.search_stats = {"policy_mode": self.policy_mode, "states": 0, "transitions": 0}
         if not isfinite(time_budget) or not 0 < tol < 1:
             raise ValueError("Invalid search bounds.")
         deadline = monotonic() + min(time_budget, 20)
@@ -398,16 +459,22 @@ class Solver:
             if len(graph) >= max_states:
                 raise SearchLimit("State limit reached.")
             graph[s] = []
-            if self.restricted and s.junk:
+            if self.restricted and self.policy_mode == "restart" and s.junk:
                 # Retain the deterministic finish if one is actually legal.
                 options = ([(RESTART, self.base_cost, [(1., FRESH)])]
                            if self.base_cost and not s.protected else [])
                 options.extend(self._finishers(s))
+                if self.allowed is not None:
+                    labels = {a[0] for a in self.actions(s)}
+                    options = [a for a in options if a[0] in labels]
+            elif self.restricted and self.policy_mode == "recovery":
+                options = self._recovery_options(s)
             else:
                 options = self.actions(s)
             for label, cost, outs in options:
                 check()
                 transitions += len(outs)
+                self.search_stats.update(states=len(graph), transitions=transitions)
                 if transitions > max_transitions:
                     raise SearchLimit("Transition limit reached.")
                 if (not isfinite(cost) or cost <= 0 or
@@ -416,9 +483,10 @@ class Solver:
                     raise ValueError("Invalid cost or transition distribution.")
                 masses = defaultdict(float)
                 for p, ns in outs:
-                    if self.restricted and ns in aliases:
+                    if self.restricted and self.policy_mode == "restart" and ns in aliases:
                         ns = aliases[ns]
-                    elif self.restricted and ns.junk and not ns.protected and not self.is_goal(ns):
+                    elif (self.restricted and self.policy_mode == "restart" and ns.junk
+                          and not ns.protected and not self.is_goal(ns)):
                         # Same restart cost and same available guaranteed finishes.
                         signature = tuple(a[0] for a in self._finishers(ns))
                         aliases[ns] = misses.setdefault(signature, ns)
@@ -428,6 +496,9 @@ class Solver:
                         queue.append(ns)
                         seen.add(ns)
                 graph[s].append((label, cost, [(p, ns) for ns, p in masses.items()]))
+        self.search_graph = graph
+        self.search_stats.update(states=len(graph), transitions=transitions,
+                                 goals=len(goals))
         values, policy = _policy_iteration(graph, goals, max_iter, tol, check, progress)
         for alias, representative in aliases.items():
             values[alias] = values[representative]

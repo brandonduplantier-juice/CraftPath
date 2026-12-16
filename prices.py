@@ -1,4 +1,5 @@
-"""Demand-driven, process-local league quotes. No stale prices enter calculations."""
+"""Dated league quotes shared by the CLI and workers. No stale rates enter calculations."""
+import os
 import threading
 import time
 from datetime import datetime, timezone
@@ -6,6 +7,8 @@ from decimal import Decimal, ROUND_HALF_UP
 from urllib.error import HTTPError
 
 from prices_ninja import LEAGUE, BASE, _fetch, normalize_feed, valid
+from price_snapshot import read_snapshot, write_snapshot
+from respath import writable_dir
 
 EX = "Exalted Orb"
 UNITS = (EX, "Divine Orb", "Chaos Orb")
@@ -35,15 +38,39 @@ def converted(rate, factor):
 
 
 class Market:
-    def __init__(self, fetch=_fetch, clock=time.time):
+    def __init__(self, fetch=_fetch, clock=time.time, *, cache_path=None):
         self.fetch, self.clock = fetch, clock
         self._observation = ({}, None, None)
         self.retry = 0
         self.lock = threading.Lock()
         self.error = None
+        self.cache_path = cache_path
+        self.cache_error = None
+        self._cache_signature = None
+
+    def _shared_observation(self, now):
+        if not self.cache_path or not self.lock.acquire(blocking=False):
+            return
+        try:
+            try:
+                stat = os.stat(self.cache_path)
+                signature = (stat.st_mtime_ns, stat.st_size)
+            except OSError:
+                return
+            if signature == self._cache_signature:
+                return
+            self._cache_signature = signature
+            observed = read_snapshot(self.cache_path, now)
+            if observed is not None and (self._observation[1] is None or observed[1] > self._observation[1]):
+                self._observation = observed
+                self.retry = max(self.retry, observed[1] + TTL)
+                self.error = None
+        finally:
+            self.lock.release()
 
     def read(self, refresh=False):
         now = self.clock()
+        self._shared_observation(now)
         if refresh and now >= self.retry and self.lock.acquire(blocking=False):
             try:
                 if now >= self.retry:
@@ -55,6 +82,12 @@ class Market:
                         self._observation = (values, fetched, identity)
                         self.error = None
                         self.retry = fetched + TTL
+                        if self.cache_path:
+                            try:
+                                write_snapshot(self.cache_path, self._observation)
+                                self.cache_error = None
+                            except (OSError, ValueError, TypeError):
+                                self.cache_error = "Rates refreshed in this process; the shared snapshot could not be saved."
                     except HTTPError as exc:
                         if exc.code == 429:
                             delay = str((exc.headers or {}).get("Retry-After", ""))
@@ -73,10 +106,12 @@ class Market:
         return dict(league=LEAGUE, provider_league=identity, source="poe.ninja Currency Exchange", url=BASE,
                     retrieved_at=stamp, fetched_utc=stamp, stale=stale, error=self.error,
                     prices={EX: 1.0} if stale else {EX: 1.0, **snapshot}, unit=EX,
-                    retry_after=max(0, int(self.retry-now)), essence_prices={})
+                    retry_after=max(0, int(self.retry-now)), essence_prices={},
+                    cache_error=self.cache_error)
 
 
-market = Market()
+market = Market(cache_path=os.environ.get("CRAFTPATH_PRICE_CACHE")
+                or os.path.join(writable_dir(), "prices_cache.json"))
 
 
 def load_prices():
