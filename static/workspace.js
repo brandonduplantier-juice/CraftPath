@@ -925,6 +925,9 @@ document.addEventListener('click', e => {
   const button = e.target.closest('button[data-action]');
   if (button && (!task || button.dataset.action === 'cancel')) actions[button.dataset.action](button.dataset);
 });
+document.addEventListener('focusin', ({target:el}) => {
+  if (el.id === 'performed') el.dataset.actionBeforeEdit = el.value;
+});
 document.addEventListener('input', ({target:el}) => {
   switch (el.id) {
     case 'raw': state.draft = el.value; break;
@@ -933,12 +936,16 @@ document.addEventListener('input', ({target:el}) => {
     case 'search': state.search = el.value; filterMods(); break;
     case 'side': state.side = el.value; filterMods(); break;
     case 'action': enterExecution(state.strategy,Number(el.value)); $('#action').focus(); break;
-    case 'performed':
-      if ((state.performed || state.strategy) && state.performed !== el.value) {
+    case 'performed': {
+      // Completing an initially blank description is one edit, not a new
+      // action on every keystroke. Existing action changes still clear drafts.
+      const previousAction = el.dataset.actionBeforeEdit ?? el.defaultValue;
+      if (previousAction && state.performed !== el.value) {
         state.result = state.paid = $('#paid').value = $('#result-text').value = '';
       }
       state.performed = el.value;
       break;
+    }
     case 'paid': state.paid = el.value; break;
     case 'result-text': state.result = el.value; break;
   }

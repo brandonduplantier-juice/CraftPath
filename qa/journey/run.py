@@ -606,6 +606,7 @@ def extra():
         yield "malformed/" + fault, 1440, malformed, (fault,)
     for change in ("action", "strategy", "partial", "item", "manual", "denomination"):
         yield "pending/" + change, 1440, draft_context, (change,)
+    yield "pending/manual-typing", 1440, manual_action_typing, ()
     for trigger in ("focus", "visibility", "open", "export"):
         yield "expire/" + trigger, 1440, freshness, (trigger,)
     for fn in (repeated, partial_dps):
@@ -978,6 +979,25 @@ def mixed(t):
     t.page.clock.fast_forward(901000)
     expect(t.l('[data-strategy="scratch"]')).to_contain_text("Quote expired")
     assert t.export()["plan"]["quotes"]["Orb of Transmutation"]["value"] is None
+
+
+def manual_action_typing(t):
+    t.compare()
+    t.click("[data-action=track]")
+    expect(t.l("#performed")).to_have_value("")
+    t.draft()
+    # fill() emits one input event and missed the ordinary typing regression.
+    t.l("#performed").press_sequentially("Bought partial quiver")
+    expect(t.l("#result-text")).to_have_value(COLD)
+    expect(t.l("#paid")).to_have_value("20.01")
+    t.submit("result")
+    t.l(".strategy").first.wait_for()
+    snapshot = t.export()
+    assert len(snapshot["history"]) == 1
+    assert snapshot["history"][0]["action"] == "Bought partial quiver"
+    assert snapshot["history"][0]["spent"] == snapshot["input"]["spent"] == 20.01
+    assert snapshot["input"]["text"] == COLD and snapshot["remaining"] == 79.99
+    t.details.update(action=snapshot["history"][0]["action"], spent=snapshot["input"]["spent"])
 
 
 def draft_context(t, change):
