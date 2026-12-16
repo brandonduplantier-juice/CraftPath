@@ -768,12 +768,15 @@ def layout(t):
     inspect(t, "bow", "#goal [type=submit]")
     t.submit("goal")
     t.plan()
-    expect(t.l("#stage")).to_contain_text("character damage can differ")
+    expect(t.l("#stage")).to_contain_text("Weapon DPS uses displayed properties")
+    expect(t.l("#stage")).to_contain_text("character damage require a separate build calculation")
     assert t.export()["plan"]["remaining"] == 100
     inspect(t, "bow comparison", "[data-id=modify]")
     if t.width == 390:
         t.shot("bow", "Physical bow · Winter Flight · 100 Div")
     p.goto(t.url + "/legacy")
+    t.l("#class").select_option("quiver")
+    t.l("#lab-base").select_option("Primed Quiver")
     t.l("#targets-lab select").first.select_option("ProjectileSpeed5")
     t.l('[name="White Base"]').fill("1")
     t.l('[name="Orb of Transmutation"]').fill("0.1")
