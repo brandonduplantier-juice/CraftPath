@@ -8,7 +8,8 @@ from decimal import Decimal, ROUND_HALF_UP
 from urllib.error import HTTPError
 
 from prices_ninja import LEAGUE, BASE, _fetch, normalize_feed, valid
-from price_snapshot import read_snapshot, write_snapshot
+import prices_official
+from price_snapshot import BACKUP, SOURCE, SOURCES, read_snapshot, write_snapshot
 from respath import writable_dir
 
 EX = "Exalted Orb"
@@ -40,19 +41,28 @@ def converted(rate, factor):
     return float(value.quantize(TICK, rounding=ROUND_HALF_UP))
 
 
-def normalize_feed_from(fetch, kind):
-    return normalize_feed(fetch(kind, LEAGUE))
+# HTTPError is an OSError. A malformed feed must not take the planner down.
+FEED_ERRORS = (OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError)
+
+
+def retry_after(exc):
+    """Seconds a rate-limited provider asked us to wait."""
+    if not isinstance(exc, HTTPError) or exc.code != 429:
+        return 0
+    delay = str((exc.headers or {}).get("Retry-After", ""))
+    return max(300, int(delay[:8]) if delay.isdecimal() else TTL)
 
 
 class Market:
-    def __init__(self, fetch=_fetch, clock=time.time, *, cache_path=None, kinds=("Currency",)):
+    def __init__(self, fetch=_fetch, clock=time.time, *, cache_path=None, kinds=("Currency",), backup=None):
         self.fetch, self.clock = fetch, clock
-        self._observation = ({}, None, None)
+        self._observation = ({}, None, None, SOURCE)
         self.retry = 0
         self.lock = threading.Lock()
         self.error = None
         self.cache_path = cache_path
         self.kinds = kinds
+        self.backup = backup
         self.cache_error = None
         self._cache_signature = None
 
@@ -77,24 +87,38 @@ class Market:
             self.lock.release()
 
     def _fetch_all(self):
-        """One dated observation. A missing extra feed leaves its prices unknown."""
-        main, *extra = self.kinds
-        if not extra:
-            return normalize_feed(self.fetch(main, LEAGUE))
+        """One dated observation: (rates, stated league, source, provider delay).
 
-        def optional(kind):
+        The backup fills only what the main provider could not supply. Names
+        missing from both stay unknown.
+        """
+        def attempt(kind):
             try:
-                return normalize_feed(self.fetch(kind, LEAGUE))[0]
-            except (OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError):
-                return {}
+                return normalize_feed(self.fetch(kind, LEAGUE)), None
+            except FEED_ERRORS as exc:
+                return None, exc
 
         with ThreadPoolExecutor(len(self.kinds)) as pool:
-            required = pool.submit(normalize_feed_from, self.fetch, main)
-            others = list(pool.map(optional, extra))
-            values, identity = required.result()
-        for rows in others:
-            values = rows | values
-        return values, identity
+            results = list(pool.map(attempt, self.kinds))
+        main, failure = results[0]
+        delay = max((retry_after(exc) for _, exc in results if exc), default=0)
+        values = {}
+        if main:
+            for rows, _ in results[1:]:
+                values |= rows[0] if rows else {}
+            values |= main[0]
+        identity, source = main[1] if main else None, SOURCE
+        if self.backup and any(exc for _, exc in results):
+            try:
+                spare = self.backup()
+            except FEED_ERRORS:
+                spare = {}
+            if spare.keys() - values.keys():
+                source = SOURCES[2] if main else BACKUP
+                values = spare | values
+        if not values:
+            raise failure
+        return values, identity, source, delay
 
     def read(self, refresh=False):
         now = self.clock()
@@ -104,12 +128,12 @@ class Market:
                 if now >= self.retry:
                     self.retry = now + 300
                     try:
-                        values, identity = self._fetch_all()
+                        values, identity, source, delay = self._fetch_all()
                         fetched = self.clock()
                         # Readers must see the rates, time and league from the same refresh.
-                        self._observation = (values, fetched, identity)
+                        self._observation = (values, fetched, identity, source)
                         self.error = None
-                        self.retry = fetched + TTL
+                        self.retry = fetched + max(TTL, delay)
                         if self.cache_path:
                             try:
                                 write_snapshot(self.cache_path, self._observation)
@@ -118,20 +142,19 @@ class Market:
                                 self.cache_error = "Rates refreshed in this process; the shared snapshot could not be saved."
                     except HTTPError as exc:
                         if exc.code == 429:
-                            delay = str((exc.headers or {}).get("Retry-After", ""))
-                            self.retry = now + max(300, int(delay[:8]) if delay.isdecimal() else TTL)
+                            self.retry = now + retry_after(exc)
                             self.error = "Provider rate limited. Wait before refreshing."
                         else:
                             self.error = "Exchange unavailable. Use manual rates."
-                    except (OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError):
+                    except FEED_ERRORS:
                         self.error = "No usable currency feed. Use manual rates."
             finally:
                 self.lock.release()
-        snapshot, fetched, identity = self._observation
+        snapshot, fetched, identity, source = self._observation
         now = self.clock()
         stale = fetched is not None and not 0 <= now - fetched < TTL
         stamp = datetime.fromtimestamp(fetched, timezone.utc).isoformat() if fetched is not None else None
-        return dict(league=LEAGUE, provider_league=identity, source="poe.ninja Currency Exchange", url=BASE,
+        return dict(league=LEAGUE, provider_league=identity, source=source, url=BASE,
                     retrieved_at=stamp, fetched_utc=stamp, stale=stale, error=self.error,
                     prices={EX: 1.0} if stale else {EX: 1.0, **snapshot}, unit=EX,
                     retry_after=max(0, int(self.retry-now)), essence_prices={},
@@ -139,7 +162,7 @@ class Market:
 
 
 market = Market(cache_path=os.environ.get("CRAFTPATH_PRICE_CACHE")
-                or os.path.join(writable_dir(), "prices_cache.json"), kinds=FEEDS)
+                or os.path.join(writable_dir(), "prices_cache.json"), kinds=FEEDS, backup=prices_official.backup)
 
 
 def load_prices():

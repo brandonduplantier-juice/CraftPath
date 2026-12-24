@@ -1,9 +1,11 @@
 # Unreleased · Cheapest or safest plans, and work benches
 
-- Choose Safest or Cheapest before planning. Safest puts guaranteed steps first, then the fewest lines at risk. Cheapest orders steps by a rough cost to get the next stat, counting likely misses. Protected lines come first in both.
+- Choose the safest next step, the cheapest next step or the cheapest finished item before planning. Safest puts guaranteed steps first, then the fewest lines at risk. Cheapest orders steps by a rough cost to get the next stat, counting likely misses. Protected lines come first in both.
+- Cheapest finished item shows a full route and compares finishing your item, starting from a normal base and buying.
 - Each step says whether it can miss and what it puts at risk.
 - Bench steps appear where they apply: Varric's Reforging Bench for Forgemarks, and the Forgemaster's Bench when three lower Essences cost less than buying the higher one.
-- Live prices now also cover Essences, Omens and Forgemarks. If one of those feeds fails, its prices stay unknown and the rest still work.
+- Live prices now also cover Essences, Omens and Forgemarks. If poe.ninja fails, the game's own hourly trade history fills the gap.
+- Greater and Perfect Forgemarks are offered, with a warning to read the tooltip because no item level limit is confirmed.
 - The rough cost assumes every eligible modifier is equally likely. The game does not publish real odds.
 
 # Unreleased · Patch 1.0.1 data

@@ -287,3 +287,6 @@ dialog>.bar { margin-bottom:1rem }
 .bench { border-left: 3px solid currentColor; padding-left: .75rem; }
 .bench h3, .bench p { margin: 0; }
 .priority .guard input { flex: none; width: 1rem; margin-top: .25rem; }
+.route { border:1px solid var(--line); padding:1rem; }
+.route h3, .route h4 { margin:0; }
+.route li + li { margin-top:.5rem; }

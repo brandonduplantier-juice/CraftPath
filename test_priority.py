@@ -76,6 +76,65 @@ class Priority(unittest.TestCase):
                     self.assertIsNotNone(rows[0]["cost"])
 
 
+class Route(unittest.TestCase):
+    prices = {"Divine Orb": 300, "Orb of Transmutation": .05, "Orb of Augmentation": .05, "Regal Orb": .4,
+              "Exalted Orb": 1, "Greater Exalted Orb": 3, "Orb of Annulment": 40, "Chaos Orb": 12,
+              "Greater Essence of the Body": .5}
+
+    def route(self, **kwargs):
+        goals = [dict(id="IncreasedLife4", status="required"), dict(id="ColdResist1", status="required")]
+        return plan("route", self.prices, **(dict(goals=goals) | kwargs))
+
+    def test_covers_every_required_goal(self):
+        result = self.route()
+        route = result["route"]
+        self.assertEqual((route["status"], route["start"]), ("ok", "modify"))
+        self.assertTrue(route["risks_protected"])
+        added = " ".join(text for s in route["steps"] for text in s["adds"])
+        self.assertIn("Life", added)
+        self.assertIn("Cold Resistance", added)
+        self.assertGreaterEqual(route["total"], route["steps"][0]["cost"])
+        # Annulment threatens the protected line, so it is explained, not offered.
+        self.assertEqual(route["steps"][0]["materials"], ["Orb of Annulment"])
+        self.assertIn("Allow protected losses", route["note"])
+
+    def test_total_is_the_same_in_another_unit(self):
+        exalted, divine = self.route()["route"]["total"], self.route(unit="Divine Orb")["route"]["total"]
+        self.assertAlmostEqual(exalted / 300, divine, places=5)
+
+    def test_guaranteed_route_keeps_protection(self):
+        route = plan("route", {"Greater Essence of the Body": .5})["route"]
+        self.assertFalse(route["risks_protected"])
+        self.assertTrue(route["steps"][0]["certain"])
+        self.assertEqual(modify(plan("route", {"Greater Essence of the Body": .5}))[0]["materials"],
+                         route["steps"][0]["materials"])
+        self.assertEqual(route["total"], .5)
+
+    def test_buying_wins_when_cheaper(self):
+        result = self.route(finished_price=.2)
+        self.assertEqual(result["route"]["best"], "buy")
+        self.assertIn("Buy the finished item", result["summary"])
+
+    def test_new_base_is_compared_when_priced(self):
+        result = self.route(base_price=.1)
+        self.assertEqual({c["id"] for c in result["route"]["compared"]}, {"modify", "scratch"})
+        totals = [c["total"] for c in result["route"]["compared"]]
+        self.assertEqual(totals, sorted(totals))
+
+    def test_starts_from_a_base_without_an_item(self):
+        result = self.route(text="", base_name="Slipstrike Vest", item_level=82)
+        self.assertEqual(result["route"]["start"], "scratch")
+        self.assertFalse(result["route"]["base_included"])
+
+    def test_missing_rates_do_not_invent_a_total(self):
+        route = plan("route", {}, unit="Divine Orb")["route"]
+        self.assertIsNone(route["total"])
+        self.assertTrue(route["note"])
+
+    def test_other_priorities_skip_the_search(self):
+        self.assertIsNone(plan("cheapest")["route"])
+
+
 class Benches(unittest.TestCase):
     name, source, lowest = "Greater Essence of the Body", "Essence of the Body", "Lesser Essence of the Body"
 

@@ -10,7 +10,7 @@ import json
 from urllib.parse import quote, urlencode
 
 from catalog import bases, pool, table
-from crafting_rules import (FORGEMARK_MAX_ITEM_LEVEL, GOLD, HIDE,
+from crafting_rules import (FORGEMARK_MAX_ITEM_LEVEL, UNCONFIRMED_CAP, GOLD, HIDE,
                             IRON, OMENS, ORB, PATCH, methods)
 from prices import LEAGUE
 
@@ -276,11 +276,10 @@ def method_catalog():
             cap = FORGEMARK_MAX_ITEM_LEVEL.get(name)
             add(name, "Forgemarks", "Replace a selected eligible modifier with a mark; reforging locks the random replacement.",
                 [label + ".", "Rare item with no existing fracture."] + ([f"Maximum item level {cap}."] if cap else []),
-                status="executable" if cap else "reference_only",
+                status="executable",
                 limitations=(["Choose only an expendable modifier; the new result becomes permanently fractured.",
-                              "Crafted and desecrated targets, multiple pending marks and rare interactions are restricted."] if cap else
-                             ["Full material usage restrictions are unverified. This entry does not authorize a craft.",
-                              "Greater/Perfect modifier floors do not establish maximum item-level eligibility."]),
+                              "Crafted and desecrated targets, multiple pending marks and rare interactions are restricted."]
+                             + ([] if cap else [UNCONFIRMED_CAP])),
                 sources=[forge_source])
     add("Essences", "Essences", "Force the class-specific effect of an eligible Essence.",
         ["Inspect the exact class, grade and forced modifier in the Essence reference.",
