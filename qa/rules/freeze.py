@@ -74,11 +74,19 @@ for token in sorted({v["token"] for v in catalog.values()}):
     ids = sorted(mid for mid, entries in table.items()
                  if next((w for t, w in entries if t in tags), 0) > 0)
     pools[token] = dict(base=name, cls=cls, ids=ids)
+    # The editor's Genesis Tree tags cover grown items, not ordinary rolls.
+    # PoE2DB lists the same rows apart from the normal ring and belt pools.
+    if cls in ("Ring", "Belt"):
+        ordinary = [t for t in tags if "genesis_tree" not in t]
+        pools[token]["grown"] = [mid for mid in ids if not
+                                 next((w for t, w in table[mid] if t in ordinary), 0) > 0]
     seen.update(ids)
 # Compact sorted indices avoid repeating long identifiers for every pool.
 selected = {mid: mods[mid] for mid in sorted(seen) if mid in mods}
 indices = {mid: i for i, mid in enumerate(selected)}
 for v in pools.values():
-    v["ids"] = [indices[mid] for mid in v["ids"]]
+    for key in ("ids", "grown"):
+        if key in v:
+            v[key] = [indices[mid] for mid in v[key]]
 print(json.dumps(dict(revision=manifest["revision"], mods=selected, pools=pools,
                       essences=essences, caps=caps), separators=(",", ":")))

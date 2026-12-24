@@ -187,7 +187,7 @@ def check(browser, origin, width, library):
             loc(f'#rates [name="{name}"]').fill("1")
         loc("#consent").check()
         submit("lab")
-        expect(loc("#answer")).to_contain_text("51.75 Ex")
+        expect(loc("#answer")).to_contain_text("35.625 Ex")
         expect(loc("#answer")).to_contain_text("Omen of Dextral Annulment")
         loc("#answer .lab-step details summary").first.click()
         screen("owned-six-goal-model")

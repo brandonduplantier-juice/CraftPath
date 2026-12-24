@@ -9,7 +9,7 @@ from decimal import Decimal
 from math import ceil, expm1, fsum, inf, isfinite, log1p
 from types import SimpleNamespace
 
-from catalog import bases, pool, table
+from catalog import bases, genesis_only, pool, table
 from crafting_rules import ORB, OMENS
 from item_parser import import_item
 from item_state import ItemState, capacity
@@ -63,6 +63,8 @@ def _starting_item(body):
 
 def _rows(state):
     rows = pool(state.base_token).copy()
+    for mid in genesis_only(state.base_token):
+        rows[mid] = dict(rows[mid], weight=0)
     special = table("essence_mods")
     desecrated = {m["mod_id"]: dict(m, text=m["lines"])
                   for m in table("desecrated_mods")["mods"]}
@@ -195,8 +197,12 @@ def _distribution(solver, start, policy, budget):
     return result
 
 
-def solve_scenario(body, *, snapshot=None, search_seconds=2.0):
-    """Return a JSON-ready result; ValueError denotes invalid user input."""
+def solve_scenario(body, *, snapshot=None, search_seconds=2.0, weights=None):
+    """Return a JSON-ready result; ValueError denotes invalid user input.
+
+    ``weights`` maps every ordinary modifier ID that can roll to its estimated
+    weight. Without it, every eligible modifier has equal weight.
+    """
     if body.get("experimental") is not True:
         return dict(status="unsupported", expected_cost=None, steps=[],
                     msg="Choose the assumed-uniform scenario explicitly. Game spawn weights are not verified.")
@@ -204,11 +210,15 @@ def solve_scenario(body, *, snapshot=None, search_seconds=2.0):
                  additions="Equal mass per eligible ordinary modifier ID, including losing tiers.",
                  removals="Uniform among all eligible removable affixes; never conditioned on a favorable removal.",
                  numerical_rolls="Not simulated. Future states describe modifier groups and target-tier thresholds.")
+    if weights is not None:
+        model.update(name="empirically_estimated", additions="Estimated weight per eligible ordinary modifier ID.")
     item, owned = _starting_item(body)
     if owned is None:
         return dict(status="unsupported", expected_cost=None, steps=[], item=item, model=model,
                     msg=" ".join(item.get("warnings", [])), limitations=item.get("warnings", []))
     rows = _rows(owned)
+    if weights is not None:
+        rows = {mid: dict(row, weight=weights.get(mid, 0) if row["weight"] else 0) for mid, row in rows.items()}
     targets = []
     for key, side, maximum in zip(("prefixes", "suffixes"), ("Prefix", "Suffix"),
                                   capacity(owned.base_name, "Rare")):
@@ -247,7 +257,7 @@ def solve_scenario(body, *, snapshot=None, search_seconds=2.0):
         result = Solver(mods, owned.base_token, owned.item_level, targets, rates,
                         item_class=owned.item_class, essences=essences, essence_prices=ess_rates,
                         enabled_methods=methods, base_name=owned.base_name, allowed=allowed,
-                        policy_mode=mode)
+                        policy_mode=mode, provenance=model["name"])
         result.initial_lines = {a.mod_id: a.line for a in owned.affixes}
         return result
     solver = make("recovery")
@@ -267,7 +277,7 @@ def solve_scenario(body, *, snapshot=None, search_seconds=2.0):
     missing_prices = sorted(n for n in relevant if n not in rates and n not in ess_rates
                             and (allowed is None or n in allowed))
     common = dict(base=owned.base_token, base_name=owned.base_name, item_level=owned.item_level,
-                  item=item, model=model, weights_source="assumed_uniform", unit=EX,
+                  item=item, model=model, weights_source=model["name"], unit=EX,
                   budget=float(budget) if budget is not None else None, spent=float(spent),
                   remaining=float(remaining) if remaining is not None else None,
                   initial_base_included=False, missing_prices=missing_prices,

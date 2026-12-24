@@ -15,10 +15,12 @@ ORIGINAL_TREE = "9c0fd130cd371b7eb1bea3786891df08a14e8cd5"
 PIN = "e149e23ace8f0af29a50b385d0703c28b3b74701"
 
 
-# Reviewed immutable inputs, refrozen from PoB2 v0.28.0 for patch 1.0.1 on December 24, 2026. Normalize Git checkout newlines only.
+# Reviewed immutable inputs, refrozen from PoB2 v0.28.0 for patch 1.0.1 on December 24, 2026.
+# pob.json was refrozen the same day to mark Genesis Tree rows ("grown") on rings and belts. No other value changed.
+# Normalize Git checkout newlines only.
 FROZEN = {
     "qa/inventory/expected.json": "cb85a066464c8f6eb810d2750524874bf0b4d70129b6bc8c4f68f2af793539a1",
-    "qa/rules/pob.json": "988eb6c9b34e8c7a0e45f2321c56f068067c12cfc2ed0edcedd4906b76c032c4",
+    "qa/rules/pob.json": "f72d4ace95f07acfe2ab2e06f62e02a5675595b4d116a4c869deb4ff09e3a132",
     "data/provenance.json": "5e057382099f63f5cde3c8bc786a64db2a70b4e7fc499c78c508d3a22ae4791f",
     "data/POB_LICENSE.txt": "57ddf1de88e87d39bf443524c88d1752943b7e6d98ef9e4cf88851287cf8b839",
 }

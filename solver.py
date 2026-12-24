@@ -89,7 +89,7 @@ class Solver:
         self.mods = {m.mod_id: m for m in mods}
         self.wanted = frozenset(wanted_ids)
         self.provenance = Provenance(provenance)
-        if self.provenance not in (Provenance.ASSUMED_UNIFORM, Provenance.USER_SUPPLIED):
+        if self.provenance not in (Provenance.ASSUMED_UNIFORM, Provenance.USER_SUPPLIED, Provenance.EMPIRICAL):
             raise ValueError("Choose an explicit experimental weighting model.")
         if type(self.ilvl) is not int or not 1 <= self.ilvl <= 100 or not 1 <= len(self.wanted) <= 6:
             raise ValueError("Check item level and requested modifiers.")

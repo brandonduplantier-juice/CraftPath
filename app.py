@@ -6,7 +6,7 @@ from flask import Flask, jsonify, request, send_from_directory
 
 import threading
 import prices
-from catalog import table, pool
+from catalog import genesis_only, pool, table
 from crafting_rules import FLOORS, methods
 from item_parser import _norm, import_item
 from types import SimpleNamespace
@@ -289,6 +289,7 @@ def api_mods(base):
     item_class = _class_for_token(base)
     md = {m.mod_id: m for m in mods}
     allowed = set(methods(item_class))
+    grown = genesis_only(base)
     sources = {}
 
     def effect(mod):
@@ -308,7 +309,7 @@ def api_mods(base):
         return {"id": m.mod_id, "type": m.affix_type, "group": m.group,
                 "level": m.level, "weight": m.weight,
                 "text": " / ".join(m.text) or m.mod_id, "tier": m.tier, "ranges": m.ranges,
-                "source": getattr(m, "source", "base"),
+                "source": getattr(m, "source", "base"), "genesis": m.mod_id in grown,
                 "essence_ok": bool(eligible), "essence_sources": sorted(eligible),
                 "essence_tiers": sorted(set(eligible.values()))}
     pre = [row(m) for m in mods if m.affix_type == "Prefix"]

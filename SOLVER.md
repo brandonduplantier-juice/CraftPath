@@ -42,11 +42,12 @@ inference from recombination and, for certain classes, listings.
 [PoE2 Forge](https://www.poe2forge.com/tools/crafting-simulator/) lets users
 supply weights. Neither source provided a validated full table with sample
 sizes and uncertainty for these 1.0 pools in the review on December 15, 2026.
-CraftPath uses PoB's positive entries for eligibility only.
+CraftPath uses PoB's positive entries for eligibility only. The guided planner
+adds Craft of Exile's and PoE2DB's weights as estimates; the lab on this page does not.
 
 `probability.Provenance` distinguishes verified, empirically estimated,
 user-supplied, assumed uniform, eligibility only and unknown evidence.
-Empirical estimates are reserved for future use. No samples or uncertainty
+Empirical estimates apply only to the guided planner's full routes. No samples or uncertainty
 intervals are inferred. The browser experiment assigns the same mass to
 each eligible ordinary modifier ID, including every losing tier, and uses
 uniform random removal among removable affixes. The Python solver also
