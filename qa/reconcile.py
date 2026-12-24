@@ -8,7 +8,11 @@ from qa.provenance import HISTORY, PIN, application_digest, git, output_dir
 
 
 # Upstream v0.28.0 lists a second base under each name, so planning is now withheld.
-NEWLY_AMBIGUOUS = {"Runeforged Arced Blade", "Runeforged Shortsword"}
+NEWLY_AMBIGUOUS = {"Runeforged Arced Blade"}
+# New exact names and reference records in v0.28.0. Anything else is unreviewed.
+ADDED_ITEMS = {"Enriched Bloodstone Amulet", "Enriched Crimson Amulet", "Runeforged Bloodletting Dagger",
+               "Runeforged Crone Knife", "Runeforged Glass Shank", "Runeforged Piercing Crossbow",
+               "Runeforged Sanctuary Sword", "Runeforged Shortsword"}
 
 
 def read(path):
@@ -27,16 +31,23 @@ def inventory(out):
             assert new["totals"] == old["totals"], new["totals"]
             old, new = old["pools"], new["pools"]
         assert not old.keys() - new.keys(), (file, sorted(old.keys() - new.keys()))
+        if file != "reference":
+            assert new.keys() - old.keys() == (ADDED_ITEMS if file == "items" else set()), file
         for key, row in old.items():
             for field in ("eligibility", "kind", "completed"):
-                if field in row:
+                if field == "eligibility" and key in NEWLY_AMBIGUOUS:
+                    assert new[key][field] == "ambiguous", key
+                elif field in row:
                     assert row[field] == new[key][field], (file, key, field)
+    old_totals = read(before / "api.json")["totals"]
+    extra = [group for group, counts in totals.items()
+             for _ in range(sum(counts.values()) - sum(old_totals.get(group, {}).values()))]
     checks = Counter()
     for counts in totals.values():
         checks.update(counts)
     checks.update(r["status"] for r in read(out / "browser.json")["pools"].values())
     checks.update([read(out / "warning.json")["status"]])
-    return checks, []
+    return checks, extra
 
 
 def cases(suite, out):

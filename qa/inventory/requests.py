@@ -11,6 +11,12 @@ from .freeze import digest
 from qa.provenance import HISTORY
 
 CLIENT = app.test_client()
+# Essence.lua in PoB2 v0.28.0 maps seven more Essences to traps. They force local
+# accuracy up to row 5, local critical chance up to rows 2, 3 and 4 by grade, and
+# two effects outside ordinary groups, which adds 12 modifier and grade pairs.
+ADDED_SOURCES = {"trap": ({"Lesser Essence of Battle", "Essence of Battle", "Greater Essence of Battle",
+                           "Lesser Essence of Seeking", "Essence of Seeking", "Greater Essence of Seeking",
+                           "Perfect Essence of Haste"}, 12)}
 AUDITED = json.loads((HISTORY / "inventory/results/pools.json").read_text(encoding="utf8"))
 
 
@@ -86,7 +92,8 @@ def essence_tiers(token, row):
     # source registry give an exact positive control. A future effect split
     # needs a reviewed fixture update. Never derive the expected list from the API.
     audited = AUDITED[token]
-    permitted = set(audited["registry"])
+    sources_added, pairs_added = ADDED_SOURCES.get(token, (set(), 0))
+    permitted = set(audited["registry"]) | sources_added
     for m in result["prefixes"] + result["suffixes"]:
         expected = {name: grade for grade in ("normal", "greater", "perfect")
                     for name, level in ceilings.get(m["group"] + "|" + grade, {}).items()
@@ -101,7 +108,7 @@ def essence_tiers(token, row):
             if not set(row["registry"]).intersection(reachable):
                 bad[m["id"] + "|" + tier] = "source_withheld" if reachable else "tier_too_low"
     row.update(advertised_tiers=count, unsupported_tiers=bad)
-    assert count == audited["advertised_tiers"] - len(audited["unsupported_tiers"]), token
+    assert count == audited["advertised_tiers"] - len(audited["unsupported_tiers"]) + pairs_added, token
     if not count:
         assert not ceilings, "Review a newly empty Essence inventory"
     assert not bad, Counter(bad.values())
