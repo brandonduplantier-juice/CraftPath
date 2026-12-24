@@ -13,6 +13,8 @@ NEWLY_AMBIGUOUS = {"Runeforged Arced Blade"}
 ADDED_ITEMS = {"Enriched Bloodstone Amulet", "Enriched Crimson Amulet", "Runeforged Bloodletting Dagger",
                "Runeforged Crone Knife", "Runeforged Glass Shank", "Runeforged Piercing Crossbow",
                "Runeforged Sanctuary Sword", "Runeforged Shortsword"}
+# A Demigod shield left the export and a Verisium unique now uses Reckoner Jacket.
+REMOVED_REFERENCES = {"Golden Flame", "Runemastered Torment Jacket"}
 
 
 def read(path):
@@ -30,10 +32,13 @@ def inventory(out):
         if file == "browser":
             assert new["totals"] == old["totals"], new["totals"]
             old, new = old["pools"], new["pools"]
-        assert not old.keys() - new.keys(), (file, sorted(old.keys() - new.keys()))
+        gone = REMOVED_REFERENCES if file == "reference" else set()
+        assert old.keys() - new.keys() == gone, (file, sorted(old.keys() - new.keys()))
         if file != "reference":
             assert new.keys() - old.keys() == (ADDED_ITEMS if file == "items" else set()), file
         for key, row in old.items():
+            if key in gone:
+                continue
             for field in ("eligibility", "kind", "completed"):
                 if field == "eligibility" and key in NEWLY_AMBIGUOUS:
                     assert new[key][field] == "ambiguous", key
