@@ -592,7 +592,7 @@ function routeView(p) {
       <ol>${r.steps.map(s => `<li><strong>${esc(s.action)}</strong> · ${money(s.cost,p.unit)} each try
         ${s.adds.length ? `<br>Aim for ${esc(s.adds.join(' and '))}` : ''}
         ${s.bench.map(b => `<br>${esc(b.station)} · ${esc(b.how)}`).join('')}
-        <br>${s.certain ? 'Cannot miss.' : `Can miss.${s.if_missed.length ? ' Then ' + esc(s.if_missed.join(' or ')) + '.' : ''}`}</li>`).join('')}</ol>
+        <br>${s.certain ? 'Cannot miss.' : `Can miss.${s.if_missed.length ? ' If it does: ' + esc(s.if_missed.join(' or ')) + '.' : ''}`}</li>`).join('')}</ol>
       <p>This is the path if each step works. Totals include likely misses. ${oddsNote}</p>
       <p>Bench marks are not part of the route. Minimum roll values are not counted.</p>` : ''}
     ${r.note ? `<p>${esc(r.note)}</p>` : ''}</section>`;

@@ -116,10 +116,17 @@ class Route(unittest.TestCase):
         self.assertIn("Buy the finished item", result["summary"])
 
     def test_new_base_is_compared_when_priced(self):
-        result = self.route(base_price=.1)
+        result = plan("route", self.prices, base_price=.1)
         self.assertEqual({c["id"] for c in result["route"]["compared"]}, {"modify", "scratch"})
         totals = [c["total"] for c in result["route"]["compared"]]
         self.assertEqual(totals, sorted(totals))
+
+    def test_abandoning_the_item_is_shown_as_starting_over(self):
+        result = self.route(base_price=.01)
+        route = result["route"]
+        self.assertEqual((route["start"], route["best"]), ("scratch", "scratch"))
+        self.assertTrue(route["steps"][0]["materials"])
+        self.assertTrue(result["summary"].startswith("Start with a normal base"))
 
     def test_starts_from_a_base_without_an_item(self):
         result = self.route(text="", base_name="Slipstrike Vest", item_level=82)

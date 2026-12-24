@@ -83,6 +83,9 @@ def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished):
             row = solve(loose, goals, rates, allowed, cap, base_price, max(1, min(seconds, deadline - monotonic() - 3)))
             if row["total"] is not None:
                 routes["modify"] = dict(row, risks_protected=True)
+        # Abandoning the item at once is the same plan as starting over.
+        if routes["modify"]["steps"] and not routes["modify"]["steps"][0]["materials"]:
+            del routes["modify"]
     if not owned or base_price:
         left = deadline - monotonic()
         if left > 4:
