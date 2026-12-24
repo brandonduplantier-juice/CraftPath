@@ -4,7 +4,7 @@ CraftPath is a public Path of Exile 2 crafting planner, equipment reference and 
 
 Use the guided planner for legal next actions, modifier protection and actual spending. Use the probability lab to compare complete policies within an explicitly selected hypothetical model. Paste the actual item after each in-game action. You perform every trade and craft yourself.
 
-**Review build for Conquerors of Wraeclast.** Rules reviewed through [1.0.0b Hotfix 2](https://pathofexile2.com/en/community/post/9380) on December 15, 2026. The [PoB2 v0.26.0 export](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data) is from December 14. A later hotfix may precede a corresponding data update. Catalog membership indicates eligibility. Actual spawn weights remain unknown.
+**Review build for Conquerors of Wraeclast.** Crafting-related changes reviewed through [1.0.1](https://pathofexile2.com/community/post/24252) on December 24, 2026. The [PoB2 v0.28.0 export](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/e149e23ace8f0af29a50b385d0703c28b3b74701/src/Data) is from December 24. A later hotfix may precede a corresponding data update. Catalog membership indicates eligibility. Actual spawn weights remain unknown.
 
 ## Run locally
 

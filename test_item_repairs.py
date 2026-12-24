@@ -144,6 +144,31 @@ class Clipboard(unittest.TestCase):
             self.assertNotIn("Required goals met", result.json["summary"])
             self.assertFalse(any(s["strategy"] == "modify" for s in result.json["steps"]))
 
+    def test_rolls_from_before_1_0_1_keep_their_tier(self):
+        ring = "Rarity: Rare\nIron Ring\nItem Level: 82\n"
+        amulet = "Rarity: Rare\nCrimson Amulet\nItem Level: 82\n"
+        searing = '{ Prefix Modifier "Searing" (Tier: 6) }\n'
+        sizzling = '{ Prefix Modifier "Sizzling" (Tier: 5) }\n'
+        for text, expected in (
+                (ring + "8% increased Fire Damage", "FireDamagePercent1"),
+                (ring + "10% increased Chaos Damage", "ChaosDamagePercent1"),
+                (amulet + "9% increased Spell Damage", "SpellDamage1"),
+                (ring + searing + "10(8-12)% increased Fire Damage", "FireDamagePercent1"),
+                (ring + searing + "10(12-14)% increased Fire Damage", "FireDamagePercent1"),
+                (ring + sizzling + "13(13-17)% increased Fire Damage", "FireDamagePercent2"),
+                # Current ranges win when a plain copy fits both.
+                (ring + "13% increased Fire Damage", "FireDamagePercent1"),
+                (ring + "28% increased Cold Damage", "ColdDamagePercent4")):
+            with self.subTest(text=text):
+                result, state = import_item({"text": text})
+                self.assertTrue(result["safe"], result["warnings"])
+                self.assertEqual([a.mod_id for a in state.affixes], [expected])
+        for text in (ring + "7% increased Fire Damage",
+                     ring + searing + "13(13-17)% increased Fire Damage",
+                     ring + searing + "10(9-12)% increased Fire Damage"):
+            with self.subTest(text=text):
+                self.assertFalse(import_item({"text": text})[0]["safe"])
+
     def test_header_conflicts(self):
         raw = "Item Class: Quivers\nRarity: Rare\nWarmonger Bow\nSerrated Quiver\nItem Level: 82"
         self.assertEqual(import_item(dict(text=raw))[1].base_token, "quiver")
