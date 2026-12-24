@@ -11,13 +11,12 @@ def probe(t):
     t.compare()
     t.execute()
     session = p.context.new_cdp_session(p)
-    try:
-        session.send("Emulation.setPageScaleFactor", {"pageScaleFactor": 2})
-        t.draft()
-        submit = t.l("#result button[type=submit]")
-        submit.evaluate("e => e.scrollIntoView({block:'center', inline:'center'})")
+
+    def press(selector):
+        target = t.l(selector)
+        target.evaluate("e => e.scrollIntoView({block:'center', inline:'center'})")
         p.wait_for_timeout(280)
-        position = submit.evaluate("""e => {
+        position = target.evaluate("""e => {
             const b=e.getBoundingClientRect(), v=visualViewport;
             const cx=b.x+b.width/2, cy=b.y+b.height/2;
             return {x:cx-v.offsetLeft, y:cy-v.offsetTop, scale:v.scale,
@@ -26,9 +25,18 @@ def probe(t):
         print(position)
         assert position["scale"] == 2 and position["visible"]
         assert 0 < position["x"] < position["w"] and 0 < position["y"] < position["h"]
-        p.evaluate("""() => window.addEventListener('pointerdown',e=>{window.captured=[e.clientX,e.clientY,e.target.tagName,e.target.id]},true)""")
         p.mouse.click(position["x"], position["y"])
         assert p.evaluate("window.captured[2]") == "BUTTON"
+        return position
+
+    try:
+        session.send("Emulation.setPageScaleFactor", {"pageScaleFactor": 2})
+        t.draft()
+        p.evaluate("""() => window.addEventListener('pointerdown',e=>{window.captured=[e.clientX,e.clientY,e.target.tagName,e.target.id]},true)""")
+        position = press("#result button[type=submit]")
+        t.l("[data-action=continue]").wait_for()
+        expect(t.l(".budget")).to_contain_text("Remaining 100 Div")
+        press("[data-action=continue]")
         expect(t.l(".budget")).to_contain_text("79.99 Div", timeout=5000)
         print("PASS pointer")
         return position

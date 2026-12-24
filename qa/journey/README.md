@@ -6,7 +6,7 @@ Application **caa8c5d50ffc9f620da6b043db386de955ae73e7**, PoB data 3d6df1a, revi
 
 ## Local browser results
 
-Windows, Python 3.13.17, headless browser sessions, public `wsgi:app` bound to a temporary loopback port. The denominator is 43 distinct browser scenarios. Repeat runs on other engines are compatibility evidence. Each layout case crosses multiple views. The 24 axe scans are one composite check per full run.
+Windows, Python 3.13.17, headless browser sessions, public `wsgi:app` bound to a temporary loopback port. The denominator is 43 distinct browser scenarios. Repeat runs on other engines are compatibility evidence. Each layout case crosses multiple views. The 28 axe scans are one composite check per full run.
 
 | Browser and results | Playwright | Attempted / 43 | Pass | Fail | Blocked | Not run |
 |---|---|---:|---:|---:|---:|---:|

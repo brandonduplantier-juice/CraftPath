@@ -67,6 +67,8 @@ def security(response):
     response.headers["X-Frame-Options"] = "DENY"
     if request.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
+    if request.path.startswith("/static/game/") and request.path.endswith(".webp"):
+        response.headers["Cache-Control"] = "public, max-age=604800"
     if request.path in ("/", "/legacy", "/lab", "/equipment", "/guides", "/methods"):
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; "

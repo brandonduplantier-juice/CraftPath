@@ -88,24 +88,51 @@ class Case:
         return json.loads(event.value.path().read_text(encoding="utf8"))
 
     def back(self, step):
+        """0 is Setup, 3 is Compare, 4 is Craft."""
         self.click(f"[data-to='{step}']")
+
+    def open(self, *ids):
+        """Open collapsed sections through their own summaries."""
+        for name in ids:
+            if self.l(f"#{name}").get_attribute("open") is None:
+                self.click(f"#{name} > summary")
+
+    def edit_goal(self, i):
+        control = self.l(f'[data-goal="{i}"]')
+        if not control.is_visible():
+            self.click(f'.slot:has([data-goal="{i}"]) .slot-head')
+        control.wait_for()
+
+    def find(self, side, term):
+        self.l(f".slot.{side} .slot-head").filter(has_text="Any stat is fine").first.click()
+        self.l("#search").fill(term)
+
+    def money(self):
+        """The audit's amounts are in Divine Orbs against a budget of 100."""
+        self.open("more-budget")
+        if self.l("#unit").is_enabled():
+            self.l("#unit").select_option(DIV)
+        self.l("#budget").fill("100")
 
     def setup(self):
         self.click("[data-key=quiver]")
-        expect(self.l(".item")).to_contain_text("Demon Needle")
-        expect(self.l(".item")).to_contain_text("Item level 82")
+        expect(self.l(".item").first).to_contain_text("Demon Needle")
+        expect(self.l(".item").first).to_contain_text("Item level 82")
         assert self.l("[data-goal]").count() == 6
         self.l(f"[data-protect={MANA}]").uncheck()
 
     def constraints(self):
-        self.submit("goal")
+        self.money()
+        self.open("more-prices")
         self.click("[data-action=partial]")
         self.l("#partial_price").fill("20")
         self.l("#base_price").fill("10")
         self.l("#finished_price").fill("90")
 
     def plan(self):
-        self.submit("options")
+        self.click("[type=submit][form=options]")
+        self.l("#step-info").wait_for()
+        self.back(3)
         self.l(".strategy").first.wait_for()
         self.l("#cancel").wait_for(state="hidden")
 
@@ -124,7 +151,7 @@ class Case:
         self.l("#result").wait_for()
         if key == "partial":
             expect(self.l("#performed")).to_have_value(EX)
-            expect(self.l(".item")).to_contain_text("Frost Nock")
+            expect(self.l(".item").first).to_contain_text("Frost Nock")
             assert not self.l("#action option").filter(has_text="Crimson Iron").count()
 
     def draft(self, text=COLD, amount="20.01"):
@@ -134,7 +161,16 @@ class Case:
     def record(self, text=COLD, amount="20.01"):
         self.draft(text, amount)
         self.submit("result")
+        self.proceed()
+        self.back(3)
         self.l(".strategy").first.wait_for()
+        self.l("#cancel").wait_for(state="hidden")
+
+    def proceed(self):
+        """Accept the item that was read. Only this records the payment."""
+        self.l(".decide").wait_for()
+        self.click("[data-action=continue]")
+        self.l("#outcome .item").wait_for(state="detached")
         self.l("#cancel").wait_for(state="hidden")
 
     def price(self, value):
@@ -198,19 +234,22 @@ def transaction(t, mode):
     p.on("request", lambda r: submissions.append(r.post_data_json["spent"]) if r.url.endswith("/plan") else None)
     with p.expect_response("**/api/parse-item"):
         t.submit("result")
+    t.l(".decide").wait_for()
+    assert not submissions and t.export() == before, "reading a result must not record it"
+    t.click("[data-action=continue]")
     if mode not in ("validation", "disconnect"):
         for _ in range(100):
             if held:
                 break
             p.wait_for_timeout(25)
         assert held and held[0][1].status == 200
-        expect(t.l("#status")).to_contain_text("updating")
+        expect(t.l("#status")).to_contain_text("Updating")
         assert t.l("#stage").get_attribute("inert") is not None
         if mode == "timeout":
             p.clock.fast_forward(31000)
         elif mode == "double":
             p.keyboard.press("Enter")
-            pos = t.l("#result [type=submit]").bounding_box()
+            pos = t.l("[data-action=continue]").bounding_box()
             p.mouse.click(pos["x"] + 3, pos["y"] + 3)
             held[0][0].fulfill(response=held[0][1])
         else:
@@ -228,10 +267,13 @@ def transaction(t, mode):
         if mode == "late":
             # Distinguish the second in-flight payment from the older response.
             t.l("#paid").fill("0.02")
+            assert not t.l(".decide").count(), "an edited payment must be read again"
+            t.submit("result")
+            t.l(".decide").wait_for()
         elif held:
             held[0][0].fulfill(response=held[0][1])
-        t.submit("result")
-    t.l(".strategy").first.wait_for()
+        t.click("[data-action=continue]")
+    t.l("#outcome .item").wait_for(state="detached")
     if mode == "late":
         held[0][0].fulfill(response=held[0][1])
         p.wait_for_load_state("networkidle")
@@ -250,25 +292,26 @@ def changes(t, field):
         t.back(0)
         old, new = {"item": ("Demon Needle", "Other Needle"), "level": ("82", "83"),
                     "base": ("Serrated Quiver", "Broadhead Quiver")}[field]
+        t.open("change")
         t.l("#raw").fill(QUIVER.replace(old, new))
         t.submit("start")
-        t.l("#goal").wait_for()
-        t.submit("goal")
+        expect(t.l(".item").first).to_contain_text(new)
     elif field in ("goal", "minimum", "protection"):
-        t.back(1)
+        t.back(0)
         if field == "goal":
+            t.edit_goal(5)
             t.l('[data-goal="5"]').select_option("preferred")
         elif field == "minimum":
+            t.edit_goal(0)
             t.l('[data-roll="0"]').fill("15")
         else:
             t.l(f"[data-protect={MANA}]").check()
-        t.submit("goal")
     elif field == "prices":
         t.price("200")
     else:
-        t.back(2)
+        t.back(0)
+        t.open("more-budget", "more-prices", "more-risk")
         if field in ("risk", "allowed"):
-            t.click("#options summary")
             if field == "risk":
                 t.l("[name=risk]").check()
             else:
@@ -305,7 +348,7 @@ def changes(t, field):
     elif field == "partial":
         assert len(exported["plan"]["starts"]["partial"]["matched"]) == 4
     elif field in ("item", "level", "base"):
-        expect(t.l(".item")).to_contain_text(new)
+        expect(t.l(".item").first).to_contain_text(new)
 
 
 def launch():
@@ -375,8 +418,8 @@ def run():
 def expire(t):
     t.compare()
     t.execute()
-    t.click("#stage details summary")
-    expect(t.l("#stage")).to_contain_text("Step cost · 0.01 Div")
+    t.click(".sources summary")
+    expect(t.l("#stage")).to_contain_text("This step costs 0.01 Div")
     prior = t.export()["plan"]["quotes"][EX]
     assert prior["provenance"] == "derived" and prior["retrieved_at"]
     t.age = 961
@@ -402,10 +445,10 @@ def expire(t):
     t.click("[data-action=prices]")
     expect(t.l("#rates")).to_contain_text("Stale prices")
     t.page.keyboard.press("Escape")
-    t.back(2)
+    t.back(0)
     t.plan()
     t.execute()
-    expect(t.l("#stage")).to_contain_text("Step cost · Unknown")
+    expect(t.l("#stage")).to_contain_text("This step costs Unknown")
     t.details["after_recompute"] = t.export()["plan"]["quotes"][EX]
     screen = display.lower()
     assert "0.01 div" not in screen or "stale" in screen or "expired" in screen, (
@@ -434,7 +477,7 @@ def provenance(t):
     expect(section).to_contain_text("20.005 Div")
     t.details["comparison"] = section.inner_text()
     t.execute()
-    t.click("#stage details summary")
+    t.click(".sources summary")
     expect(t.l("#stage")).to_contain_text("Exalted Orb · 0.005 Div · manual")
     manual = t.export()["plan"]["quotes"][EX]
     t.details["override"] = manual
@@ -442,7 +485,7 @@ def provenance(t):
     t.price("")
     t.plan()
     t.execute()
-    t.click("#stage details summary")
+    t.click(".sources summary")
     expect(t.l("#stage")).to_contain_text("poe.ninja")
     q = t.export()["plan"]["quotes"][EX]
     t.details["cleared"] = q
@@ -466,12 +509,12 @@ def commitment(t, kind):
     assert current["input"]["text"] == expected and current["input"]["spent"] == spent
     assert not (kind == "partial" and "partial_text" in current["input"])
     assert current["history"][0]["unit"] == DIV
-    t.back(2)
+    t.back(0)
     assert t.l("#unit").is_disabled() and t.l("#unit").input_value() == DIV
     t.plan()
     assert t.export()["input"]["spent"] == spent
     t.execute("modify")
-    expect(t.l(".item")).to_contain_text("Primed Quiver")
+    expect(t.l(".item").first).to_contain_text("Primed Quiver")
     t.details.update(first=first, charged=spent, next=t.l("#performed").input_value())
     assert "Acquire and verify" not in t.l("#stage").inner_text()
     if kind == "partial":
@@ -487,7 +530,8 @@ def pending(t):
     t.compare()
     t.execute()
     t.draft()
-    t.back(2)
+    t.back(0)
+    t.open("more-budget")
     t.l("#unit").select_option(EX)
     t.plan()
     t.execute("scratch")
@@ -495,7 +539,7 @@ def pending(t):
                      item=t.l("#result-text").input_value(), action=t.l("#performed").input_value())
     if t.details["payment"] and t.details["item"]:
         t.submit("result")
-        t.l(".strategy").first.wait_for()
+        t.proceed()
         t.details["record"] = t.export()["history"][0]
     assert not t.details["payment"] and not t.details["item"], "Draft carried across strategy and currency change"
 
@@ -522,7 +566,8 @@ def stale_export(t):
     t.execute()
     t.record()
     prior = t.export()
-    t.back(2)
+    t.back(0)
+    t.open("more-budget")
     t.l("#budget").fill("21")
     t.click("[data-action=history]")
     expect(t.l("dialog .budget")).to_contain_text("21 Div")
@@ -563,7 +608,7 @@ def navigation(t):
     t.page.go_back()
     t.l("h1").wait_for()
     t.details["back"] = t.l("h1").first.inner_text()
-    assert t.l("#raw:visible, #goal:visible").count() == 1
+    assert t.l("#goal:visible").count() == 1 and t.l("#raw").count() == 1
     t.page.go_forward()
     t.l("#lab").wait_for()
     t.page.go_back()
@@ -576,19 +621,19 @@ def navigation(t):
 def warn(t):
     t.setup()
     t.constraints()
-    t.click("#options summary")
+    t.open("more-risk")
     t.l("[name=risk]").check()
     t.plan()
     t.execute("modify")
     step = next(s for s in t.export()["plan"]["steps"] if s["strategy"] == "modify")
     t.details.update(currency=step["currency"], risks=step["risks"])
-    expect(t.l(".item")).to_contain_text("Demon Needle")
+    expect(t.l(".item").first).to_contain_text("Demon Needle")
     expect(t.l("#stage")).to_contain_text("allowed removal")
     assert step["risks"] and any(line in step["risks"] for line in QUIVER.splitlines())
     for line in step["risks"]:
         expect(t.l("#stage .warning").filter(has_text=line).first).to_be_visible()
     if step["irreversible"]:
-        expect(t.l("#stage .risk")).to_contain_text("irreversible")
+        expect(t.l("#step-info p.risk")).to_contain_text("irreversible")
 
 
 def complete(t):
@@ -639,15 +684,15 @@ Gain 5 Mana per enemy killed"""
     t.l("#raw").fill(fixture)
     t.submit("start")
     t.l("[data-protect=ManaGainedFromEnemyDeath2]").uncheck()
-    t.click("[data-id=IncreasedAttackSpeed2]")
-    t.submit("goal")
-    t.click("#options summary")
+    t.find("Suffix", "attack speed")
+    t.click("[data-action=add][data-id=IncreasedAttackSpeed2]")
+    t.open("more-risk")
     t.click("[data-action=none]")
     t.l('[name=allowed][value="Crimson Iron"]').check()
     t.plan()
     t.execute("modify")
-    expect(t.l(".item")).to_contain_text("Silent Fang")
-    expect(t.l("#stage .risk")).to_contain_text("irreversible")
+    expect(t.l(".item").first).to_contain_text("Silent Fang")
+    expect(t.l("#step-info p.risk")).to_contain_text("irreversible")
     expect(t.l("#stage .warning").filter(has_text="Gain 5 Mana")).to_be_visible()
     t.details["warning"] = t.l("#stage").inner_text()[:650]
 
@@ -702,32 +747,35 @@ def layout(t):
     inspect(t, "invalid", "#error")
     t.l("#raw").fill(QUIVER.replace("Demon Needle", "Snow" * 40) + "\n<img src=x onerror=alert(1)>" + "X" * 300)
     t.submit("start")
-    expect(t.l(".item")).to_contain_text("Modification blocked")
+    expect(t.l(".item").first).to_contain_text("Modification blocked")
     assert not t.l(".item img[src=x]").count()
     inspect(t, "long unsafe paste", "[data-action=edit]")
-    t.back(0)
+    t.open("change")
     t.l("#raw").fill(QUIVER)
     t.submit("start")
     expect(t.l("[data-protect]:checked")).to_have_count(6)
-    t.l("#search").fill("zzz")
+    t.find("Suffix", "zzz")
     expect(t.l("#found")).to_contain_text("No matching")
     t.l("#search").fill("attack speed")
-    t.click("[data-id=IncreasedAttackSpeed4]")
+    t.click("[data-action=add][data-id=IncreasedAttackSpeed4]")
+    t.edit_goal(0)
     t.l("[data-roll]").fill("15")
     t.l("[data-goal]").select_option("preferred")
-    t.submit("goal")
+    t.click("[type=submit][form=options]")
     expect(t.l("#error")).to_contain_text("required")
     t.click("[data-action=preset]")
     expect(t.l("#error")).to_be_empty()
     assert t.l('[data-goal]').evaluate_all("rows => rows.filter(e=>e.value==='required').length") == 5
     t.l(f"[data-protect={MANA}]").uncheck()
-    expect(t.l(".item")).to_contain_text("Demon Needle")
+    expect(t.l(".item").first).to_contain_text("Demon Needle")
     expect(t.l("[data-goal]")).to_have_count(6)
-    inspect(t, "goal", "#goal [type=submit]")
+    t.edit_goal(0)
+    inspect(t, "goal", "[type=submit][form=options]")
     if t.width == 768:
         t.shot("goals", "Demon Needle · level 82 · mana expendable")
     t.constraints()
-    inspect(t, "constraints", "#options [type=submit]")
+    t.open("more-risk")
+    inspect(t, "constraints", "[type=submit][form=options]")
     t.click("[data-action=prices]")
     expect(t.l("#rates")).to_contain_text("100 Ex")
     inspect(t, "rates", "#rates [type=submit]")
@@ -747,12 +795,19 @@ def layout(t):
     if t.width == 1440:
         t.shot("compare", "Demon Needle · compare keeping, buying or crafting")
     t.execute()
-    expect(t.l("#stage")).to_contain_text("Step cost · 0.01 Div")
-    t.click("#stage details summary")
+    expect(t.l("#stage")).to_contain_text("This step costs 0.01 Div")
+    t.click(".sources summary")
     inspect(t, "execute", "#result [type=submit]")
     if t.width == 390:
         t.shot("execute", "Frost Nock · partial · Exalted Orb")
-    t.record()
+    t.draft()
+    t.submit("result")
+    t.l(".decide").wait_for()
+    inspect(t, "outcome", "[data-action=undo]")
+    t.click("[data-action=brick]")
+    inspect(t, "bricked", "[data-action=restart]")
+    t.click("[data-action=unbrick]")
+    t.proceed()
     expect(t.l(".budget")).to_contain_text("79.99 Div")
     t.click("[data-action=history]")
     t.click("dialog summary")
@@ -765,11 +820,11 @@ def layout(t):
     t.click("[data-action=reset]")
     t.click("[data-action=confirm]")
     t.click("[data-key=bow]")
-    expect(t.l(".item")).to_contain_text("367.08 physical")
-    expect(t.l(".item")).to_contain_text("Winter Flight")
+    expect(t.l(".item").first).to_contain_text("367.08 physical")
+    expect(t.l(".item").first).to_contain_text("Winter Flight")
     assert t.l("[data-goal]").count() == 6
-    inspect(t, "bow", "#goal [type=submit]")
-    t.submit("goal")
+    inspect(t, "bow", "[type=submit][form=options]")
+    t.money()
     t.plan()
     expect(t.l("#stage")).to_contain_text("Weapon DPS uses displayed properties")
     expect(t.l("#stage")).to_contain_text("character damage require a separate build calculation")
@@ -817,18 +872,25 @@ def keyboard(t):
 
     tab("[data-key=quiver]", "Enter")
     t.l("#goal").wait_for()
+    tab('.slot:has([data-goal="5"]) .slot-head', "Enter")
     tab('[data-goal="5"]', "ArrowUp")
     expect(t.l('[data-goal="5"]')).to_have_value("preferred")
-    tab(".skip[href='#continue']", "Enter")
-    tab("#goal [type=submit]", "Enter")
+    tab("#more-budget summary", "Enter")
+    tab("#budget")
+    p.keyboard.insert_text("100")
+    tab("#unit", "ArrowUp")
+    expect(t.l("#unit")).to_have_value(DIV)
     tab("#options [data-action=prices]", "Space")
     expect(t.l("dialog")).to_be_visible()
     tab('#rates [name="Divine Orb"]')
     assert "Currency prices" in t.l("dialog").aria_snapshot()
     press("Escape")
     expect(t.l("#options [data-action=prices]")).to_be_focused()
+    tab("#more-prices summary", "Enter")
     tab("[data-action=partial]", "Enter")
-    tab("#options [type=submit]", "Enter")
+    tab("[type=submit][form=options]", "Enter")
+    t.l("#step-info").wait_for()
+    tab("[data-to='3']", "Enter")
     t.l(".strategy").first.wait_for()
     tab("[data-id=partial]", "Enter")
     tab("#result-text")
@@ -836,6 +898,8 @@ def keyboard(t):
     tab("#paid")
     p.keyboard.insert_text("20.01")
     tab("#result [type=submit]", "Enter")
+    t.l(".decide").wait_for()
+    tab("[data-action=continue]", "Enter")
     expect(t.l(".budget")).to_contain_text("79.99 Div")
     with p.expect_download() as event:
         tab("#stage [data-action=export]", "Enter")
@@ -878,7 +942,8 @@ def contrast(t):
     t.l("#paid").focus()
     t.shot("forced", "Forced colors · payment focus")
     t.record()
-    t.back(2)
+    t.back(0)
+    t.open("more-budget")
     t.page.emulate_media(forced_colors="none")
     assert t.l("#unit").is_disabled()
     assert t.l("#unit").evaluate("e=>getComputedStyle(e).borderStyle==='dashed'")
@@ -900,7 +965,7 @@ def visual_checks():
 
 def verify_axe(t):
     t.details["scans"] = len(SCANS)
-    assert len(SCANS) == 24 and not any(scan["violations"] for scan in SCANS)
+    assert len(SCANS) == 28 and not any(scan["violations"] for scan in SCANS)
 
 
 def canonical(doc):
@@ -950,7 +1015,10 @@ def malformed(t, fault="unexpected"):
     with t.page.expect_response("**/api/parse-item") as response:
         t.submit("result")
     assert response.value.status == 200
-    t.l("#error").wait_for()
+    if fault not in ("parse", "affix"):
+        t.l(".decide").wait_for()
+        t.click("[data-action=continue]")
+    expect(t.l("#error")).not_to_be_empty()
     after = t.export()
     if fault == "unexpected":
         t.shot("malformed", "Frost Nock · simulated malformed response · before retry")
@@ -958,8 +1026,10 @@ def malformed(t, fault="unexpected"):
                      spent_after=after["input"]["spent"], plan_keys=list(after["plan"]))
     expect(t.l("#paid")).to_have_value("20.01")
     expect(t.l("#result-text")).to_have_value(COLD)
-    t.submit("result")
-    t.l(".strategy").first.wait_for()
+    if fault in ("parse", "affix"):
+        assert not t.l(".decide").count()
+        t.submit("result")
+    t.proceed()
     retry = t.export()
     t.details.update(records_retry=len(retry["history"]), spent_retry=retry["input"]["spent"])
     assert canonical(before) == canonical(after) and retry["input"]["spent"] == 20.01 and len(retry["history"]) == 1, (
@@ -997,7 +1067,7 @@ def manual_action_typing(t):
     expect(t.l("#result-text")).to_have_value(COLD)
     expect(t.l("#paid")).to_have_value("20.01")
     t.submit("result")
-    t.l(".strategy").first.wait_for()
+    t.proceed()
     snapshot = t.export()
     assert len(snapshot["history"]) == 1
     assert snapshot["history"][0]["action"] == "Bought partial quiver"
@@ -1026,11 +1096,13 @@ def draft_context(t, change):
     else:
         if change == "item":
             t.back(0)
+            t.open("change")
             t.l("#raw").fill(QUIVER.replace("Demon Needle", "New Needle"))
             t.submit("start")
-            t.submit("goal")
+            expect(t.l(".item").first).to_contain_text("New Needle")
         else:
-            t.back(2)
+            t.back(0)
+            t.open("more-budget", "more-prices")
             if change == "partial":
                 t.l("#partial").fill(PARTIAL.replace("Frost Nock", "New Nock"))
             else:
@@ -1064,7 +1136,7 @@ def freshness(t, trigger):
         t.page.evaluate("window.dispatchEvent(new Event('focus'))")
     elif trigger == "visibility":
         t.page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
-    expect(t.l("#step-info")).to_contain_text("Step cost · " + ("0.01 Div" if manual else "Unknown"))
+    expect(t.l("#step-info")).to_contain_text("This step costs " + ("0.01 Div" if manual else "Unknown"))
     snap = t.export()
     quotes = snap["plan"]["quotes"]
     assert quotes[EX]["value"] == (.01 if manual else None) and quotes[DIV]["value"] == 1
@@ -1094,12 +1166,11 @@ def partial_dps(t):
     text = "\n".join(line for line in BOW.splitlines() if not line.startswith("Physical Damage:"))
     t.l("#raw").fill(text)
     t.submit("start")
-    expect(t.l(".item")).to_contain_text("Weapon DPS · Partial")
-    expect(t.l(".item")).to_contain_text("Total unavailable")
+    expect(t.l(".item").first).to_contain_text("Weapon DPS · Partial")
+    expect(t.l(".item").first).to_contain_text("Total unavailable")
     t.click("[data-action=preset]")
-    t.submit("goal")
     t.plan()
-    expect(t.l(".item")).to_contain_text("Total unavailable")
+    expect(t.l(".item").first).to_contain_text("Total unavailable")
     doc = t.export()
     for obj in (doc["item"], doc["plan"]):
         assert obj["dps_status"] == "partial" and obj["dps"]["total"] is None
@@ -1110,8 +1181,8 @@ def combo(t):
     t.compare()
     t.execute()
     t.l("#action").select_option(label="Omen of Sinistral Exaltation + Exalted Orb · Unknown")
-    t.click("#stage details summary")
-    expect(t.l("#stage")).to_contain_text("Step cost · Unknown")
+    t.click(".sources summary")
+    expect(t.l("#stage")).to_contain_text("This step costs Unknown")
     expect(t.l("#stage")).to_contain_text("Unpriced. Confirm")
     expect(t.l("#stage")).to_contain_text("Omen of Sinistral Exaltation · Unknown")
     expect(t.l("#stage")).to_contain_text("Exalted Orb · 0.01 Div")
@@ -1129,6 +1200,7 @@ def zoom(t):
         t.draft()
         button = t.l("#result button[type=submit]")
         button.press("Enter")
+        t.l("[data-action=continue]").press("Enter")
         expect(t.l(".budget")).to_contain_text("79.99 Div")
     finally:
         cdp.detach()
