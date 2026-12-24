@@ -73,7 +73,11 @@ def check(browser, origin, width):
     expect(loc("#stage")).to_contain_text("Over budget")
     expect(loc("#stage")).to_contain_text("No seventh")
     screen("comparison")
-    expect(loc("[data-action=execute][data-id=modify]")).to_have_count(0)
+    loc("[data-action=execute][data-id=modify]").click()
+    options = loc("#action option").all_inner_texts()
+    assert options and all(o.startswith(("Sanguine Iron", "Sovereign Iron")) for o in options), options
+    expect(loc("#step-info")).to_contain_text("Read its tooltip before using it")
+    page.get_by_role("button", name="Plan", exact=True).last.click()
     expect(loc("#stage")).to_contain_text("Crimson Iron supports item level 64 or below")
     loc("[data-action=execute][data-id=partial]").click()
     expect(loc("#performed")).to_have_value("Exalted Orb")

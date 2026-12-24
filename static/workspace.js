@@ -722,7 +722,7 @@ function planView(state) {
       <div class="panel body stack">
         <h2>${esc(p.summary)}</h2>
         ${planWarnings(state)}
-        <p>Costs are minimums or asking prices. Random outcomes can add expense. Total cost, percentiles and the chance of finishing within budget are unknown.</p>
+        <p>Costs are minimums or asking prices. Random outcomes can add expense. ${p.route?.total == null ? 'Total cost, percentiles and the' : 'Route totals are rough estimates. The'} chance of finishing within budget ${p.route?.total == null ? 'are' : 'is'} unknown.</p>
         ${routeView(p)}
         <div>${p.strategies.map(strategy => `<section class="strategy" data-strategy="${esc(strategy.id)}">
           <div><small>${esc(strategy.status)}</small><h3>${esc(strategy.title)}</h3>

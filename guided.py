@@ -468,7 +468,8 @@ def plan_item(body):
     if item["dps"] is not None:
         warnings.append("Weapon DPS uses displayed properties. Skill effects and character damage require a separate build calculation.")
     if any(s["conditional"] for s in steps):
-        warnings.append("Unpriced steps require a cost check before spending. No completion price is known.")
+        warnings.append("Unpriced steps require a cost check before spending."
+                        + ("" if route and route["total"] is not None else " No completion price is known."))
     # Keep JSON numbers at the boundary. Arithmetic above uses integer counts or exact decimals.
     for row in steps + strategies:
         for field in ("cost", "entry_with_step", "estimate"):
