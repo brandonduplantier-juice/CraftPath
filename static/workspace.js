@@ -1,5 +1,5 @@
 // CraftPath guided planner. All item and plan decisions come from the server.
-// Keep pasted text, overrides and history in this tab's memory only.
+// Crafts are saved in this browser only (localStorage). The server keeps none.
 import {families, familyFor, equipmentIcon, tradeUrl, libraryNav, tierFloorAllows} from './ui-common.js';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char =>
@@ -32,6 +32,7 @@ const stages = ['Item', 'Goal', 'Constraints', 'Plan', 'Execute'];
 const units = {'Divine Orb': 'Div', 'Exalted Orb': 'Ex', 'Chaos Orb': 'Chaos'};
 function fresh() {
   return {
+    id: crypto.randomUUID?.() ?? String(Math.random()).slice(2), points: [], at: 0,
     step: 0, mode: 'paste', entry: {text: ''}, base: '', family: '', pool: '', level: 82,
     item: null, mods: [], goals: [], search: '', side: '', protected: [], history: [],
     config: {budget: 100, unit: 'Divine Orb', spent: 0, overrides: {}, priority: 'safest', experimental: false, risk: false},
@@ -127,7 +128,7 @@ function checkPlan(p, input) {
   expectResponse(['community','equal'].includes(p.odds?.source) && bool(p.odds.borrowed));
   checkRoute(p,input);
   checkItem(p.starts.scratch);
-  expectResponse(p.starts.scratch.used_base === state.item.used_base && Object.keys(p.quotes).length);
+  expectResponse(Object.keys(p.quotes).length);
   if (input.partial_text) {
     checkItem(p.starts.partial);
     expectResponse(p.starts.partial.original_text === input.partial_text &&
@@ -255,6 +256,7 @@ function go(step, next = state) {
   $('#error').textContent = '';
   next.step = step;
   state = next;
+  save();
 }
 const title = (text, info = '') => `<div class="heading"><h1 tabindex="-1">${text}</h1>${info}</div>`;
 function classOptions() {
@@ -283,6 +285,7 @@ function startView() {
   const paste = mode === 'paste';
   return title('Start your craft') + `
     <p class="library-note">Plan weapons, armour, jewellery and offhands. Choose a base, improve an item you own, or compare a purchase with crafting.</p>
+    ${savedView()}
     <div class="family-grid" aria-label="Equipment families">
       ${families.map(f => `<button type="button" class="family-card" data-action="family" data-id="${f.id}" aria-pressed="${!paste && state.family === f.id}">
         ${equipmentIcon(f.id)}<span><strong>${f.label}</strong><small>${f.description}</small></span></button>`).join('')}
@@ -508,10 +511,10 @@ function optionsView() {
         <div class="bar"><h2>Budget and pricing</h2>${btn('prices','Currency rates','money','link')}</div>
         <div class="fields">
           ${numberField('budget','Total budget',true)}
-          <label>Currency<select id="unit" ${state.history.length ? 'disabled' : ''}>${Object.keys(units).map(u => option(u,u,c.unit)).join('')}</select></label>
+          <label>Currency<select id="unit" ${state.points.length ? 'disabled' : ''}>${Object.keys(units).map(u => option(u,u,c.unit)).join('')}</select></label>
           ${numberField('max_attempt','Limit per action')}
         </div>
-        ${state.history.length ? '<p>Currency is locked while this craft has a spending history.</p>' : ''}
+        ${state.points.length ? '<p>Currency is locked while this craft has a spending history.</p>' : ''}
         <fieldset class="priority"><legend>What matters most?</legend>
           ${Object.entries(priorities).map(([id,p]) => `<label class="guard"><input type="radio" name="priority" value="${id}"${checked(c.priority === id)}>
             <span><b>${p.title}</b><small>${p.detail}</small></span></label>`).join('')}
@@ -633,10 +636,109 @@ async function calculate(next) {
   next.plan = await api('plan', next.lastRequest);
   expectResponse(next.plan.dps_status === next.item.dps_status &&
     JSON.stringify(next.plan.dps) === JSON.stringify(next.item.dps) &&
+    next.plan.starts.scratch.used_base === next.item.used_base &&
     next.plan.starts.scratch.base_name === (next.config.alternative || next.item.base_name) &&
     next.plan.starts.scratch.item_level === next.item.item_level);
   next.historical = null;
   go(3,next);
+}
+// Each recorded step is a point. A point keeps what is needed to return to it.
+// Going back and recording something else adds a second route from that point.
+const pointOf = s => structuredClone({entry:s.entry, mode:s.mode, goals:s.goals, protected:s.protected, spent:s.config.spent,
+  alternative:s.config.alternative, partial_text:s.config.partial_text, partial_price:s.config.partial_price});
+// The current point also keeps later edits to its item, goals and protection.
+const currentPoints = s => s.points.length ? s.points.map((p,i) => i === s.at ? {...p, ...pointOf(s)} : p) : [{parent:null, ...pointOf(s)}];
+function pathTo(points, at) {
+  const path = [];
+  for (let i = at; i != null; i = points[i].parent) path.unshift(i);
+  return path;
+}
+const recordsTo = (points, at) => pathTo(points,at).slice(1).map(i => points[i].record);
+async function openPoint(session, points, at, step) {
+  const point = points[at];
+  const item = await api('parse-item', point.entry);
+  if (!item.used_base) throw new Error('This saved item could not be read. No changes made.');
+  let mods = session.mods, poolInfo = session.poolInfo;
+  const sameClass = item.used_base === session.item?.used_base;
+  if (!sameClass) {
+    poolInfo = await api('mods/' + encodeURIComponent(item.used_base));
+    mods = [...poolInfo.prefixes, ...poolInfo.suffixes];
+  }
+  const {spent, alternative, partial_text, partial_price} = point;
+  const config = {...session.config, spent, alternative, partial_text, partial_price, risk:false};
+  if (session.item && !sameClass) delete config.allowed;
+  for (const key of ['alternative','partial_text','partial_price']) if (config[key] === undefined) delete config[key];
+  const ids = item.matched.map(a => a.mod_id);
+  const next = {...session, item, entry:point.entry, mode:point.mode, mods, poolInfo, config, points, at,
+    goals: structuredClone(point.goals).filter(g => mods.find(m => m.id === g.id)?.level <= item.item_level),
+    history: points.length ? recordsTo(points,at) : [], protected: point.protected.filter(id => ids.includes(id)), lastIds: ids,
+    base:item.base_name, level:item.item_level, family:familyFor(item.used_base), pool:item.used_base,
+    search:'', side:'', methodFilter:'', draft:null, lost:[], strategy:'', actionIndex:0, resultContext:null,
+    result:'', paid:'', performed:null, plan:null, lastRequest:null, historical:null};
+  if (step >= 3 && config.allowed?.length && next.goals.some(g => g.status === 'required')) return calculate(next);
+  state = next;
+  go(Math.min(step, next.goals.length ? 2 : 1));
+}
+function visit(at) {
+  // Step forward follows the route visited last.
+  const points = currentPoints(state);
+  const path = pathTo(points,at);
+  path.forEach((id,i) => { if (path[i + 1] != null) points[id] = {...points[id], next:path[i + 1]}; });
+  return openPoint(state, points, at, 3);
+}
+function stepBar(s) {
+  if (!s.points.length) return '';
+  const {parent, next, record} = s.points[s.at];
+  const n = pathTo(s.points,s.at).length - 1;
+  return `<div class="bar step-bar"><span>${n ? `After step ${n} · ${esc(record.action)}` : 'Starting item'}</span>
+    <span>${parent == null ? '' : btn('back','Step back','undo')}${next == null ? '' : btn('forward','Step forward','next')}</span></div>
+    ${next == null ? '' : '<p>You are looking at an earlier point. Record a different result to start another route. The old one is kept.</p>'}`;
+}
+
+const STORE = 'craftpath.crafts.v1';
+const MAX_SAVED = 10;
+let saveFailed = false;
+function savedCrafts() {
+  try {
+    const list = JSON.parse(localStorage.getItem(STORE) || '[]');
+    return Array.isArray(list) ? list.filter(c => recordLike(c) && string(c.id) && recordLike(c.config) && Array.isArray(c.points) &&
+      recordLike(c.current) && recordLike(c.current.entry) && Array.isArray(c.current.goals) && Array.isArray(c.current.protected)) : [];
+  } catch { return []; }
+}
+function store(list) {
+  try {
+    localStorage.setItem(STORE, JSON.stringify(list));
+    saveFailed = false;
+  } catch { saveFailed = true; }
+}
+function save() {
+  if (!state.item || !(state.goals.length || state.points.length)) return;
+  const {id, points, at, step, config} = state;
+  const craft = {id, at, step, config, points: points.length ? currentPoints(state) : [], current:pointOf(state),
+    name:state.item.name || state.item.base_name, steps:state.history.length, saved:Date.now()};
+  store([craft, ...savedCrafts().filter(c => c.id !== id)].slice(0,MAX_SAVED));
+}
+function savedView() {
+  const list = savedCrafts().filter(c => c.id !== state.id);
+  return list.length ? `<section class="panel body stack" id="saved"><h2>Saved crafts</h2>
+    <p>Saved in this browser only. The newest ${MAX_SAVED} are kept.</p>
+    ${list.map(c => `<div class="bar"><span><strong>${esc(c.name)}</strong> · ${c.steps === 1 ? '1 step' : (Number(c.steps) || 0) + ' steps'} recorded · ${esc(new Date(c.saved).toLocaleString())}</span>
+      <span><button type="button" data-action="resume" data-id="${esc(c.id)}" aria-label="Continue ${esc(c.name)}">Continue ${icon('next')}</button>
+      <button type="button" class="link" data-action="forget" data-id="${esc(c.id)}" aria-label="Delete saved ${esc(c.name)}">Delete</button></span></div>`).join('')}</section>` : '';
+}
+async function resume(id) {
+  const craft = savedCrafts().find(c => c.id === id);
+  if (!craft) throw new Error('This craft is no longer saved.');
+  const {points, at, step} = craft;
+  const valid = points.every((p,i) => recordLike(p) && recordLike(p.entry) && Array.isArray(p.goals) && Array.isArray(p.protected) &&
+    (i ? Number.isInteger(p.parent) && p.parent >= 0 && p.parent < i && recordLike(p.record) : p.parent === null));
+  if (!valid || (points.length && !points[at])) throw new Error('This saved craft is damaged and cannot be opened.');
+  const session = {...fresh(), id, config:{...fresh().config, ...craft.config}};
+  // A craft with no recorded step has one unlisted point: its current item.
+  if (points.length) return openPoint(session, points, at, step);
+  await openPoint(session, [{parent:null, ...craft.current}], 0, step);
+  state.points = [];
+  save();
 }
 function invalidatePlan() {
   if (state.plan) state.historical ??= {input:state.lastRequest, plan:state.plan};
@@ -726,6 +828,7 @@ function openingSource(p,a) {
 function planView(state) {
   const p = state.plan;
   return title('Compare strategies',btn('export','Export plan','export')) + `
+    ${stepBar(state)}
     <div class="split"><div class="stack">
       <div class="panel body stack">
         <h2>${esc(p.summary)}</h2>
@@ -832,6 +935,7 @@ async function replan() {
     strategy: state.strategy, before: initial, after: entry, action: $('#performed').value, spent: payment,
     protected: [...protectedBefore], goals: structuredClone(state.goals), unit: state.config.unit
   };
+  const points = currentPoints(state);
   const next = {...state, item, entry, history: [...state.history, record], protected: protectedIds,
     config: {...state.config, spent, risk: false},
     lost: current.filter(a => protectedBefore.includes(a.mod_id) && !protectedIds.includes(a.mod_id)).map(a => a.line),
@@ -841,6 +945,9 @@ async function replan() {
     delete next.config.partial_price;
   }
   if (next.config.alternative === item.base_name) delete next.config.alternative;
+  next.at = points.length;
+  points[state.at] = {...points[state.at], next:next.at};
+  next.points = [...points, {parent:state.at, record, ...pointOf(next)}];
   await calculate(next);
 }
 function showDialog(label, html) {
@@ -871,19 +978,33 @@ function priceDialog(draft = state.config.overrides) {
       <div class="bar">${btn('close','Cancel',null,'link')}${forward('Save prices')}</div>
     </form>`);
 }
-function historyDialog() {
-  refreshPrices();
-  invalidateIfChanged();
-  showDialog('Craft history', state.history.length ? `
-    ${budget()}
-    ${state.historical ? `<p>Historical plan · ${money(state.historical.input.budget,state.historical.input.unit)} budget.
-      ${state.plan ? 'The original quotes are included for reference.' : 'Settings changed. Compare again for current recommendations.'}</p>` : ''}
-    ${state.history.map((r,i) => `<details><summary>${i+1}. ${esc(r.action)} · ${money(r.spent,r.unit)}</summary>
+// A single next step stays in the same list. Several become separate routes.
+function pointList(id) {
+  const children = state.points.flatMap((p,i) => p.parent === id ? [i] : []);
+  const {record:r} = state.points[id];
+  const here = id === state.at;
+  const n = pathTo(state.points,id).length - 1;
+  const jump = here ? '<strong>You are here</strong>' :
+    `<button type="button" data-action="visit" data-id="${id}" aria-label="Go here: ${n ? 'step ' + n + ', ' + esc(r.action) : 'starting item'}">Go here</button>`;
+  return `<div class="bar point"${here ? ' aria-current="step"' : ''}>${r ? `<details><summary>${n}. ${esc(r.action)} · ${money(r.spent,r.unit)}</summary>
       <h3>Before</h3><pre>${esc(r.before.text || (r.before.base_name + ' · ilvl ' + r.before.item_level))}</pre>
       <h3>After</h3><pre>${esc(r.after.text)}</pre>
       <h3>Goals for this step</h3>${bullets(r.goals.map(g => g.status + ' · ' + (mod(g.id)?.text || g.id)))}
-    </details>`).join('')}
-    ${btn('export','Export plan and history','export')}` : '<p>Record a result from the plan to see your steps here. Export before closing this tab to keep a copy.</p>');
+    </details>` : '<span>Starting item</span>'}${jump}</div>
+    ${children.length === 1 ? pointList(children[0]) : children.map((c,i) =>
+      `<section class="route-branch"><h3>Route ${i + 1} from ${n ? 'step ' + n : 'the starting item'}</h3>${pointList(c)}</section>`).join('')}`;
+}
+function historyDialog() {
+  refreshPrices();
+  invalidateIfChanged();
+  const where = saveFailed ? 'This browser is not saving your crafts. Export before closing this tab to keep a copy.' : 'Your craft is saved in this browser.';
+  showDialog('Craft history', state.points.length ? `
+    ${budget()}
+    ${state.historical ? `<p>Historical plan · ${money(state.historical.input.budget,state.historical.input.unit)} budget.
+      ${state.plan ? 'The original quotes are included for reference.' : 'Settings changed. Compare again for current recommendations.'}</p>` : ''}
+    <p>Go to any point to plan again from there. The item and the amount spent go back to that point here. Nothing is undone in the game. ${where}</p>
+    <div class="points">${pointList(0)}</div>
+    ${btn('export','Export plan and history','export')}` : `<p>Record a result from the plan to see your steps here. ${where}</p>`);
 }
 function exportPlan() {
   refreshPrices();
@@ -893,7 +1014,8 @@ function exportPlan() {
     probabilityModel:input.experimental ? "assumed_uniform" : "eligibility_only",
     market:currentMarket(),
     item:state.item, input, remaining:remaining(input), plan:state.plan,
-    historicalPlan:state.historical ?? null, history:state.history};
+    historicalPlan:state.historical ?? null, history:state.history,
+    points:state.points.length ? currentPoints(state) : [], currentPoint:state.at};
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)], {type:'application/json'}));
   a.download = 'craftpath-plan.json';
@@ -967,11 +1089,13 @@ async function loadTemplate(template) {
 }
 function confirmNew(start) {
   showDialog('Start a new craft?', `
-    <p>This clears your item, goals, budget, prices and history in this tab.</p>
-    ${state.plan || state.history.length ? btn('export','Export session','export') : ''}
+    <p>${saveFailed ? 'This clears your item, goals, budget, prices and history. This browser is not saving crafts, so export first to keep a copy.' :
+      'This starts with an empty page. Your current craft stays under Saved crafts on the first page once it has a goal.'}</p>
+    ${state.plan || state.points.length ? btn('export','Export session','export') : ''}
     <div class="bar">${btn('close','Cancel')}${btn('confirm','Start new craft','plus','primary')}</div>`);
   $('[data-action=confirm]').onclick = () => {
     modal.close();
+    save();
     state = fresh();
     go(0);
     start?.();
@@ -981,6 +1105,17 @@ const actions = {
   retry: boot,
   prices: () => priceDialog(),
   history: historyDialog,
+  back: () => run('Going back a step…', () => visit(state.points[state.at].parent)),
+  forward: () => run('Going forward a step…', () => visit(state.points[state.at].next)),
+  visit: ({id}) => {
+    modal.close();
+    return run('Opening this point…', () => visit(Number(id)));
+  },
+  resume: ({id}) => run('Opening your saved craft…', () => resume(id)),
+  forget: ({id}) => {
+    store(savedCrafts().filter(c => c.id !== id));
+    go(0);
+  },
   export: exportPlan,
   close: () => modal.close(),
   cancel: () => task?.abort(),
@@ -989,7 +1124,7 @@ const actions = {
   help: () => showDialog('Using CraftPath', `
     <p>Paste English item text from the game or trade. Check the exact base, level and every affix. Use Edit item to correct an import.</p>
     <p>Choose required goals and protect valuable modifiers. Add current asking prices, then compare your options. You perform every action yourself in game.</p>
-    <p>Record your actual spend and paste each result to replan. This tab keeps your history in memory until you reset or reload. Export the plan to keep a copy.</p>
+    <p>Record your actual spend and paste each result to replan. Use Step back or History to return to an earlier point and try another route. Your newest ${MAX_SAVED} crafts are saved in this browser. Export the plan to keep a copy elsewhere.</p>
     <p>Modifier eligibility comes from Path of Building. Actual spawn rates are unknown. Unverified operations are blocked.</p>
     ${tradeLink()}`),
   go: ({to}) => {
@@ -1198,5 +1333,8 @@ function refreshPrices() {
   }
 }
 setInterval(refreshPrices, 1000);
+// Edits between page changes are saved when the tab is hidden or closed.
+window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.addEventListener('focus', refreshPrices);
 document.addEventListener('visibilitychange', refreshPrices);

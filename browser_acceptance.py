@@ -15,6 +15,51 @@ class Quiet(WSGIRequestHandler):
         pass
 
 
+def routes(page, submit, screen):
+    """Step back after one recorded result, try another route, then reload and continue."""
+    loc = page.locator
+    first, second = PARTIAL + "\nAdds 15 to 22 Cold Damage to Attacks", PARTIAL + "\nAdds 20 to 31 Fire Damage to Attacks"
+    expect(loc(".step-bar")).to_contain_text("After step 1 · Exalted Orb")
+    loc("[data-action=back]").click()
+    expect(loc(".step-bar")).to_contain_text("Starting item")
+    expect(loc("#stage .budget")).to_contain_text("Spent 0 Div")
+    expect(loc("#stage")).to_contain_text("Over budget")
+    loc("[data-action=forward]").click()
+    expect(loc("#stage .budget")).to_contain_text("79.99333333 Div")
+    loc("[data-action=back]").click()
+    expect(loc(".step-bar")).to_contain_text("Starting item")
+    loc("[data-action=execute][data-id=partial]").click()
+    loc("#result-text").fill(second)
+    loc("#paid").fill("20.5")
+    submit("result")
+    expect(loc("#stage .budget")).to_contain_text("79.5 Div")
+    loc("#tools [data-action=history]").click()
+    expect(loc("dialog .route-branch")).to_have_count(2)
+    expect(loc("dialog [aria-current=step]")).to_contain_text("20.5 Div")
+    screen("routes")
+    loc("dialog [data-action=visit][data-id='1']").click()
+    expect(loc("#stage .budget")).to_contain_text("79.99333333 Div")
+    page.reload()
+    expect(loc("#saved")).to_contain_text("Frost Nock")
+    screen("saved")
+    loc("#saved [data-action=resume]").first.click()
+    expect(loc("#stage .budget")).to_contain_text("79.99333333 Div")
+    loc("#tools [data-action=history]").click()
+    expect(loc("dialog .route-branch")).to_have_count(2)
+    loc("dialog details summary").first.click()
+    assert first in loc("dialog .route-branch").first.inner_text().replace("\r", "")
+    page.keyboard.press("Escape")
+    # Damaged storage must not stop the page or be loaded as a craft.
+    page.evaluate("""() => { const list = JSON.parse(localStorage['craftpath.crafts.v1']);
+      list[0].points[1].parent = 7; localStorage['craftpath.crafts.v1'] = JSON.stringify([null, list[0]]); }""")
+    page.evaluate("Object.defineProperty(Storage.prototype, 'setItem', {value() { throw Error('full'); }})")
+    page.reload()
+    loc("#saved [data-action=resume]").click()
+    expect(loc("#error")).to_contain_text("damaged")
+    loc("#saved [data-action=forget]").click()
+    expect(loc("#saved")).to_have_count(0)
+
+
 def check(browser, origin, width):
     mobile = width < 600
     page = browser.new_page(viewport={"width": width, "height": 844 if mobile else 960},
@@ -102,6 +147,7 @@ def check(browser, origin, width):
     assert exported["history"][0]["action"] == "Exalted Orb"
     assert len(exported["input"]["goals"]) == 6
     page.keyboard.press("Escape")
+    routes(page, submit, screen)
     page.reload()
     loc("[data-key=bow]").click()
     expect(loc(".item")).to_contain_text("367.08")
@@ -135,7 +181,7 @@ def check(browser, origin, width):
     expect(loc("#answer")).to_contain_text("90th percentile")
     screen("lab")
     assert not errors, errors
-    print(f"PASS {width}px - import, keyboard, pricing, plans, replan, history, export, bow, scratch, lab")
+    print(f"PASS {width}px - import, keyboard, pricing, plans, replan, step back, routes, saved crafts, export, bow, scratch, lab")
     page.close()
 
 
