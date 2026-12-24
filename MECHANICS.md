@@ -64,7 +64,10 @@ Amounts in the selected currency use a step of 0.00000001. Inputs and cumulative
 
 - `route` orders steps like `cheapest` and adds a `route` object from the scenario solver: the lowest modeled cost to reach every required goal, from the owned item, from a normal base when its price is entered, or by buying. The solver first keeps every protected line. If no route exists that way, it allows losses and sets `risks_protected`. Forgemarks and minimum rolls are outside the model.
 
-The share assumes equal weights and is used for ordering only. It is never returned as a chance. Real modifier weights are not published.
+The share uses estimated modifier weights and is used for ordering and cost only. It is never returned as a chance. Real modifier weights are not published. The response's `odds` object names the source:
+
+- `craft_of_exile`: weights copied from Craft of Exile (see below) for 53 of the 67 equipment pools. Stats it does not list for a base, such as Genesis Tree stats on rings and belts, count as unable to roll.
+- `equal`: every eligible modifier counts the same. Used for the whole plan when the pool or any wanted stat has no estimate. That covers claws, daggers, flails, one-hand swords and axes, two-hand swords and axes, traps, cannons and all-attribute armour. Top tiers are probably rarer than this assumes.
 
 ## Work benches
 
@@ -79,4 +82,4 @@ Recipes come from the [poe2db Reforging Bench page](https://poe2db.tw/us/Reforgi
 
 poe.ninja supplies live prices. Its [API notes](https://poe.ninja/docs/api) allow economy requests with caching. When one of its feeds fails, `prices_official.py` fills the missing names from the game's public [Currency Exchange endpoint](https://www.pathofexile.com/developer/docs/reference), which needs no sign-in and reports completed hours only. The price label names each source used. The trade website itself is not read: the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) prohibit automated extraction.
 
-[Craft of Exile](https://www.craftofexile.com/weightings?game=poe2) publishes estimated modifier weights from recombinator results and trade listings. It says they may contain errors and may change with patches. No license for reuse was found, so CraftPath links to it and does not copy its numbers.
+[Craft of Exile](https://www.craftofexile.com/weightings?game=poe2) publishes estimated modifier weights from recombinator results and trade listings. It says they may contain errors and may change with patches. No license or reuse terms were found. The project owner decided on 2026-12-24 to use the numbers with credit and to remove them if Craft of Exile objects. To remove them, delete `data/coe_weights.json` and `data/coe_snapshot.txt`, or set `CRAFTPATH_COE_ODDS=off`. Plans then use equal odds.

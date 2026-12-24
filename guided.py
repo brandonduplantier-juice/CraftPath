@@ -9,6 +9,7 @@ from crafting_rules import (PATCH, ORB, EXTRAS, OMENS, UNSUPPORTED, FORGEMARK_MA
 from examples import QUIVER, BOW, PARTIAL, PRESETS
 from item_parser import import_item, limits, _norm
 from item_state import capacity, magic_restriction
+from odds import for_goals
 from route import find_route
 from prices import LEAGUE, MAX_AMOUNT, amount, quotes
 
@@ -100,14 +101,16 @@ def _fraction(row, goal):
     return min(1, (high - goal["min_roll"] + step) / (high - low + step)) if high > low else 1
 
 
-def equal_share(state, option, needed):
-    """Chance of a wanted result if every eligible modifier were equally likely.
+def estimated_share(state, option, needed, weights=None):
+    """Estimated chance of a wanted result, from weights or equal odds.
 
     The game does not publish real odds. This orders choices and must never be
     shown as a real probability.
     """
     def share(rows):
-        return sum(_fraction(r, needed[r["group"]]) for r in rows if r["group"] in needed) / len(rows)
+        mass = [1 if weights is None or option.forced else weights.get(r["mod_id"], 0) for r in rows]
+        hit = sum(w * _fraction(r, needed[r["group"]]) for r, w in zip(rows, mass) if r["group"] in needed)
+        return hit / sum(mass) if any(mass) else 0
 
     if not option.rolls:
         return None
@@ -118,7 +121,7 @@ def equal_share(state, option, needed):
 
 
 def cost_to_hit(state, option, share, cost, rates):
-    """Lower bound under equal odds. A miss on a Rare also has to be removed."""
+    """Lower bound under the estimated odds. A miss on a Rare also has to be removed."""
     if cost is None or not share:
         return None
     share = Decimal(str(share))
@@ -171,7 +174,7 @@ def _step(option, strategy, needed, materials, cost, experimental):
                 miss="Stop. Compare resale or a new base against the remaining budget before risking another modifier.")
 
 
-def actions(state, strategy, goals, config, protected, rates, available, blocked):
+def actions(state, strategy, goals, config, protected, rates, available, blocked, weights=None):
     if state is None or available <= 0:
         return []
     if state.rarity == "Normal" and (reason := magic_restriction(state.base_name)):
@@ -233,7 +236,7 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
             continue
         cost = None if None in costs else known
         step = _step(option, strategy, desired, materials, cost, config.get("experimental") is True)
-        share = equal_share(state, option, desired)
+        share = estimated_share(state, option, desired, weights)
         step.update(bench=_bench(option, materials, rates), certainty=_certainty(step),
                     estimate=cost_to_hit(state, option, share, cost, rates))
         shares[id(step)] = share or 0
@@ -312,6 +315,7 @@ def plan_item(body):
         raise ValueError("Check your allowed currencies.")
     if body.get("priority") not in (None, *PRIORITIES):
         raise ValueError("Choose safest, cheapest or route.")
+    weights, odds = for_goals(token, goals)
     rates = apply_recipes(quotes(with_inputs(names), body.get("overrides"), unit))
     warnings = list(item["warnings"])
     blocked, steps, strategies = set(), [], []
@@ -376,21 +380,21 @@ def plan_item(body):
             partial_status = "Meets requirements" if done else "Verify slots"
             partial_hint = f"{part.open_pre()} prefix and {part.open_suf()} suffix slots open. All present modifiers protected."
             options = actions(part, "partial", goals, body, {a.mod_id for a in part.affixes},
-                              rates, remaining - (partial or 0), blocked)
+                              rates, remaining - (partial or 0), blocked, weights)
             steps.extend(options)
             if not done:
                 partial_status = "Conditional" if options else "No eligible improvement"
     add("partial", "Finish a partial " + target, partial_hint + " Price excludes finishing.", partial, partial_status)
     current = state and state.source != "scratch"
     done = bool(current and not any(g["status"] == "required" for g in missing(goals, state).values()))
-    existing = actions(state, "modify", goals, body, protected, rates, remaining, blocked) if current else []
-    scratch_steps = actions(fresh, "scratch", goals, body, set(), rates, remaining - (blank or 0), blocked)
+    existing = actions(state, "modify", goals, body, protected, rates, remaining, blocked, weights) if current else []
+    scratch_steps = actions(fresh, "scratch", goals, body, set(), rates, remaining - (blank or 0), blocked, weights)
     route = None
     if body.get("priority") == "route" and remaining and not done:
         owned = dict(text=body["text"], protected=sorted(protected),
                      sacrificable=sorted(present - protected)) if current else None
         route = find_route(owned, dict(base_name=target, item_level=lvl), goals, rates, set(allowed),
-                           body["max_attempt"], blank, finished)
+                           body["max_attempt"], blank, finished, weights)
         if route["steps"]:
             first = route["steps"][0]["materials"]
             offered = existing if route["start"] == "modify" else scratch_steps
@@ -475,7 +479,7 @@ def plan_item(body):
         for field in ("cost", "entry_with_step", "estimate"):
             if row.get(field) is not None:
                 row[field] = float(row[field])
-    return dict(priority=priority, route=route, summary=summary, warnings=warnings, remaining=float(remaining), strategies=strategies,
+    return dict(priority=priority, route=route, odds=odds, summary=summary, warnings=warnings, remaining=float(remaining), strategies=strategies,
                 reference=reference, unsupported=UNSUPPORTED,
                 steps=steps, starts=dict(scratch=scratch, partial=partial_item), blocked=sorted(blocked), quotes=rates, utility=utility(state) if state else [],
                 dps=item["dps"], dps_status=item["dps_status"],

@@ -1,7 +1,7 @@
 """Cheapest estimated way to the finished item, for the guided planner.
 
-This reuses the scenario solver. Its totals assume equal odds for every eligible
-modifier, because the game does not publish real ones.
+This reuses the scenario solver. Its totals use estimated modifier weights when
+there are any, and otherwise equal odds. The game does not publish real ones.
 """
 from decimal import Decimal
 from time import monotonic
@@ -34,7 +34,7 @@ def _step(row, factor, rates):
                    for a in fail.get("next_actions", [])])
 
 
-def solve(start, goals, rates, allowed, cap, base_price, seconds):
+def solve(start, goals, rates, allowed, cap, base_price, seconds, weights):
     """One route, or a plain reason there is none."""
     factor = Decimal(1) if rates[EX]["provenance"] == "identity" else rates[EX]["ex_per_unit"]
     if factor is None:
@@ -51,7 +51,7 @@ def solve(start, goals, rates, allowed, cap, base_price, seconds):
     try:
         result = solve_scenario(dict(start, experimental=True, prices=prices, essence_prices=essences,
                                      prefixes=sides["Prefix"], suffixes=sides["Suffix"],
-                                     allowed=[*known, "White Base"]), search_seconds=seconds)
+                                     allowed=[*known, "White Base"]), search_seconds=seconds, weights=weights)
     except ValueError as exc:
         return dict(status="unsupported", total=None, steps=[], note=str(exc))
     if result["status"] != "ok":
@@ -69,18 +69,18 @@ def solve(start, goals, rates, allowed, cap, base_price, seconds):
                 if result["policy_scope"] == "restart_fallback" else "")
 
 
-def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished):
+def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished, weights=None):
     """Compare finishing the owned item, starting over and buying."""
     deadline = monotonic() + SECONDS
     routes = {}
     if owned:
         seconds = 6 if base_price else 10
-        routes["modify"] = solve(owned, goals, rates, allowed, cap, base_price, seconds)
+        routes["modify"] = solve(owned, goals, rates, allowed, cap, base_price, seconds, weights)
         # A miss can fill a slot that only a random removal clears. If protection
         # rules that out, show the route anyway and name what it could cost.
         if routes["modify"]["status"] == "unreachable" and owned["protected"]:
             loose = dict(owned, protected=[], sacrificable=owned["protected"] + owned["sacrificable"])
-            row = solve(loose, goals, rates, allowed, cap, base_price, max(1, min(seconds, deadline - monotonic() - 3)))
+            row = solve(loose, goals, rates, allowed, cap, base_price, max(1, min(seconds, deadline - monotonic() - 3)), weights)
             if row["total"] is not None:
                 routes["modify"] = dict(row, risks_protected=True)
         # Abandoning the item at once is the same plan as starting over.
@@ -89,7 +89,7 @@ def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished):
     if not owned or base_price:
         left = deadline - monotonic()
         if left > 4:
-            row = solve(fresh, goals, rates, allowed, cap, base_price, min(10, left - 3))
+            row = solve(fresh, goals, rates, allowed, cap, base_price, min(10, left - 3), weights)
             if row["total"] is not None and base_price:
                 row["total"] = float((Decimal(str(row["total"])) + base_price).quantize(TICK))
             routes["scratch"] = row

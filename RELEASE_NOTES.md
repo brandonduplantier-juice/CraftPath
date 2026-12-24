@@ -6,7 +6,7 @@
 - Bench steps appear where they apply: Varric's Reforging Bench for Forgemarks, and the Forgemaster's Bench when three lower Essences cost less than buying the higher one.
 - Live prices now also cover Essences, Omens and Forgemarks. If poe.ninja fails, the game's own hourly trade history fills the gap.
 - Greater and Perfect Forgemarks are offered, with a warning to read the tooltip because no item level limit is confirmed.
-- The rough cost assumes every eligible modifier is equally likely. The game does not publish real odds.
+- Rough costs and full routes use estimated odds from [Craft of Exile](https://www.craftofexile.com/weightings?game=poe2) where it has them, and equal odds otherwise. Each estimate says which. The game does not publish real odds.
 
 # Unreleased · Patch 1.0.1 data
 

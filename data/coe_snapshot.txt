@@ -1,0 +1,218 @@
+A=18,21,218,219,220,221,222,223,224,225,226,227
+B=1,2,3,5,6,8,9,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,52,53,54,55,56,57,229
+C=16,20,23,25,216,228,244
+D=16,18,20,21,23,25,33,34,35,36,37,38,216,218,219,220,221,222,223,224,225,226,227,228,244
+E=45,46,47,48,49,50
+F=33,34,35,36,37,38
+G=39,40,41,42,43,44
+H=18,21,220,221,222,223,224,225
+I=1,33,34,35,36,37,38
+J=3,5,6,8,9,45,46,47,48,49,50
+K=52,53,54,55,56,57
+L=5,6,8,9
+M=16,23,244
+N=16,23,25,216,244
+O=18,21,218,226
+P=20,216,228
+Q=20,228
+R=33,39,52
+S=34,40,53
+U=25,216
+--
++# to Strength|s|1000*8@1,2,5,16,23,33,39,45,52;1000*9@3;500*8@8,9,36,37,42,43,48,49,55,56,228;250*8@17,216;600*8@244
++# to Dexterity|s|1000*8@1,2,4,6,20,40,46,53;500*8@8,42,44,48,50,55,57,228;750*8@U;1000*9@F
++# to Intelligence|s|1000*8@1,2,18,21,35,41,47,218,219,220,221,222,223,224,225,226,227,229;500*8@9,37,38,43,44,49,50;750*8@17;250*8@25;1000*9@K;400*8@244
++# to all Attributes|s|400*4@1;800*9@2
++#% to Fire Resistance|s|1000*8@B
++#% to Cold Resistance|s|1000*8@B
++#% to Lightning Resistance|s|1000*8@B
++#% to all Elemental Resistances|s|800*5@1;800*6@2,9
++#% to Chaos Resistance|s|250*6@B
++# to maximum Life|p|1000*8@1;1000*9@2,33,34,35,36,37,38,39,40,41,42,43,44;1000*10@3,52,53,54,55,56,57;1000*11@L;1000*13@E
++# to maximum Mana|p|1000*12@1;1000*13@2;1000*9@3,33,34,35,36,37,38,39,40,41,42,43,44;1000*11@17,18,21,218,219,220,221,222,223,224,225,226,227,229;1000*10@K
++# to Evasion Rating|p|1000*7@34,40;1000*11@46;1000*8@53
+Adds # to # Physical Damage to Attacks|p|1000*6 800 600 400@1,4,33,34,35,36,37,38
+Adds # to # Fire damage to Attacks|p|500*6 400 300 200@I;500*6 400 300@4
+Adds # to # Cold damage to Attacks|p|500*6 400 300 200@I;500*6 400 300@4
+Adds # to # Lightning damage to Attacks|p|500*6 400 300 200@I;500*6 400 300@4
+# Life Regeneration per second|s|1000*7@1;1000*10@2;1000*9@3;1000*8@39,40,41,42,43,44,52,53,54,55,56,57;1000*11@E
+#% increased Mana Regeneration Rate|s|1000*6@1,2,17,18,21,218,219,220,221,222,223,224,225,226,227,229
+Leech #% of Physical Attack Damage as Life|s|1000*2@1;1000*4@F
+Leech #% of Physical Attack Damage as Mana|s|1000*2@1;1000*4@F
+Gain # Life per enemy killed|s|750*6@1,4;750*8@D
+Gain # Mana per enemy killed|s|750*6@1,4;750*8@D
+#% increased Cast Speed|s|1000*5@1;800*6@2;1000*5 500 250@A;1000*5 500@229
++# to Accuracy Rating|p|800*7 400@1,2;800*7 400 200@4,33,34,35,36,37,38,52,53,54,55,56,57;800*5 600*2 300 200@N;800*5 600*2 300 200 100@Q
+#% increased Rarity of Items found|s|1000*3@1,2,33,34,35,36,37,38,39,40,41,42,43,44,52,53,54,55,56,57
+#% increased Rarity of Items found|p|1000*3@1,2,52,53,54,55,56,57
+#% increased Light Radius, #% increased Mana Regeneration Rate|s|1000*3@1,17,18,21,218,219,220,221,222,223,224,225,226,227
+#% increased maximum Life|p|300*3@2
+#% increased maximum Mana|p|300*3@2
++# to maximum Energy Shield|p|1000*7@35,41;1000*11@47;1000*8@54
+#% increased Armour|p|1000*7@R;1000*8@45
+#% increased Evasion Rating|p|1000*7@S;1000*8@46
+#% increased maximum Energy Shield|p|1000*7@2
++# to Level of all Spell Skills|s|500 250 100@2
++# to Level of all Minion Skills|s|500 250 100@2;500 250@K
++# to Level of all Melee Skills|s|500 250 100@2;1000 750 500 250@16,23,25,244;500 250@F;500 375 250 125@216
++# to Level of all Projectile Skills|s|500@4;500 250 100@2;1000 750 500 250@Q;500 375 250 125@216
+#% increased Critical Hit Chance|s|1000*3 500 250 125@2;250 1000 500 1000*2@33;1000*3 500 250@34,35,38,52,53,54,55,56,57;250 500 1000*3@36;1000 250 500 1000*2@37
+#% increased Critical Damage Bonus|s|1000*3 500 250 125@2
++# to Spirit|p|500*4 400@2;500*4 400 300 200 100@E
+#% of Damage taken Recouped as Life|s|500*5@2
+#% of Damage taken Recouped as Mana|s|500*5@2
++# to Armour|p|1000*7@33,39;1000*11@45;1000*8@52
++# to Stun Threshold|s|800*10@J;800*11@G
+# to # Physical Thorns damage|p|1000*7@J
+#% increased Flask Life Recovery rate|p|800*6@3
+#% increased Flask Mana Recovery rate|p|800*6@3
+#% increased Charm Effect Duration|p|800*5@3
+#% increased Flask Charges gained|s|800*6@3
+#% reduced Flask Charges used|s|800*6@3
+#% increased Charm Charges gained|s|800*6@3
+#% reduced Charm Charges used|s|800*6@3
+#% increased Attack Speed|s|500*4@4,33,34,35,36,37,38;1000*4 500*2 200 100@16,23,25,216;1000*3 500 400@Q
+#% increased Critical Hit Chance for Attacks|s|1000*3 500 250 125@4
+#% increased Critical Damage Bonus for Attack Damage|s|1000*3 500 250 125@4
++#% Surpassing chance to Pierce a target|s|500*5@4
+#% increased Projectile Speed|p|1000*5@4
+#% increased Damage with Bow Skills|p|500*6@4
+#% increased Armour, +# to Stun Threshold|p|1000*6@5,39
+#% additional Physical Damage Reduction|s|800*5@5
+#% reduced Attribute Requirements|s|800*5@5,6,8,9,52,53,54,55,56,57,229;1000*5@16,17,18,20,21,23,25,216,218,219,220,221,222,223,224,225,226,227,228,244;700*5@F;750*5@G;900*5@E
+#% increased Block chance|p|1000*3@L
++#% to Maximum Fire Resistance|s|250*3@L
++#% to Maximum Cold Resistance|s|250*3@L
++#% to Maximum Lightning Resistance|s|250*3@L
++#% to Maximum Chaos Resistance|s|125*3@L
++#% to all Maximum Elemental Resistances|s|125*2@L
+#% increased Evasion Rating, +# to Stun Threshold|p|1000*6@6,40
++# to Armour, +# to Evasion Rating|p|1000*7@8;1000*4@36,42;1000*8@48;1000*5@55
+#% increased Armour and Evasion|p|1000*8@8,48;1000*7@36,42,55
+#% increased Armour and Evasion, +# to Stun Threshold|p|1000*6@8,42
+Hits against you have #% reduced Critical Damage Bonus|s|800*5@8
++# to Armour, +# to maximum Energy Shield|p|1000*7@9;1000*4@37,43;1000*8@49;1000*5@56
+#% increased Armour and Energy Shield|p|1000*8@9,49;1000*7@37,43,56
+#% increased Armour and Energy Shield, +# to Stun Threshold|p|1000*6@9,43
+Adds # to # Fire Damage|p|1200*6 720 480 300 120@16,23;800*6 480 320 200 80@20,25;900*6 540 360 225 90@216;1000*6 600 400 250 100@228;1100*6 660 440 275 110@244
+Adds # to # Cold Damage|p|800*6 480 320 200 80@16,20,23,216,228;900*6 540 360 225 90@25;1000*6 600 400 250 100@244
+Adds # to # Lightning Damage|p|800*6 480 320 200 80@16,23;1200*6 720 480 300 120@20;1100*6 660 440 275 110@U;1000*6 600 400 250 100@228;800*6 480 360 200 80@244
+Adds # to # Physical Damage|p|1000*5 600 400 200 100@C
+#% increased Elemental Damage with Attacks|p|500*6@C
+#% increased Physical Damage|p|1000*3 400 200 100 50 25@C
+#% increased Physical Damage, +# to Accuracy Rating|p|1000*4 600 400 200 100@C
+Leeches #% of Physical Damage as Life|s|1000*4@C
+Leeches #% of Physical Damage as Mana|s|1000*4@C
+Grants # Life per Enemy Hit|s|1000*4@C
+#% increased Critical Hit Chance|s|1000*3 500 250 125@C
++#% to Critical Damage Bonus|s|1000*3 500 250 125@C
+#% increased Light Radius, +# to Accuracy Rating|s|1000*3@16,20,23,25,52,53,54,55,56,57,216,228,244
+Causes #% increased Stun Buildup|s|1000*6@N
+Allies in your Presence have +#% to all Elemental Resistances|s|800*6@17
+Allies in your Presence deal # to # added Attack Physical Damage|p|500*6 400 300 200@17
+Allies in your Presence deal # to # added Attack Fire Damage|p|500*6 400 300 200@17
+Allies in your Presence deal # to # added Attack Cold Damage|p|500*6 400 300 200@17
+Allies in your Presence deal # to # added Attack Lightning Damage|p|500*6 400 300 200@17
+Allies in your Presence deal #% increased Damage|p|1000*3 600 400 200 100 50@17
+Allies in your Presence Regenerate # Life per second|s|1000*10@17
+Allies in your Presence have #% increased Attack Speed|s|1000*4@17
+Allies in your Presence have #% increased Cast Speed|s|1000*4@17
+Allies in your Presence have #% increased Critical Hit Chance|s|1000*3 500 250 125@17
+Allies in your Presence have #% increased Critical Damage Bonus|s|1000*3 500 250 125@17
+#% increased Spirit|p|1000*3 600 400 200 100 50@17
+#% increased Spirit, +# to maximum Mana|p|1000*3 600 400 200 100@17
+#% increased Presence Area of Effect|s|500*4@17
+Minions have #% increased maximum Life|s|1000*6@17
+#% increased Critical Hit Chance for Spells|s|1000*3 500 250 125@A;1000*3 500 250@229
+#% increased Critical Spell Damage Bonus|s|1000*3 500 250 125@A;1000*3 500 250@229
+#% increased Flammability Magnitude|s|1000*3 500*2@18,21,220,223
+#% increased Freeze Buildup|s|1000*3 500*2@18,21,222,224
+#% increased chance to Shock|s|1000*3 500*2@18,21,221,225
+Gain #% of Damage as Extra Fire Damage|p|500*6@A
+Gain #% of Damage as Extra Cold Damage|p|500*6@A
+Gain #% of Damage as Extra Lightning Damage|p|500*6@A
+#% increased Attack Speed|s|1000*4 500*2 200 100@244
+#% increased Armour, +# to maximum Life|p|1000*6@33,45,52
+Gain # Life per Enemy Hit with Attacks|s|1000*4@F
+#% increased Evasion Rating, +# to maximum Life|p|1000*6@34,46,53
+#% increased Energy Shield|p|1000*7@35,41,54,229;1000*8@47
+#% increased Energy Shield, +# to maximum Life|p|1000*6@35,47,54
+#% increased Armour and Evasion, +# to maximum Life|p|1000*6@36,48,55
+#% increased Armour and Energy Shield, +# to maximum Life|p|1000*6@37,49,56
++# to Evasion Rating, +# to maximum Energy Shield|p|1000*4@38,44;1000*8@50;1000*5@57
+#% increased Evasion and Energy Shield|p|1000*7@38,44,57;1000*8@50
+#% increased Evasion and Energy Shield, +# to maximum Life|p|1000*6@38,50,57
+#% increased Movement Speed|p|1000*6@G
+#% reduced Shock duration on you|s|500*5@G
+#% reduced Chill Duration on you|s|500*5@G
+#% reduced Freeze Duration on you|s|500*5@G
+#% increased Energy Shield, +# to Stun Threshold|p|1000*6@41
+#% increased Evasion and Energy Shield, +# to Stun Threshold|p|1000*6@44
+#% increased Armour, +# to Armour|p|1000*6@45
+#% reduced Duration of Bleeding on You|s|500*5@E
+#% reduced Poison Duration on you|s|500*5@E
+#% reduced Ignite Duration on you|s|500*5@E
+#% increased Evasion Rating, +# to Evasion Rating|p|1000*6@46
+#% increased Energy Shield, +# to maximum Energy Shield|p|1000*6@47
+#% increased Armour and Evasion, +# to Armour, +# to Evasion Rating|p|1000*6@48
+#% increased Armour and Energy Shield, +# to Armour, +# to maximum Energy Shield|p|1000*6@49
+#% increased Evasion and Energy Shield, +# to Evasion Rating, +# to maximum Energy Shield|p|1000*6@50
+#% increased Armour, +# to maximum Mana|p|1000*6@52
+#% increased Evasion Rating, +# to maximum Mana|p|1000*6@53
+#% increased Energy Shield, +# to maximum Mana|p|1000*6@54,229
+#% increased Armour and Evasion, +# to maximum Mana|p|1000*6@55
+#% increased Armour and Energy Shield, +# to maximum Mana|p|1000*6@56
+#% increased Evasion and Energy Shield, +# to maximum Mana|p|1000*6@57
+Loads an additional bolt|s|250@228
+Loads # additional bolts|s|125@228
+#% increased Energy Shield Recharge Rate|s|500@37,38,43,44,56,57;1000@35,41,54;500*3@9
+#% increased Fire Damage|p|500*6@1
+#% increased Cold Damage|p|500*6@1
+#% increased Lightning Damage|p|500*6@1
+#% increased Chaos Damage|p|500*6@1
+Gain Deflection Rating equal to #% of Evasion Rating|s|1000*6@6,46;500*6@8,48,50;1000*5@S;500*5@36,38,42,44,55,57
+#% increased Energy Shield Recharge Rate|s|1000*3@47,229;500*3@49,50
++#% of Armour also applies to Elemental Damage|s|1000*6@5,45;500*6@8,9,48,49;1000*5@R;500*5@36,37,42,43,55,56
++# to maximum Energy Shield|p|1000*10@229
++# to Evasion Rating|p|1000*10@6
+#% increased Evasion Rating|p|1000*8@6
++# to Armour|p|1000*10@5
+#% increased Armour|p|1000*8@5
+#% increased Spell Damage|p|1000*6@2
++# to maximum Energy Shield|p|1000*10@2
+#% increased Armour|p|1000*7@2
+#% increased Evasion Rating|p|1000*7@2
++# to Armour|p|1000*10@3
++# to Evasion Rating|p|1000*9@1
+Bow Attacks have +#% Surpassing chance to fire an additional Projectile|s|500 250@4;400 300 200 125@20
++# to Level of all Trap Skills|s|500 250 100@2
+Flasks gain # charges per Second|p|800*5@3
++# to Level of all Spell Skills|p|500@229;200 150 100@18,218,219,220,221,222;200 150 100 50@21,223,224,225,226,227
+#% more Spell Damage|p|1000*3 600 400 200 100 50@A;1000*3 600 400@229
+#% increased Decay inflicted|s|500*2@O
+#% increased Withered Magnitude|s|500*2@O
+#% increased Curse Magnitudes|s|500*2@A
++# to Level of all Chaos Spell Skills|p|1000 750 500 250@18,218;1000 750 500 250 100@21,226
+#% more Spell Damage, +# to maximum Mana|p|1000*3 600 400 200 100@18,21,218,219,220,221,222,223,224,226,227;1000*3 400 200 100 600@225
+#% chance for Spell Skills to fire 2 additional Projectiles|s|500*2@A
+#% increased Magnitude of Damaging Ailments you inflict|s|500*2@P
+#% increased Exposure Effect|s|500*2@H
++# to maximum number of Elemental Infusions|s|500*2@H
++# to Level of all Fire Spell Skills|p|1000 750 500 250@18,220;1000 750 500 250 100@21,223
++# to Level of all Cold Spell Skills|p|1000 750 500 250@18,222;1000 750 500 250 100@21,224
++# to Level of all Lightning Spell Skills|p|1000 750 500 250@18,221;1000 750 500 250 100@21,225
++# to Maximum Rage|s|500*2@M
+Generate # Glory when you kill an enemy|s|500*2@M
+Skills which create Fissures have a #% chance to create an additional Fissure|s|500@16,23
+#% Surpassing chance for Slam Skills you use yourself to cause an Aftershock|s|500*2@16,23
+Warcries Empower an additional Attack|s|500@M
+Break #% increased Armour|s|500*2@16,23
+#% chance when you gain an Endurance Charge to gain an additional Endurance Charge|s|500@M
+#% chance when you gain a Frenzy Charge to gain an additional Frenzy Charge|s|500@20,216
+#% chance when you gain a Power Charge to gain an additional Power Charge|s|500@18,21,25,219,227,244
++# to Level of all Physical Spell Skills|p|1000 750 500 250@18,219;1000 750 500 250 100@21,227
++# to Level of all Minion Skills|p|1000 750 500 250@17
+#% reduced Movement Speed Penalty from using Skills while moving|s|500@P
+Grenade Skills have +# Cooldown Uses|s|500@228
+Grenade Skills have +# Cooldown Use|s|500@228
+#% increased bonuses gained from Shapeshifting forms|s|500*2@244
