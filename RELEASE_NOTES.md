@@ -1,4 +1,13 @@
-# Unreleased · Guided CraftPath for PoE2 1.0
+# Unreleased · Patch 1.0.1 data
+
+Reviewed through 1.0.1 on 2026-12-24. PoB2 v0.28.0 at e149e23ace8f0af29a50b385d0703c28b3b74701 supplies the eligibility catalog. See the [comparison](data/DATA_DIFF.md).
+
+- New values for 16 ring and 6 amulet modifiers, eight new base names, lower attribute requirements on some body armours and the Sanguar material names.
+- Items rolled before 1.0.1 still import. Their old ring and amulet values resolve to the same tier.
+- Shield and quarterstaff pools keep their existing names although the export now splits them into separate types. Saved goals and archived guides are unaffected.
+- The two Puppet Master sceptre modifiers enabled in 1.0.1 are not in the export yet.
+
+# Guided CraftPath for PoE2 1.0
 
 Reviewed through 1.0.0b Hotfix 2 on 2026-12-15. PoB2 v0.26.0 at 3d6df1a6600976d50131baa5698e606f31e51db5 supplies the eligibility catalog. See the [comparison](data/DATA_DIFF.md).
 

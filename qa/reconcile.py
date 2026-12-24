@@ -7,6 +7,10 @@ import sys
 from qa.provenance import HISTORY, PIN, application_digest, git, output_dir
 
 
+# Upstream v0.28.0 lists a second base under each name, so planning is now withheld.
+NEWLY_AMBIGUOUS = {"Runeforged Arced Blade", "Runeforged Shortsword"}
+
+
 def read(path):
     return json.loads(path.read_text(encoding="utf8"))
 
@@ -22,7 +26,7 @@ def inventory(out):
         if file == "browser":
             assert new["totals"] == old["totals"], new["totals"]
             old, new = old["pools"], new["pools"]
-        assert old.keys() == new.keys(), file
+        assert not old.keys() - new.keys(), (file, sorted(old.keys() - new.keys()))
         for key, row in old.items():
             for field in ("eligibility", "kind", "completed"):
                 if field in row:

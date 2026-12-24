@@ -42,7 +42,7 @@ python -m pip check
 python -m unittest discover -v
 python test_crafts.py 1
 python test_crafts.py
-python build_pools.py --check --compare-ref 113e9d2
+python build_pools.py --check --compare-ref 96b938e
 git diff --check
 ```
 

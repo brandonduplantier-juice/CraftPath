@@ -12,8 +12,11 @@ import sys
 
 HERE = Path(__file__).parent
 DATA = HERE.parents[1] / "data"
-PIN = "3d6df1a6600976d50131baa5698e606f31e51db5"
+PIN = "e149e23ace8f0af29a50b385d0703c28b3b74701"
 UNCONFIRMED = {"One Hand Axe", "Two Hand Axe", "Flail", "Claw"}
+# v0.27+ exports name the shield families and quarterstaves as separate types.
+RENAMED = {"Tower Shield": "Shield", "Buckler": "Shield", "Targe": "Shield",
+           "Crest Shield": "Shield", "Quarterstaff": "Staff"}
 ARCHIVE = {"Fishing Rod", "Prospero's Coin", "Transcendent Limb", "Flask", "Charm", "Jewel"}
 
 
@@ -56,6 +59,7 @@ def read_bases(text):
             if name in {"tags", "req", "armour", "weapon"}:
                 entries = [pair.strip().split(" = ") for pair in raw.strip("{} ").split(",") if pair.strip()]
                 row[name] = {k: json.loads(v) for k, v in entries}
+        row["type"] = RENAMED.get(row["type"], row["type"])
         row["tags"] = sorted(k for k, v in row["tags"].items() if v)
         yield row
 

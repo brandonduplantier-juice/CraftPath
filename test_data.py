@@ -6,6 +6,7 @@ import unittest
 
 import build_pools
 from build_weights import BASE_TAGS, weight_for_base
+from catalog import bases, pool
 from pob_loader import parse_modfile
 from putrefaction import plan_putrefaction
 
@@ -69,13 +70,26 @@ class DataTests(unittest.TestCase):
         self.assertNotIn("shield_int", BASE_TAGS)
         self.assertNotIn("shield_dex_int", BASE_TAGS)
 
+    def test_1_0_1_jewellery_values(self):
+        # Official 1.0.1 notes, Item Changes: https://pathofexile2.com/community/post/24252
+        ring, amulet = pool("ring"), pool("amulet")
+        for kind in ("Fire", "Cold", "Lightning", "Chaos"):
+            for i, span in enumerate(((12, 14), (15, 18), (19, 23), (24, 28)), 1):
+                self.assertEqual([tuple(r) for r in ring[f"{kind}DamagePercent{i}"]["ranges"]], [span])
+        for i, span in enumerate(((14, 18), (19, 23), (24, 28), (29, 34), (35, 41), (42, 48)), 1):
+            self.assertEqual([tuple(r) for r in amulet[f"SpellDamage{i}"]["ranges"]], [span])
+        self.assertEqual(bases()["Runeforged Exquisite Vest"]["armour"]["Evasion"], 340)
+        self.assertNotIn("EnergyShield", bases()["Runeforged Exquisite Vest"]["armour"])
+        for name in ("Enriched Crimson Amulet", "Enriched Bloodstone Amulet"):
+            self.assertEqual(bases()[name]["token"], "amulet")
+
     def test_currency_mapping(self):
         names = read("currency_names.json")
         for key, name in (("CurrencyAddModToRare3", "Perfect Exalted Orb"),
                           ("CurrencyUpgradeToMagic2", "Greater Orb of Transmutation"),
                           ("ConquerorsReforgeWeaponLow", "Crimson Iron"),
                           ("ConquerorsReforgeWeaponHigh", "Sovereign Iron"),
-                          ("ConquerorsReforgeWeaponModTier", "Crimson Copper"),
+                          ("ConquerorsReforgeWeaponModTier", "Sanguar Resin"),
                           ("CurrencyArcaneFluxCold", "Chilling Flux"),
                           ("CurrencyVerisiumAlloy10", "Celestial Alloy")):
             self.assertEqual(names["Metadata/Items/Currency/" + key], name)

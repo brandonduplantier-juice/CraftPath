@@ -12,7 +12,7 @@ import sys
 
 src = Path(sys.argv[1])
 manifest = json.loads(Path("data/provenance.json").read_text())
-assert manifest["revision"] == "3d6df1a6600976d50131baa5698e606f31e51db5"
+assert manifest["revision"] == "e149e23ace8f0af29a50b385d0703c28b3b74701"
 
 
 def load(name):
@@ -39,6 +39,8 @@ for rel in manifest["input_sha256_lf"]:
         if deltas or catalog[name].get("ambiguous") or "{variant:" in block:
             continue
         cls = re.search(r'\btype = "([^"]+)"', block)[1]
+        cls = {"Tower Shield": "Shield", "Buckler": "Shield", "Targe": "Shield",
+               "Crest Shield": "Shield", "Quarterstaff": "Staff"}.get(cls, cls)
         lvl = re.search(r'req = \{ level = (\d+)', block)
         bases[name] = (tags, cls, int(lvl[1]) if lvl else 0)
 

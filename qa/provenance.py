@@ -12,14 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 HISTORY = ROOT / "qa"
 ORIGINAL = "caa8c5d50ffc9f620da6b043db386de955ae73e7"
 ORIGINAL_TREE = "9c0fd130cd371b7eb1bea3786891df08a14e8cd5"
-PIN = "3d6df1a6600976d50131baa5698e606f31e51db5"
+PIN = "e149e23ace8f0af29a50b385d0703c28b3b74701"
 
 
-# Reviewed immutable inputs at QA commit 462a975. Normalize Git checkout newlines only.
+# Reviewed immutable inputs, refrozen from PoB2 v0.28.0 for patch 1.0.1 on December 24, 2026. Normalize Git checkout newlines only.
 FROZEN = {
-    "qa/inventory/expected.json": "11b15556f94aee245d5fc8159639b390453d4078ac8a5f938788c14d2db11553",
-    "qa/rules/pob.json": "304250aa3da1957b5ce2174d359c0caf112f633c2d383f7de82d982cb345de03",
-    "data/provenance.json": "f6166dad6a23feb5ad7dba30039ced7fe818c6d24384ed49f2600f89ced58d86",
+    "qa/inventory/expected.json": "cb85a066464c8f6eb810d2750524874bf0b4d70129b6bc8c4f68f2af793539a1",
+    "qa/rules/pob.json": "988eb6c9b34e8c7a0e45f2321c56f068067c12cfc2ed0edcedd4906b76c032c4",
+    "data/provenance.json": "5e057382099f63f5cde3c8bc786a64db2a70b4e7fc499c78c508d3a22ae4791f",
     "data/POB_LICENSE.txt": "57ddf1de88e87d39bf443524c88d1752943b7e6d98ef9e4cf88851287cf8b839",
 }
 

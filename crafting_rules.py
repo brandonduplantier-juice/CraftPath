@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from catalog import bases, pool, table
 from item_state import ItemState, RolledAffix, magic_restriction
 
-PATCH = "1.0.0b Hotfix 2"
+PATCH = "1.0.1"
 FLOORS = {
     "Transmutation": (44, 70), "Augmentation": (44, 70),
     "Regal": (35, 50), "Exalted": (35, 50),

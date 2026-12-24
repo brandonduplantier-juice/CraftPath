@@ -18,16 +18,16 @@ from urllib.request import urlopen
 from essences import parse_essences
 from pob_loader import parse_modfile, resolve_weight
 
-RELEASE = "v0.26.0"
-REVISION = "3d6df1a6600976d50131baa5698e606f31e51db5"
-PATCH = "1.0.0b Hotfix 2"
-RETRIEVED = "2026-12-15"
+RELEASE = "v0.28.0"
+REVISION = "e149e23ace8f0af29a50b385d0703c28b3b74701"
+PATCH = "1.0.1"
+RETRIEVED = "2026-12-24"
 URL = f"https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/{REVISION}/"
 DATA = Path(__file__).resolve().parent / "data"
 BASE_FILES = """
-amulet axe belt body boots bow claw coin crossbow dagger fishing flail flask
-focus gloves helmet incursionlimb jewel mace quiver ring sceptre shield spear
-staff sword talisman traptool wand
+amulet axe belt body boots bow buckler claw coin crestshield crossbow dagger fishing flail flask
+focus gloves helmet incursionlimb jewel mace quarterstaff quiver ring sceptre spear
+staff sword talisman targe towershield traptool wand
 """.split()
 SOURCES = ["LICENSE.md", *(f"src/Data/Bases/{base}.lua" for base in BASE_FILES),
            *(f"src/Data/{name}.lua" for name in (
@@ -35,6 +35,9 @@ SOURCES = ["LICENSE.md", *(f"src/Data/Bases/{base}.lua" for base in BASE_FILES),
                "VerisiumCrafts", "RenamedBases_1_0", "ModCorrupted", "ModAssassinCoin"))]
 ARMOUR = {"Body Armour": "body", "Boots": "boots", "Gloves": "gloves",
           "Helmet": "helmet", "Shield": "shield"}
+# PoB 0.27+ names each shield family. Pools, tokens and saved goals keep one Shield type.
+TYPE_ALIASES = {"Buckler": "Shield", "Crest Shield": "Shield", "Targe": "Shield",
+                "Tower Shield": "Shield", "Quarterstaff": "Staff"}
 REFERENCE_ONLY = {"Prospero's Coin", "Charm", "Flask", "Jewel", "Transcendent Limb",
                   "Fishing Rod"}
 LORDS = ("amanamu", "kurgal", "ulaman")
@@ -107,7 +110,7 @@ def read_bases(src):
                     row[name] = {k: json.loads(v) for k, v in pairs}
             row["tags"] = tags = sorted(k for k, v in row["tags"].items() if v)
             name = row.pop("name")
-            item_type = row["type"]
+            item_type = row["type"] = TYPE_ALIASES.get(row["type"], row["type"])
             if (row.get("hidden") or item_type in REFERENCE_ONLY or "Unique" in key
                     or "not_for_sale" in tags or "Demigod" in key or "Wreath1" in key):
                 other[key] = {"name": name, **row}
@@ -291,7 +294,7 @@ def generate(root, hashes):
     results = validate(files)
     files["provenance.json"] = {
         "schema_version": 2, "patch": PATCH, "game_data": "PoE2 1.0 export",
-        "patch_notes": "https://pathofexile2.com/en/community/post/9380",
+        "patch_notes": "https://pathofexile2.com/en/community/post/24252",
         "release": RELEASE, "revision": REVISION, "retrieved": RETRIEVED, "source": URL,
         "license": "POB_LICENSE.txt", "command": "python build_pools.py",
         "weights_source": "eligibility_only", "input_sha256_lf": hashes,

@@ -24,6 +24,17 @@ _ANNOTATION = re.compile(
     r'(?:\s+[-–—]\s+(?P<tags>[a-z_]+(?:[ ,]+[a-z_]+)*))?\s*\}', re.I)
 
 
+# Patch 1.0.1 raised these ranges. Items found earlier keep the old roll until a
+# Divine Orb updates them, so their copies must still resolve to the same tier.
+# https://pathofexile2.com/community/post/24252 (Item Changes)
+_PRE_1_0_1 = {
+    **{f"{kind}DamagePercent{i}": span for kind in ("Fire", "Cold", "Lightning", "Chaos")
+       for i, span in enumerate(((8, 12), (13, 17), (18, 22), (23, 28)), 1)},
+    **{f"SpellDamage{i}": span for i, span in enumerate(
+        ((9, 14), (15, 20), (21, 26), (27, 32), (33, 38), (39, 45)), 1)},
+}
+
+
 def _clean(text):
     return re.sub(r"(?<=\d)\(\d+(?:\.\d+)?[-–—]\d+(?:\.\d+)?\)", "", text)
 
@@ -53,6 +64,19 @@ def _fits(line, canonical):
         if not lo <= value <= hi or (lo.is_integer() and hi.is_integer() and not value.is_integer()):
             return False
     return True
+
+
+def _fits_before_1_0_1(line, mod):
+    """Old roll of a retuned tier. Advanced copies may show either range."""
+    span = _PRE_1_0_1.get(mod["mod_id"])
+    if not span or len(mod["text"]) != 1:
+        return False
+    current = mod["text"][0]
+    if _norm(line) != _norm(current):
+        return False
+    hints = [(float(a), float(b)) for _, a, b in _ROLL.findall(line) if a]
+    return (all(hint in (span, limits(current)[0]) for hint in hints)
+            and _fits(_clean(line), _SPEC.sub("({}-{})".format(*span), current, count=1)))
 
 
 def _field(raw, key, pattern=r"[^\n]+"):
@@ -211,7 +235,7 @@ def _match(lines, mods, level):
     i = 0
     while i < len(lines):
         basic, original, tags, block, side, annotation = lines[i]
-        options = []
+        options, older = [], []
         for m in by_text[_norm(basic)]:
             if m.get("source") == "desecrated" and "desecrated" not in tags:
                 continue
@@ -236,6 +260,10 @@ def _match(lines, mods, level):
             if len(chunk) == len(texts) and all(
                     row[3] == block and _fits(row[0], spec) for row, spec in zip(chunk, texts)):
                 options.append((m, chunk))
+            elif len(chunk) == len(texts) == 1 and _fits_before_1_0_1(basic, m):
+                older.append((m, chunk))
+        # A current tier always wins over a pre-1.0.1 reading of the same number.
+        options = options or older
         # Never guess between a hybrid and two plausible independent affixes.
         if len(options) > 1:
             viable = [(m, chunk) for m, chunk in options if len(chunk) > 1 or
