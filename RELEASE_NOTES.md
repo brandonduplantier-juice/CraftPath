@@ -1,3 +1,9 @@
+# Unreleased · Step back, other routes and saved crafts
+
+- Step back and Step forward move between recorded results. Item, goals, protection and spending return to that point. Nothing is undone in the game.
+- Recording a different result from an earlier point starts another route. The old one is kept, and History lists them all.
+- The newest 10 crafts are saved in this browser and can be continued or deleted from the first page. They do not follow you to another device or browser.
+
 # Unreleased · Cheapest or safest plans, and work benches
 
 - Choose the safest next step, the cheapest next step or the cheapest finished item before planning. Safest puts guaranteed steps first, then the fewest lines at risk. Cheapest orders steps by a rough cost to get the next stat, counting likely misses. Protected lines come first in both.

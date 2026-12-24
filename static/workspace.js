@@ -127,7 +127,7 @@ function checkPlan(p, input) {
   checkDps(p);
   checkRoute(p,input);
   checkItem(p.starts.scratch);
-  expectResponse(p.starts.scratch.used_base === state.item.used_base && Object.keys(p.quotes).length);
+  expectResponse(Object.keys(p.quotes).length);
   if (input.partial_text) {
     checkItem(p.starts.partial);
     expectResponse(p.starts.partial.original_text === input.partial_text &&
@@ -628,6 +628,7 @@ async function calculate(next) {
   next.plan = await api('plan', next.lastRequest);
   expectResponse(next.plan.dps_status === next.item.dps_status &&
     JSON.stringify(next.plan.dps) === JSON.stringify(next.item.dps) &&
+    next.plan.starts.scratch.used_base === next.item.used_base &&
     next.plan.starts.scratch.base_name === (next.config.alternative || next.item.base_name) &&
     next.plan.starts.scratch.item_level === next.item.item_level);
   next.historical = null;
@@ -713,7 +714,7 @@ function savedView() {
   const list = savedCrafts().filter(c => c.id !== state.id);
   return list.length ? `<section class="panel body stack" id="saved"><h2>Saved crafts</h2>
     <p>Saved in this browser only. The newest ${MAX_SAVED} are kept.</p>
-    ${list.map(c => `<div class="bar"><span><strong>${esc(c.name)}</strong> · ${Number(c.steps) || 0} steps recorded · ${esc(new Date(c.saved).toLocaleString())}</span>
+    ${list.map(c => `<div class="bar"><span><strong>${esc(c.name)}</strong> · ${c.steps === 1 ? '1 step' : (Number(c.steps) || 0) + ' steps'} recorded · ${esc(new Date(c.saved).toLocaleString())}</span>
       <span><button type="button" data-action="resume" data-id="${esc(c.id)}" aria-label="Continue ${esc(c.name)}">Continue ${icon('next')}</button>
       <button type="button" class="link" data-action="forget" data-id="${esc(c.id)}" aria-label="Delete saved ${esc(c.name)}">Delete</button></span></div>`).join('')}</section>` : '';
 }
@@ -976,7 +977,7 @@ function pointList(id) {
   const here = id === state.at;
   const n = pathTo(state.points,id).length - 1;
   const jump = here ? '<strong>You are here</strong>' :
-    `<button type="button" data-action="visit" data-id="${id}" aria-label="Go to ${n ? 'step ' + n + ', ' + esc(r.action) : 'the starting item'}">Go here</button>`;
+    `<button type="button" data-action="visit" data-id="${id}" aria-label="Go here: ${n ? 'step ' + n + ', ' + esc(r.action) : 'starting item'}">Go here</button>`;
   return `<div class="bar point"${here ? ' aria-current="step"' : ''}>${r ? `<details><summary>${n}. ${esc(r.action)} · ${money(r.spent,r.unit)}</summary>
       <h3>Before</h3><pre>${esc(r.before.text || (r.before.base_name + ' · ilvl ' + r.before.item_level))}</pre>
       <h3>After</h3><pre>${esc(r.after.text)}</pre>

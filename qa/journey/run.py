@@ -545,7 +545,7 @@ def navigation(t):
     t.compare()
     before = t.export()
     t.click("[data-action=reset]")
-    expect(t.l("dialog")).to_contain_text("clears your item")
+    expect(t.l("dialog")).to_contain_text("stays under Saved crafts")
     t.page.keyboard.press("Escape")
     assert t.export() == before
     t.execute()
@@ -553,6 +553,7 @@ def navigation(t):
     t.click("[data-action=reset]")
     t.click("[data-action=confirm]")
     expect(t.l("#raw")).to_have_value("")
+    expect(t.l("#saved [data-action=resume]")).to_have_count(1)
     t.click("[data-action=history]")
     expect(t.l("dialog")).to_contain_text("Record a result")
     t.page.keyboard.press("Escape")
