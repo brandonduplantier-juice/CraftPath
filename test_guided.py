@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from app import app
 from catalog import pool
-from crafting_rules import additions, candidates, IRON, HIDE, GOLD, FLOORS
+from crafting_rules import additions, candidates, marks, IRON, HIDE, GOLD, FLOORS, UNCONFIRMED_CAP
 from examples import QUIVER, PARTIAL, BOW, PRESETS
 from guided import plan_item
 from item_parser import import_item
@@ -39,7 +39,7 @@ class Guided(unittest.TestCase):
 
     def test_targeted_forgemark(self):
         p = quiver(sacrificable=["ManaGainedFromEnemyDeath6"])
-        self.assertFalse(steps(p))
+        self.assertEqual({s["currency"] for s in steps(p)}, {"Sanguine Iron", "Sovereign Iron"})
         self.assertIn("Crimson Iron supports item level 64 or below; this item is level 82.", p["blocked"])
         # Risk consent and a cheap override cannot make an illegal craft legal.
         forbidden = quiver(allowed=["Crimson Iron"], risk=True,
@@ -64,13 +64,22 @@ class Guided(unittest.TestCase):
                         self.assertEqual(options[0].at_risk, (affix,))
                         self.assertTrue(options[0].irreversible)
 
-    def test_unverified_forgemark_variants_are_withheld(self):
-        higher = set(IRON[1:] + HIDE[1:] + GOLD[1:])
+    def test_higher_forgemarks_use_their_floor_and_carry_a_warning(self):
         for base in ("Primed Quiver", "Rawhide Belt", "Iron Ring"):
-            state = import_item(dict(base_name=base, item_level=82))[1]
-            row = next(r for r in pool(state.base_token).values() if r["level"] == 1)
-            state = replace(state, rarity="Rare").with_added(RolledAffix.from_row(row))
-            self.assertFalse(higher & {o.currency for o in candidates(state)})
+            for level in (34, 35, 49, 50, 65, 82):
+                with self.subTest(base=base, level=level):
+                    state = import_item(dict(base_name=base, item_level=level))[1]
+                    row = next(r for r in pool(state.base_token).values() if r["level"] == 1)
+                    state = replace(state, rarity="Rare").with_added(RolledAffix.from_row(row))
+                    offered = {o.currency: o for o in candidates(state)}
+                    for metals in (IRON, HIDE, GOLD):
+                        for mark, floor in zip(metals[1:], (35, 50)):
+                            if mark not in marks(state.item_class):
+                                continue
+                            self.assertEqual(mark in offered, level >= floor)
+                            if mark in offered:
+                                self.assertIn(UNCONFIRMED_CAP, offered[mark].reason)
+                                self.assertTrue(offered[mark].irreversible)
 
     def test_prices_spend_caps_and_outcome(self):
         cfg = dict(text=PARTIAL, allowed=["Exalted Orb"], overrides={"Divine Orb":150})

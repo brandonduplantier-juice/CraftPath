@@ -279,3 +279,14 @@ dialog>.bar { margin-bottom:1rem }
 #notices #cancel { margin:0 }
 #dialog-body pre { margin:.5rem 0 1rem; padding:.75rem; background:var(--field) }
 #dialog-body h3 + ul, .panel h2 + ul, details[open] > ul { margin-top:.75rem }
+
+.priority { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); border: 0; margin: 0; padding: 0; min-width: 0; }
+.priority legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
+.priority .guard { align-items: flex-start; }
+.priority small { display: block; }
+.bench { border-left: 3px solid currentColor; padding-left: .75rem; }
+.bench h3, .bench p { margin: 0; }
+.priority .guard input { flex: none; width: 1rem; margin-top: .25rem; }
+.route { border:1px solid var(--line); padding:1rem; }
+.route h3, .route h4 { margin:0; }
+.route li + li { margin-top:.5rem; }

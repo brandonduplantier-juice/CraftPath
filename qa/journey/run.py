@@ -114,7 +114,9 @@ class Case:
         self.constraints()
         self.plan()
         assert self.l(".strategy").count() == 6
-        assert not self.l("[data-id=modify]").count()
+        # Greater and Perfect marks may replace the released line. The basic mark still stops at 64.
+        assert self.l("[data-id=modify]").count() == 1
+        expect(self.l("#stage")).to_contain_text("Crimson Iron supports item level 64 or below")
         expect(self.l(".strategy").filter(has_text="Finish a partial")).to_contain_text("20.01 Div")
 
     def execute(self, key="partial"):

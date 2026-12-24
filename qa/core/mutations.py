@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 CHANGES = {
-    "ceiling": ("crafting_rules", "maximum is None or item.item_level > maximum", "maximum is None"),
+    "ceiling": ("crafting_rules", "maximum is not None and item.item_level > maximum", "False"),
     "side": ("crafting_rules", 'free[m["affix_type"]] > 0', 'free[m["affix_type"]] >= 0'),
     "mass": ("solver", "if group in blocked:\n                continue",
              'if group in blocked or mid == "low":\n                continue'),

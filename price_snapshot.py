@@ -13,6 +13,8 @@ from prices_ninja import BASE, LEAGUE, valid
 
 SCHEMA = 2
 SOURCE = "poe.ninja Currency Exchange"
+BACKUP = "Path of Exile hourly trade history"
+SOURCES = (SOURCE, BACKUP, SOURCE + " and " + BACKUP)
 UNIT = "Exalted Orb"
 MAX_BYTES = 200_000
 
@@ -27,7 +29,7 @@ def read_snapshot(path, now):
         row = json.loads(raw)
         if (not isinstance(row, dict) or row.get("schema") != SCHEMA
                 or row.get("league") != LEAGUE or row.get("provider_league") not in (None, LEAGUE)
-                or row.get("source") != SOURCE or row.get("url") != BASE
+                or row.get("source") not in SOURCES or row.get("url") != BASE
                 or row.get("unit") != UNIT):
             return None
         stamp = datetime.fromisoformat(row["retrieved_at"])
@@ -39,15 +41,15 @@ def read_snapshot(path, now):
                 or any(not isinstance(k, str) or not 1 <= len(k) <= 120 or not valid(v)
                        for k, v in values.items())):
             return None
-        return values, stamp.timestamp(), row.get("provider_league")
+        return values, stamp.timestamp(), row.get("provider_league"), row["source"]
     except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
         return None
 
 
 def write_snapshot(path, observation):
     """Atomically replace the cache; callers keep serving an in-memory quote on IO failure."""
-    values, fetched, identity = observation
-    row = dict(schema=SCHEMA, league=LEAGUE, provider_league=identity, source=SOURCE,
+    values, fetched, identity, *source = observation
+    row = dict(schema=SCHEMA, league=LEAGUE, provider_league=identity, source=source[0] if source else SOURCE,
                url=BASE, unit=UNIT, retrieved_at=datetime.fromtimestamp(fetched, timezone.utc).isoformat(),
                prices=values)
     target = Path(path)

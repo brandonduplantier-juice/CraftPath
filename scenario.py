@@ -195,7 +195,7 @@ def _distribution(solver, start, policy, budget):
     return result
 
 
-def solve_scenario(body, *, snapshot=None):
+def solve_scenario(body, *, snapshot=None, search_seconds=2.0):
     """Return a JSON-ready result; ValueError denotes invalid user input."""
     if body.get("experimental") is not True:
         return dict(status="unsupported", expected_cost=None, steps=[],
@@ -281,7 +281,7 @@ def solve_scenario(body, *, snapshot=None):
         limitations.append("Large-pool Alchemy and double-add Exaltation probabilities remain outside this search.")
     scope = "bounded_recovery" if solver.restricted else "exhaustive_within_model"
     try:
-        values, policy = solver.solve(start, time_budget=2.0, max_states=384, max_transitions=50000)
+        values, policy = solver.solve(start, time_budget=search_seconds, max_states=384, max_transitions=50000)
     except SearchLimit as exc:
         first_limit = str(exc)
         if owned.affixes:

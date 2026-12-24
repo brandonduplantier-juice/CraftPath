@@ -174,13 +174,17 @@ def pool_test(token, rec, registry):
     wanted = GOLD if cls in JEWELS else HIDE if cls in ARMOUR | {"Belt"} else IRON
     for lvl in (63, 64, 65, 82):
         subject = replace(rare, item_level=lvl)
-        marks = [o for o in candidates(subject) if o.currency in METALS | HIGH]
+        marks = [o for o in candidates(subject) if o.currency in METALS]
         targets = {o.at_risk[0] for o in marks if o.currency == wanted and o.irreversible and len(o.at_risk) == 1}
         ok = len(marks) == len(targets) and targets == (set(subject.affixes) if lvl <= 64 else set())
         record(wanted, f"each target at {lvl}", ok, [o.currency for o in marks],
                kind="positive" if lvl <= 64 else "restriction", issue="C-CAP")
     for metal in HIGH & set(registry):
-        record(metal, "reference only at 85", (metal, "") not in opmap["Rare"], kind="restriction")
+        # Offered since the 2026-12-24 review; the frozen case name keeps coverage lineage.
+        op = opmap["Rare"].get((metal, ""))
+        floor = 50 if metal in ("Sovereign Iron", "Undying Hide", "Eternal Gold") else 35
+        record(metal, "reference only at 85", op and op.irreversible and op.uncertain and len(op.at_risk) == 1
+               and "tooltip" in op.reason and f"level {floor} or higher" in op.reason, kind="restriction")
     consumable = ("Armourer's Scrap" if cls in ARMOUR else "Arcanist's Etcher" if cls in CASTERS else
                   None if cls in JEWELS | {"Quiver", "Belt"} else "Blacksmith's Whetstone")
     if consumable:
@@ -250,7 +254,7 @@ def boundaries():
             ("Amber Amulet", GOLD, DEX, "IncreasedLife1")]:
         for n, risk in product([63, 64, 65], [False, True]):
             text = f"Rarity: Rare\n{base}\nRequires Level: 1\nItem Level: {n}\n{rolled}"
-            plan = api(text, goal, allowed=sorted(HIGH | METALS), risk=risk,
+            plan = api(text, goal, allowed=sorted(METALS), risk=risk,
                        experimental=True, overrides={currency: .000001, "Divine Orb": 150})
             moves = steps(plan)
             expect = risk and n <= 64
@@ -259,7 +263,7 @@ def boundaries():
             check(currency, f"API {base} {n} risk {risk}", ok, [s["currency"] for s in moves],
                   issue="C-CAP", kind="positive" if expect else "restriction")
     for risk, odds, sacrifice in product([True, False], repeat=3):
-        plan = api(DEMON, "IncreasedAttackSpeed4", allowed=sorted(HIGH | METALS),
+        plan = api(DEMON, "IncreasedAttackSpeed4", allowed=sorted(METALS),
                    risk=risk, experimental=odds, overrides={IRON: .000001, "Divine Orb": 150},
                    sacrificable=["ManaGainedFromEnemyDeath6"] if sacrifice else [],
                    base_name="Iron Ring", item_level=63)
@@ -290,8 +294,7 @@ def boundaries():
         plan = api(BOW.replace("82", str(n)) + DEX, "LocalAddedPhysicalDamage1", risk=True,
                    allowed=["Bloodmark", "Flux", "Chilling Flux", "Celestial Alloy", "Verisium",
                             "Upgrading Forgemark", "Desecration", "Gnawed Jawbone", "Ancient Jawbone",
-                            "Rune", "Artificer's Orb", "Reveal", "Omen of Putrefaction", "Essence of the Abyss",
-                            *sorted(HIGH)])
+                            "Rune", "Artificer's Orb", "Reveal", "Omen of Putrefaction", "Essence of the Abyss"])
         check("restricted systems", f"no execution {n}", not plan["steps"] and not plan["reference"],
               kind="restriction")
 

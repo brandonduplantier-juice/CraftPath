@@ -97,7 +97,7 @@ class LibraryTests(unittest.TestCase):
         methods = {m["name"]: m for m in library["methods"]}
         self.assertEqual(methods["Crimson Iron"]["status"], "executable")
         self.assertIn("Maximum item level 64.", methods["Crimson Iron"]["requirements"])
-        self.assertEqual(methods["Sovereign Iron"]["status"], "reference_only")
+        self.assertEqual(methods["Sovereign Iron"]["status"], "executable")
         self.assertEqual(methods["Desecration"]["status"], "reference_only")
 
     def test_contextual_trade_link_contains_only_the_requested_public_search(self):
@@ -126,7 +126,7 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(currencies["Exalted Orb"]["effect_status"], "documented")
         self.assertIn("Rare item", currencies["Exalted Orb"]["description"])
         self.assertIn("Maximum item level 64.", currencies["Crimson Iron"]["requirements"])
-        self.assertEqual(currencies["Sovereign Iron"]["status"], "reference_only")
+        self.assertEqual(currencies["Sovereign Iron"]["status"], "executable")
         self.assertEqual(currencies["Greater Essence of Battle"]["reference_id"], "essences")
         unresolved = currencies["Aberrant Fossil"]
         self.assertEqual(unresolved["effect_status"], "unresolved")

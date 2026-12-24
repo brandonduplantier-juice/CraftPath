@@ -2,12 +2,14 @@
 from decimal import Decimal
 from functools import lru_cache
 
+from benches import VARRIC, apply_recipes, with_inputs
 from catalog import table, bases, pool
-from crafting_rules import (PATCH, ORB, EXTRAS, OMENS, UNSUPPORTED, FORGEMARK_MAX_ITEM_LEVEL,
-                            candidates, marks, methods, utility)
+from crafting_rules import (PATCH, ORB, EXTRAS, OMENS, UNSUPPORTED, FORGEMARK_MAX_ITEM_LEVEL, IRON, HIDE, GOLD,
+                            additions, candidates, marks, methods, utility)
 from examples import QUIVER, BOW, PARTIAL, PRESETS
 from item_parser import import_item, limits, _norm
 from item_state import capacity, magic_restriction
+from route import find_route
 from prices import LEAGUE, MAX_AMOUNT, amount, quotes
 
 
@@ -83,6 +85,68 @@ def missing(goals, state):
     return result
 
 
+PRIORITIES = ("safest", "cheapest", "route")
+
+
+def _fraction(row, goal):
+    """Part of a tier's own range that satisfies the goal's minimum roll."""
+    exact = goal["eligible"].get(row["mod_id"])
+    if exact is None:
+        return 0
+    if exact:
+        return 1
+    low, high = limits(" ".join(row["text"]))[0]
+    step = 1 if low.is_integer() and high.is_integer() else 0
+    return min(1, (high - goal["min_roll"] + step) / (high - low + step)) if high > low else 1
+
+
+def equal_share(state, option, needed):
+    """Chance of a wanted result if every eligible modifier were equally likely.
+
+    The game does not publish real odds. This orders choices and must never be
+    shown as a real probability.
+    """
+    def share(rows):
+        return sum(_fraction(r, needed[r["group"]]) for r in rows if r["group"] in needed) / len(rows)
+
+    if not option.rolls:
+        return None
+    family, floor = ORB.get(option.currency, (None, 0))
+    if family == "Chaos":  # One random removal decides which pool is rolled.
+        return sum(share(additions(state.without(a), floor)) for a in option.at_risk) / len(option.at_risk)
+    return 1 - (1 - share(option.rolls)) ** option.repeat
+
+
+def cost_to_hit(state, option, share, cost, rates):
+    """Lower bound under equal odds. A miss on a Rare also has to be removed."""
+    if cost is None or not share:
+        return None
+    share = Decimal(str(share))
+    total = cost / share
+    if share < 1 and ORB.get(option.currency, ("",))[0] == "Exalted":
+        removal = rates.get("Orb of Annulment", {}).get("value")
+        if removal is None:
+            return None
+        total += Decimal(str(removal)) * (1 / share - 1)
+    return total if total <= MAX_AMOUNT else None
+
+
+def _bench(option, materials, rates):
+    result = [rates[name]["bench"] for name in materials if rates[name].get("bench")]
+    if option.currency in IRON + HIDE + GOLD:
+        result.append(dict(station=VARRIC, how="Apply the mark to the line you chose, then reforge the item here."))
+    return result
+
+
+def _certainty(step):
+    if step["forced"]:
+        return ("Always adds a stat you want, but removes one of the lines listed as at risk."
+                if step["risks"] else "Always adds a stat you want. Nothing on the item is at risk.")
+    if not step["pool"]:
+        return "Prepares the item. It does not add a stat."
+    return "Can miss." + (" A listed line is also lost either way." if step["risks"] else " Nothing is lost, but a miss uses up an open slot.")
+
+
 def _step(option, strategy, needed, materials, cost, experimental):
     hits = [r for r in option.rolls if r["group"] in needed
             and r["mod_id"] in needed[r["group"]]["eligible"]]
@@ -138,7 +202,7 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
     cap = min(config["max_attempt"], available)
     if cap <= 0:
         return []
-    steps = []
+    steps, shares = [], {}
     for option in candidates(state):
         if option.currency not in allowed or (option.omen and option.omen not in allowed):
             continue
@@ -168,12 +232,55 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
             blocked.add(" + ".join(materials) + " exceeds the remaining budget or attempt cap.")
             continue
         cost = None if None in costs else known
-        steps.append(_step(option, strategy, desired, materials, cost, config.get("experimental") is True))
+        step = _step(option, strategy, desired, materials, cost, config.get("experimental") is True)
+        share = equal_share(state, option, desired)
+        step.update(bench=_bench(option, materials, rates), certainty=_certainty(step),
+                    estimate=cost_to_hit(state, option, share, cost, rates))
+        shares[id(step)] = share or 0
+        steps.append(step)
+    priority = config.get("priority")
     def rank(s):
         guarded = sum(a.line in s["risks"] and a.mod_id in protected for a in state.affixes)
+        if priority in ("cheapest", "route"):
+            return (guarded, s["estimate"] is None, s["estimate"] or 0, not s["pool"],
+                    s["cost"] is None, len(s["risks"]), s["cost"] or 0, len(s["materials"]))
+        if priority == "safest":
+            return (guarded, not s["forced"], len(s["risks"]), not s["pool"],
+                    s["cost"] is None, 0 if s["cost"] is None else -shares[id(s)], s["cost"] or 0, len(s["materials"]))
         return (guarded, len(s["risks"]), not s["forced"], s["cost"] is None, s["cost"] or 0,
                 s["irreversible"], len(s["materials"]))
     return sorted(steps, key=rank)
+
+
+def advise(priority, existing, finished, unit):
+    """One sentence for the owned item. Compare only amounts that are known."""
+    if not existing:
+        return "Keep this item. No allowed step improves it, so compare a replacement."
+    first = existing[0]
+    if priority == "safest":
+        if first["forced"] and not first["risks"]:
+            return f"Use {first['currency']}. It always adds a stat you want and risks nothing on the item."
+        if finished is not None:
+            return "Buy the finished item. Every crafting step here can miss or remove something."
+        if first["forced"]:
+            return f"Use {first['currency']}. It always adds a stat you want, but one listed line is removed."
+        return f"No step here is guaranteed. {first['currency']} is the lowest risk."
+    if first["estimate"] is None:
+        return "Enter the missing prices. The cheapest step cannot be worked out yet."
+    if finished is not None and finished <= first["estimate"]:
+        return "Buy the finished item. It costs no more than the next crafting step is likely to."
+    return f"Use {first['currency']}. It has the lowest rough cost for your next stat."
+
+
+def advise_route(route, base, remaining):
+    """One sentence for the finished item, using only totals that are known."""
+    if route["best"] == "buy":
+        return "Buy the finished item. Its price is below the rough cost of every route found."
+    if route["total"] is None:
+        return "No full route could be worked out. Use the next step below, or see the note."
+    start = f"Keep crafting this {base}" if route["start"] == "modify" else "Start with a normal base"
+    text = f"{start}. First use {route['steps'][0]['action']}."
+    return text + (" The rough total is over your budget." if route["total"] > remaining else "")
 
 
 @lru_cache(maxsize=1)
@@ -203,7 +310,9 @@ def plan_item(body):
     allowed = body.get("allowed", names)
     if not isinstance(allowed, list) or not all(isinstance(n, str) for n in allowed):
         raise ValueError("Check your allowed currencies.")
-    rates = quotes(names, body.get("overrides"), unit)
+    if body.get("priority") not in (None, *PRIORITIES):
+        raise ValueError("Choose safest, cheapest or route.")
+    rates = apply_recipes(quotes(with_inputs(names), body.get("overrides"), unit))
     warnings = list(item["warnings"])
     blocked, steps, strategies = set(), [], []
     if remaining <= 0:
@@ -221,9 +330,7 @@ def plan_item(body):
             maximum = FORGEMARK_MAX_ITEM_LEVEL.get(mark)
             if mark not in allowed:
                 continue
-            if maximum is None:
-                blocked.add(mark + " is withheld until its full usage restrictions are verified.")
-            elif state.item_level > maximum:
+            if maximum is not None and state.item_level > maximum:
                 blocked.add(f"{mark} supports item level {maximum} or below; this item is level {state.item_level}.")
     if state and state.has_crafted():
         blocked.add("A crafted modifier already occupies the crafted slot.")
@@ -277,6 +384,20 @@ def plan_item(body):
     current = state and state.source != "scratch"
     done = bool(current and not any(g["status"] == "required" for g in missing(goals, state).values()))
     existing = actions(state, "modify", goals, body, protected, rates, remaining, blocked) if current else []
+    scratch_steps = actions(fresh, "scratch", goals, body, set(), rates, remaining - (blank or 0), blocked)
+    route = None
+    if body.get("priority") == "route" and remaining and not done:
+        owned = dict(text=body["text"], protected=sorted(protected),
+                     sacrificable=sorted(present - protected)) if current else None
+        route = find_route(owned, dict(base_name=target, item_level=lvl), goals, rates, set(allowed),
+                           body["max_attempt"], blank, finished)
+        if route["steps"]:
+            first = route["steps"][0]["materials"]
+            offered = existing if route["start"] == "modify" else scratch_steps
+            offered.sort(key=lambda s: s["materials"] != first)
+            if route["start"] == "modify" and not any(s["materials"] == first for s in offered):
+                route["note"] = (route["note"] + " The first action can remove a protected line. "
+                                 "Allow protected losses under Constraints to record it as a step.").strip()
     steps.extend(existing)
     suffixes = [a.line for a in state.affixes if a.affix_type == "Suffix" and not a.fractured] if current else []
     modify = "Paste the item you own." if not current else "Recheck every roll after one action."
@@ -295,7 +416,6 @@ def plan_item(body):
         if forge:
             strategies[-1].update(next_currency=forge[0]["currency"], entry_with_step=forge[0]["cost"])
         add("keep", "Keep " + item["name"], "Preserve the current rolls while you compare listings.", 0, "No risk")
-    scratch_steps = actions(fresh, "scratch", goals, body, set(), rates, remaining - (blank or 0), blocked)
     steps.extend(scratch_steps)
     hint = bases()[target].get("implicit") or "No recorded implicit"
     add("scratch", "Start a new " + target, f"Normal, item level {lvl}. {hint}. Base price only. "
@@ -340,16 +460,22 @@ def plan_item(body):
         summary = "A guaranteed modifier is available. Check the cost and roll range."
     else:
         summary = "Compare the next action with a verified asking price."
+    priority = body.get("priority")
+    if route:
+        summary = advise_route(route, item["base_name"], remaining)
+    elif priority and remaining and not done and current:
+        summary = advise(priority, existing, finished if finished is not None and finished <= remaining else None, unit)
     if item["dps"] is not None:
         warnings.append("Weapon DPS uses displayed properties. Skill effects and character damage require a separate build calculation.")
     if any(s["conditional"] for s in steps):
-        warnings.append("Unpriced steps require a cost check before spending. No completion price is known.")
+        warnings.append("Unpriced steps require a cost check before spending."
+                        + ("" if route and route["total"] is not None else " No completion price is known."))
     # Keep JSON numbers at the boundary. Arithmetic above uses integer counts or exact decimals.
     for row in steps + strategies:
-        for field in ("cost", "entry_with_step"):
+        for field in ("cost", "entry_with_step", "estimate"):
             if row.get(field) is not None:
                 row[field] = float(row[field])
-    return dict(summary=summary, warnings=warnings, remaining=float(remaining), strategies=strategies,
+    return dict(priority=priority, route=route, summary=summary, warnings=warnings, remaining=float(remaining), strategies=strategies,
                 reference=reference, unsupported=UNSUPPORTED,
                 steps=steps, starts=dict(scratch=scratch, partial=partial_item), blocked=sorted(blocked), quotes=rates, utility=utility(state) if state else [],
                 dps=item["dps"], dps_status=item["dps_status"],

@@ -26,9 +26,10 @@ GOLD = ("Vermilion Gold", "Auric Gold", "Eternal Gold")
 # GGG's Full Release page exposes these limits in the item tooltips under
 # "Reforge Your Items". A maximum ITEM level is separate from a minimum
 # MODIFIER level. Abbreviated currency descriptions omit the former.
-# Keep higher-tier materials reference-only until their full eligibility is
-# verified; a drop level or an omitted cap does not establish a usage rule.
+# No source checked on 2026-12-24 lists a cap for the higher tiers, and one guide
+# applies them to item level 82 gear, so they are offered with a tooltip warning.
 FORGEMARK_MAX_ITEM_LEVEL = {IRON[0]: 64, HIDE[0]: 64, GOLD[0]: 64}
+UNCONFIRMED_CAP = "No item level limit is listed for this mark, but the game maker has not confirmed that. Read its tooltip before using it."
 OMENS = {"Omen of " + hand + " " + kind: (family, side)
          for hand, side in (("Sinistral", "Prefix"), ("Dextral", "Suffix"))
          for kind, family in (("Coronation", "Regal"), ("Exaltation", "Exalted"),
@@ -40,8 +41,6 @@ UNSUPPORTED = {
     "Desecration": "Full slots risk random removal. Reveal and Omen interactions are unverified.",
     "Upgrading Forgemark": "Acts 1 and 2 only, item level at most 35. Campaign context is unknown.",
     "Bloodmark": "Exclusive Bloodforged pool unavailable.",
-    "Greater/Perfect Forgemark": "Full material usage restrictions are unverified. "
-        "Minimum modifier levels and drop levels do not establish item eligibility; execution is withheld.",
 }
 EXTRAS = ("Orb of Annulment", "Orb of Alchemy", "Divine Orb", "Fracturing Orb")
 
@@ -147,13 +146,14 @@ def candidates(item: ItemState):
                 continue
             for mark, floor in zip(marks(item.item_class), (0, *FLOORS["Forgemark"])):
                 maximum = FORGEMARK_MAX_ITEM_LEVEL.get(mark)
-                if maximum is None or item.item_level > maximum:
+                if item.item_level < floor or maximum is not None and item.item_level > maximum:
                     continue
                 rows = additions(item.without(target), floor)
                 if rows:
                     yield Option(mark, f"Select only “{target.line}”. Apply the mark, then use Varric’s Reforging Bench. "
                                  "The new random modifier becomes permanently fractured. "
-                                 "Ordinary pool shown for reference. No guaranteed replacement.",
+                                 "Ordinary pool shown for reference. No guaranteed replacement."
+                                 + (f" New modifiers are level {floor} or higher. {UNCONFIRMED_CAP}" if floor else ""),
                                  rows, (target,), True, uncertain=True)
     if not item.has_crafted():
         ordinary = pool(item.base_token)
