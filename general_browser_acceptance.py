@@ -163,6 +163,15 @@ def check(browser, origin, width, library):
     navigation()
     expect(loc("#lab-import-panel")).not_to_be_visible()
     screen("general-lab")
+    # Picking a base while its modifiers are still loading must not discard them.
+    held = []
+    page.route("**/api/mods/quiver", lambda route: held.append(route))
+    loc("#class").select_option("quiver")
+    loc("#lab-base").select_option("Primed Quiver")
+    expect(loc("#targets-lab select")).to_have_count(0)
+    held[0].continue_()
+    loc("#targets-lab select").first.select_option("ProjectileSpeed5")
+    page.unroute("**/api/mods/quiver")
     if width in (1440, 390):
         # A six-goal owned item with a 4-prefix/2-suffix base must remain an
         # actual supported public workflow, not only an internal solver test.
@@ -178,7 +187,7 @@ def check(browser, origin, width, library):
             loc(f'#rates [name="{name}"]').fill("1")
         loc("#consent").check()
         submit("lab")
-        expect(loc("#answer")).to_contain_text("51.75 Ex")
+        expect(loc("#answer")).to_contain_text("35.625 Ex")
         expect(loc("#answer")).to_contain_text("Omen of Dextral Annulment")
         loc("#answer .lab-step details summary").first.click()
         screen("owned-six-goal-model")

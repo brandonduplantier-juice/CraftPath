@@ -49,9 +49,9 @@ amulet_mods.json, belt_mods.json, ring_mods.json
 
 bow_mods.json, claw_mods.json, crossbow_mods.json, dagger_mods.json, flail_mods.json, focus_mods.json, one_hand_axe_mods.json, one_hand_mace_mods.json, one_hand_sword_mods.json, quarterstaff_mods.json, quiver_mods.json, sceptre_mods.json, spear_mods.json, staff_mods.json, talisman_mods.json, two_hand_axe_mods.json, two_hand_mace_mods.json, two_hand_sword_mods.json, wand_mods.json
 
-### Weights (1)
+### Weights (4)
 
-coe_weights.json
+coe_weights.json, coe_snapshot.txt, poe2db_snapshot.txt, genesis_only.json
 
 ## Notes
 

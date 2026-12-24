@@ -2,7 +2,7 @@ import {escapeHtml as esc, equipmentIcon, libraryNav, familyFor} from './ui-comm
 const $ = id => document.getElementById(id);
 const form = $('lab'), answer = $('answer');
 form.inert = true;
-let controller, generation = 0, catalogue, workspace, mods = [], owned = null, protectedIds = new Set();
+let controller, generation = 0, poolLoad = 0, catalogue, workspace, mods = [], owned = null, protectedIds = new Set();
 let selected = Array(6).fill(''), savedRates = {}, lastResult = null, lastInput = null;
 const params = new URLSearchParams(location.search);
 const option = (value,label,current) => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(label)}</option>`;
@@ -52,14 +52,15 @@ function filterRates() {
 }
 async function choose({keepTargets = false, base = ''} = {}) {
   reset(); rememberRates();
-  const ticket = generation, token = $('class').value;
+  // Editing the form resets results, but must not discard a pool still loading.
+  const ticket = ++poolLoad, token = $('class').value;
   if (!keepTargets) selected = Array(6).fill('');
   mods = []; $('targets-lab').innerHTML = ''; $('rates').innerHTML = '';
   form.querySelector('[type=submit]').disabled = true;
   baseChoices(base); updateLinks();
   if (!token) return;
   const response = await request('mods/' + encodeURIComponent(token));
-  if (ticket !== generation) return;
+  if (ticket !== poolLoad) return;
   mods = [...response.prefixes,...response.suffixes];
   selected = selected.map(id => mods.some(m => m.id === id && m.level <= Number($('level').value)) ? id : '');
   renderTargets(); renderRates(); form.querySelector('[type=submit]').disabled = false;
@@ -71,7 +72,7 @@ function renderOwned() {
 async function importOwned() {
   const text = $('lab-raw').value.trim();
   if (!text) throw Error('Paste the full item text first.');
-  reset(); const ticket = generation; $('lab-import').disabled = true;
+  reset(); poolLoad++; const ticket = generation; $('lab-import').disabled = true;
   try {
     const item = await request('parse-item',{text});
     if (ticket !== generation) return;
@@ -135,7 +136,7 @@ $('lab-mode').onchange = async () => {
   const isOwned = $('lab-mode').value === 'owned'; $('lab-import-panel').hidden = !isOwned;
   for (const id of ['lab-family','class','lab-base','level']) $(id).disabled = isOwned;
   owned=null; protectedIds.clear(); $('lab-owned').innerHTML='';
-  if (isOwned) { mods=[]; selected=Array(6).fill(''); $('targets-lab').innerHTML=''; $('rates').innerHTML=''; form.querySelector('[type=submit]').disabled=true; }
+  if (isOwned) { poolLoad++; mods=[]; selected=Array(6).fill(''); $('targets-lab').innerHTML=''; $('rates').innerHTML=''; form.querySelector('[type=submit]').disabled=true; }
   else await choose({base:$('lab-base').value}).catch(fail);
 };
 $('lab-family').onchange = () => { poolChoices(); choose().catch(fail); };

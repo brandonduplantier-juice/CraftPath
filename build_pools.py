@@ -262,6 +262,7 @@ def generate(root, hashes):
     }
     index = []
     summaries = {}
+    genesis = {}
     for token, category in sorted(categories.items()):
         tagsets = category.pop("sets")
         tags = sorted(set.intersection(*map(set, tagsets)))
@@ -273,6 +274,11 @@ def generate(root, hashes):
             require([r for r in veiled if resolve_weight(r["tags"].items(), specific)] == eligible,
                     f"Desecrated pool mismatch, split {token} by tags")
         require(rows, f"Empty pool for {token}")
+        # PoB gives rings and belts the Genesis Tree tags so its editor can build
+        # grown items. Those stats are not in the ordinary pool of either slot.
+        if token in ("ring", "belt"):
+            ordinary = [t for t in tags if not t.startswith("genesis_tree_")]
+            genesis[token] = [m.mod_id for m in mods if m.weight_for_tags(tags) and not m.weight_for_tags(ordinary)]
         rank_tiers(rows)
         files[f"{token}_mods.json"] = {
             "base": token, "token": token, "count": len(rows), "weights_source": "eligibility_only",
@@ -290,6 +296,7 @@ def generate(root, hashes):
             "weights_note": "No corresponding shield base in this export.", "mods": [],
         }
     files["bases_index.json"] = index
+    files["genesis_only.json"] = genesis
     files["desecrated_per_base.json"] = {"bases": summaries}
     results = validate(files)
     files["provenance.json"] = {

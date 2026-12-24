@@ -84,7 +84,7 @@ def groups(rows, side, count, level=100, ignore=()):
 
 def pool_test(token, rec, registry):
     cls, base = ALIASES.get(token, rec["cls"]), rec["base"]
-    rows = [KEYS[i] for i in rec["ids"]]
+    rows = [KEYS[i] for i in rec["ids"] if i not in rec.get("grown", ())]
 
     def record(op, case, ok, actual=None, **kw):
         check(op, case, ok, actual, token=token, **kw)

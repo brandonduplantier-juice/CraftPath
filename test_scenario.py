@@ -17,7 +17,7 @@ def oracle_pool(token):
     # Frozen independently from upstream PoB, without CraftPath pool builders.
     names = list(ORACLE["mods"])
     return {names[i]: ORACLE["mods"][names[i]] for i in ORACLE["pools"][token]["ids"]
-            if ORACLE["mods"][names[i]][1] <= 82}
+            if ORACLE["mods"][names[i]][1] <= 82 and i not in ORACLE["pools"][token].get("grown", ())}
 
 
 GEOMETRIC = dict(experimental=True, base="quiver", item_level=82,
@@ -91,13 +91,13 @@ class Scenarios(TestCase):
                                              "Omen of Dextral Annulment": 1}, methods=["omens"]))
         self.assertEqual(result["status"], "ok")
         suffixes = [row for row in oracle_pool("ring").values() if row[0] == "Suffix" and row[2] != "Strength"]
-        self.assertEqual((len(suffixes), sum(row[2] == "FireResistance" for row in suffixes)), (138, 8))
+        self.assertEqual((len(suffixes), sum(row[2] == "FireResistance" for row in suffixes)), (95, 8))
         self.assertEqual(ORACLE["caps"]["Dusk Ring"][:2], [1, -1])
         self.assertEqual((result["start_state"]["open_prefixes"],
                           result["start_state"]["open_suffixes"]), (0, 0))
         # Independently counted pinned suffix pool after Strength is blocked:
-        # 138 rows,8 Fire Resistance tiers. Removal+roll costs3 per trial.
-        self.assertAlmostEqual(result["expected_cost"], float(Fraction(3 * 138, 8)))
+        # 95 rows without Genesis Tree stats, 8 Fire Resistance tiers. Removal+roll costs3 per trial.
+        self.assertAlmostEqual(result["expected_cost"], float(Fraction(3 * 95, 8)))
         self.assertTrue(result["example_reaches_goal"])
         self.assertEqual(result["steps"][1]["action"], "Exalted Orb")
         final = result["steps"][-1]["result_state"]["affixes"]

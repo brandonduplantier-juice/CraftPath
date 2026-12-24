@@ -6,7 +6,9 @@
 - Bench steps appear where they apply: Varric's Reforging Bench for Forgemarks, and the Forgemaster's Bench when three lower Essences cost less than buying the higher one.
 - Live prices now also cover Essences, Omens and Forgemarks. If poe.ninja fails, the game's own hourly trade history fills the gap.
 - Greater and Perfect Forgemarks are offered, with a warning to read the tooltip because no item level limit is confirmed.
-- The rough cost assumes every eligible modifier is equally likely. The game does not publish real odds.
+- Rough costs and full routes use players' estimated odds from [Craft of Exile](https://www.craftofexile.com/weightings?game=poe2) and [PoE2DB](https://poe2db.tw/us/Modifiers). Swords, traps and all-attribute armour borrow from similar items. Each estimate says which. The game does not publish real odds.
+- Fixed: picking a base in the odds lab before its goals finished loading left the goal list empty.
+- Rings and belts no longer offer orbs for stats that only grow on the Genesis Tree. Pasted items that have them still import.
 
 # Unreleased · Patch 1.0.1 data
 

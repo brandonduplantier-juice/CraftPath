@@ -20,3 +20,8 @@ def pool(token):
     if token not in {b['token'] for b in table("bases_index")}:
         raise ValueError("Unsupported equipment class.")
     return {m["mod_id"]: m for m in table(token + "_mods")["mods"] if m.get("weight", 1) > 0}
+
+
+def genesis_only(token):
+    """Modifiers an ordinary ring or belt can carry but currency cannot add."""
+    return frozenset(table("genesis_only").get(token, ()))

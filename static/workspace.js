@@ -124,6 +124,7 @@ function checkPlan(p, input) {
     strings(p.utility) && recordLike(p.unsupported) && recordLike(p.starts) && recordLike(p.quotes) &&
     Array.isArray(p.strategies) && Array.isArray(p.steps) && Array.isArray(p.reference));
   checkDps(p);
+  expectResponse(['community','equal'].includes(p.odds?.source) && bool(p.odds.borrowed));
   checkRoute(p,input);
   checkItem(p.starts.scratch);
   expectResponse(p.starts.scratch.used_base === state.item.used_base && Object.keys(p.quotes).length);
@@ -468,6 +469,8 @@ function sideCapacity(type) {
 function conflict(m) {
   if (m.level > state.item.item_level) return 'Level too low';
   if (state.goals.some(g => mod(g.id).group === m.group)) return 'Group selected';
+  // Orbs cannot add these. A grown item that already has one can still keep it as a goal.
+  if (m.genesis && !state.item.matched.some(a => a.mod_id === m.id)) return 'Genesis Tree only';
   if (state.goals.filter(g => mod(g.id).type === m.type).length >= sideCapacity(m.type)) return 'Side full';
   return '';
 }
@@ -576,8 +579,13 @@ function benchView(s) {
     `<p><strong>${esc(b.station)}</strong> · ${esc(b.how)}${b.inputs ? ` ${b.direct == null ? 'No direct price is known.' :
       'Cheaper than buying it for ' + money(b.direct) + '.'}` : ''}</p>`).join('')}</div>` : '';
 }
-const oddsNote = `This assumes every possible stat is equally likely. The game does not publish the real odds. Compare with the
-  <a href="https://www.craftofexile.com/?game=poe2" target="_blank" rel="noopener noreferrer">Craft of Exile estimates ↗</a> before spending a lot.`;
+const coeLink = '<a href="https://www.craftofexile.com/weightings?game=poe2" target="_blank" rel="noopener noreferrer">Craft of Exile ↗</a>';
+const dbLink = '<a href="https://poe2db.tw/us/Modifiers" target="_blank" rel="noopener noreferrer">PoE2DB ↗</a>';
+const oddsNote = p => p.odds.source === 'equal' ?
+  'No odds estimate covers this item and these stats, so this assumes every possible stat is equally likely. The best tiers are probably rarer and cost more than shown.' :
+  p.odds.borrowed ?
+  `Nobody has published odds for this item type yet. This borrows them from similar items on ${coeLink} and ${dbLink}, so it is a rougher guess than usual.` :
+  `This uses players' estimated odds from ${coeLink} and ${dbLink}. They can be wrong. The game does not publish the real odds.`;
 const routeNames = {modify:'Finish the item you have', scratch:'Start with a normal base', buy:'Buy the finished item'};
 function routeView(p) {
   const r = p.route;
@@ -593,7 +601,7 @@ function routeView(p) {
         ${s.adds.length ? `<br>Aim for ${esc(s.adds.join(' and '))}` : ''}
         ${s.bench.map(b => `<br>${esc(b.station)} · ${esc(b.how)}`).join('')}
         <br>${s.certain ? 'Cannot miss.' : `Can miss.${s.if_missed.length ? ' If it does: ' + esc(s.if_missed.join(' or ')) + '.' : ''}`}</li>`).join('')}</ol>
-      <p>This is the path if each step works. Totals include likely misses. ${oddsNote}</p>
+      <p>This is the path if each step works. Totals include likely misses. ${oddsNote(p)}</p>
       <p>Bench marks are not part of the route. Minimum roll values are not counted.</p>` : ''}
     ${r.note ? `<p>${esc(r.note)}</p>` : ''}</section>`;
 }
@@ -609,7 +617,7 @@ function checkRoute(p, input) {
 }
 function estimateView(s) {
   return s.estimate == null || s.forced ? '' :
-    `<p>Rough cost to get this stat · at least ${money(s.estimate)}. ${oddsNote}</p>`;
+    `<p>Rough cost to get this stat · at least ${money(s.estimate)}. ${oddsNote(state.plan)}</p>`;
 }
 function planRequest(s = state) {
   return {...s.config, ...s.entry, goals:s.goals, protected:s.protected,
