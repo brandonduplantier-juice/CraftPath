@@ -59,7 +59,7 @@ Amounts in the selected currency use a step of 0.00000001. Inputs and cumulative
 
 `POST /api/plan` accepts an optional `priority` of `safest` or `cheapest`. Without it the previous order applies. Lines the user protected always rank first.
 
-- `safest` orders by guaranteed result, number of lines at risk, whether the price is known, share of the eligible pool that meets a goal, then price.
+- `safest` orders by guaranteed result, number of lines at risk, whether the price is known, share of the eligible pool that meets a goal, then price. Steps without a price are ordered by fewest materials instead.
 - `cheapest` orders by `estimate`: step price divided by that share. On an open Rare, each expected miss also adds one Orb of Annulment. This is a lower bound because the Annulment is itself random. Steps with an unknown price, or no way to hit a goal, come last.
 
 The share assumes equal weights and is used for ordering only. It is never returned as a chance. Real modifier weights are not published.

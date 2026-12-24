@@ -245,7 +245,7 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
                     s["cost"] is None, len(s["risks"]), s["cost"] or 0, len(s["materials"]))
         if priority == "safest":
             return (guarded, not s["forced"], len(s["risks"]), not s["pool"],
-                    s["cost"] is None, -shares[id(s)], s["cost"] or 0, len(s["materials"]))
+                    s["cost"] is None, 0 if s["cost"] is None else -shares[id(s)], s["cost"] or 0, len(s["materials"]))
         return (guarded, len(s["risks"]), not s["forced"], s["cost"] is None, s["cost"] or 0,
                 s["irreversible"], len(s["materials"]))
     return sorted(steps, key=rank)

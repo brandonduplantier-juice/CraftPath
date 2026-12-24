@@ -43,6 +43,10 @@ class Priority(unittest.TestCase):
         rows = [s for s in modify(plan("safest", {"Regal Orb": .4})) if not s["forced"] and not s["risks"] and s["pool"]]
         self.assertEqual(rows[0]["currency"], "Regal Orb")
 
+    def test_safest_without_prices_starts_simple(self):
+        rows = [s for s in modify(plan("safest", {})) if not s["forced"]]
+        self.assertEqual(len(rows[0]["materials"]), 1)
+
     def test_unknown_priority_is_rejected(self):
         with self.assertRaises(ValueError):
             plan("fastest")
