@@ -39,6 +39,10 @@ class Priority(unittest.TestCase):
         missing = [s["estimate"] is None for s in rows]
         self.assertEqual(missing, sorted(missing))
 
+    def test_safest_prefers_a_known_price_at_equal_risk(self):
+        rows = [s for s in modify(plan("safest", {"Regal Orb": .4})) if not s["forced"] and not s["risks"] and s["pool"]]
+        self.assertEqual(rows[0]["currency"], "Regal Orb")
+
     def test_unknown_priority_is_rejected(self):
         with self.assertRaises(ValueError):
             plan("fastest")
