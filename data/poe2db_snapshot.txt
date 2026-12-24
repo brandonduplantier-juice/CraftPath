@@ -1,0 +1,27 @@
+--
+#% increased elemental damage with attacks|p|500*6@12
+#% increased physical damage, +# to accuracy rating|p|1000*4 600 400 200 100@12
+#% increased physical damage|p|1000*3 400 200 100 50 25@12
++# to accuracy rating|p|800*5 600*2 300 200@12
+adds # to # cold damage|p|800*6 480 320 200 80@12
+adds # to # fire damage|p|900*6 540 360 225 90@12
+adds # to # lightning damage|p|1100*6 660 440 275 110@12
+adds # to # physical damage|p|1000*5 600 400 200 100@12
+#% increased attack speed|s|1000*4 500*2 200 100@12
+#% increased critical hit chance|s|1000*3 500*2 250@12
+#% increased light radius, +# to accuracy rating|s|1000*3@12
+#% increased magnitude of damaging ailments you inflict|s|500*2@12
+#% reduced attribute requirements|s|1000*5@12
++# to dexterity|s|500*8@12
++# to intelligence|s|500*8@12
++# to level of all melee skills|s|375 250 125 50@12,216;750 500 250 100@16,23,25,244
++# to level of all projectile skills|s|375 250 125 50@216;750 500 250 100@20,228
++# to maximum darkness|s|500*2@12
++# to shade limit|s|500@12
++#% to critical damage bonus|s|1000*3 500 250 125@12
+causes #% increased stun buildup|s|1000*6@12
+gain # life per enemy killed|s|750*8@12
+gain # mana per enemy killed|s|750*8@12
+grants # life per enemy hit|s|1000*4@12
+leeches #% of physical damage as life|s|1000*4@12
+leeches #% of physical damage as mana|s|1000*4@12

@@ -5,35 +5,62 @@ import unittest
 from unittest.mock import patch
 
 import odds
-from build_coe_weights import BASES, DATA, build, snapshot
-from catalog import pool, table
+from build_coe_weights import DATA, build, snapshot
+from catalog import genesis_only, pool, table
 from scenario import solve_scenario
 from test_priority import modify, plan
 
-SNAPSHOT_SHA = "fbda765cefc7269ec4e46d2b288fb7b501be2c2c4cc2774dcebde745267909e2"
+SNAPSHOTS = {
+    "coe_snapshot.txt": "fbda765cefc7269ec4e46d2b288fb7b501be2c2c4cc2774dcebde745267909e2",
+    "poe2db_snapshot.txt": "b987d2e79df30b1941bb015daf78ac781d4d7b069ae7633e7cc6daf9790cf128",
+}
+NO_DATA = {"claw", "flail", "one_hand_axe", "two_hand_axe", "body_str_dex_int_ring"}
 OFF = patch.dict(os.environ, CRAFTPATH_COE_ODDS="off")
 
 
 class Data(unittest.TestCase):
-    def test_snapshot_is_the_copy_that_was_checked(self):
-        text = (DATA / "coe_snapshot.txt").read_text(encoding="utf8")
-        self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), SNAPSHOT_SHA)
-        self.assertNotIn(None, snapshot(text).values())
+    def test_snapshots_are_the_copies_that_were_checked(self):
+        for name, sha in SNAPSHOTS.items():
+            text = (DATA / name).read_text(encoding="utf8")
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), sha)
+            self.assertNotIn(None, snapshot(text).values())
 
     def test_shipped_weights_match_the_builder(self):
         weights, missed = build()
         shipped = table("coe_weights")["weights"]
         self.assertEqual(shipped, {k: v for k, v in weights.items() if v})
-        self.assertEqual(set(shipped), set(BASES))
-        # Only the Genesis Tree stats on rings and belts have no estimate.
-        self.assertEqual({t for t in BASES if missed[t]}, {"ring", "belt"})
+        self.assertEqual({b["token"] for b in table("bases_index")} - set(shipped), NO_DATA)
         for token, rows in shipped.items():
-            self.assertLessEqual(set(rows), set(pool(token)))
+            self.assertFalse(missed[token], token)
+            self.assertEqual(set(rows), set(pool(token)) - genesis_only(token))
             self.assertTrue(all(w > 0 for w in rows.values()))
 
     def test_known_values(self):
-        ring = table("coe_weights")["weights"]["ring"]
-        self.assertEqual((ring["FireResist1"], ring["ChaosResist1"]), (1000, 250))
+        weights = table("coe_weights")["weights"]
+        self.assertEqual((weights["ring"]["FireResist1"], weights["ring"]["ChaosResist1"]), (1000, 250))
+        # PoE2DB wins where the two sources differ, and is the only one with daggers.
+        self.assertEqual([w for m, w in weights["bow"].items() if "ProjectileSkillGemLevel" in m], [750, 500, 250, 100])
+        self.assertEqual(weights["dagger"]["Dexterity1"], 500)
+
+    def test_borrowed_pools_say_so(self):
+        life = {"g": dict(eligible={"Strength1": True})}
+        self.assertTrue(odds.for_goals("one_hand_sword", life)[1]["borrowed"])
+        self.assertFalse(odds.for_goals("one_hand_mace", life)[1]["borrowed"])
+
+
+class GenesisTree(unittest.TestCase):
+    def test_orbs_cannot_add_grown_stats(self):
+        self.assertEqual({t: len(genesis_only(t)) for t in ("ring", "belt", "amulet")}, dict(ring=79, belt=78, amulet=0))
+        result = plan("cheapest", text="Rarity: Magic\nRuby Ring\nItem Level: 82\n+25 to maximum Mana",
+                      goals=[dict(id="MinionDamage1", status="required")])
+        self.assertFalse(result["steps"])
+        self.assertIn("Genesis Tree", " ".join(result["blocked"]))
+
+    def test_grown_stats_are_not_listed_as_possible_rolls(self):
+        result = plan("cheapest", text="Rarity: Magic\nRuby Ring\nItem Level: 82\n+25 to maximum Mana",
+                      goals=[dict(id="FireResist1", status="required")])
+        self.assertTrue(result["steps"])
+        self.assertFalse([row for s in result["steps"] for row in s["pool"] if "Minions" in row])
 
 
 class Plans(unittest.TestCase):
@@ -49,7 +76,7 @@ class Plans(unittest.TestCase):
         on = plan("cheapest")
         with OFF:
             off = plan("cheapest")
-        self.assertEqual((on["odds"]["source"], off["odds"]["source"]), ("craft_of_exile", "equal"))
+        self.assertEqual((on["odds"]["source"], off["odds"]["source"]), ("community", "equal"))
         self.assertNotEqual(modify(on)[0]["estimate"], modify(off)[0]["estimate"])
 
     def test_missing_file_falls_back(self):
@@ -60,7 +87,7 @@ class Plans(unittest.TestCase):
         ring = dict(eligible={"MinionDamage1": True})
         self.assertEqual(odds.for_goals("ring", {"MinionDamage": ring}), (None, odds.EQUAL))
         life = dict(eligible={"IncreasedLife1": True})
-        self.assertEqual(odds.for_goals("dagger", {"IncreasedLife": life}), (None, odds.EQUAL))
+        self.assertEqual(odds.for_goals("claw", {"IncreasedLife": life}), (None, odds.EQUAL))
 
     def test_no_chance_is_shown(self):
         for step in plan("cheapest")["steps"]:

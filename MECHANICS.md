@@ -66,8 +66,12 @@ Amounts in the selected currency use a step of 0.00000001. Inputs and cumulative
 
 The share uses estimated modifier weights and is used for ordering and cost only. It is never returned as a chance. Real modifier weights are not published. The response's `odds` object names the source:
 
-- `craft_of_exile`: weights copied from Craft of Exile (see below) for 53 of the 67 equipment pools. Stats it does not list for a base, such as Genesis Tree stats on rings and belts, count as unable to roll.
-- `equal`: every eligible modifier counts the same. Used for the whole plan when the pool or any wanted stat has no estimate. That covers claws, daggers, flails, one-hand swords and axes, two-hand swords and axes, traps, cannons and all-attribute armour. Top tiers are probably rarer than this assumes.
+- `community`: weights from Craft of Exile and PoE2DB for 62 of the 67 equipment pools. PoE2DB's 1.0.1 values are used for daggers, cannons and the weapon skill-level suffixes, where it differs. With `borrowed` true, nobody has published numbers for the item type (swords, traps, all-attribute armour) and each stat takes the most common weights on similar items.
+- `equal`: every eligible modifier counts the same. Used for the whole plan when the pool or any wanted stat has no estimate. That covers Grasping Mail. Claws, flails and axes also have none, but they are not craftable here because their availability is unconfirmed.
+
+## Genesis Tree stats
+
+79 ring and 78 belt modifiers can only appear on items grown at the Genesis Tree. The tree's own passives say grown items "can roll additional" minion and caster modifiers, and [PoE2DB](https://poe2db.tw/us/Rings) and Craft of Exile leave them out of the normal ring and belt pools. The PoB export tags every ring and belt base for them so its editor can build grown items. CraftPath still reads them on a pasted item but never offers an orb to add one (`data/genesis_only.json`). Whether an orb can add one to an item that was grown is not confirmed. Grasping Mail keeps them, because PoE2DB lists them in its normal pool.
 
 ## Work benches
 
@@ -82,4 +86,6 @@ Recipes come from the [poe2db Reforging Bench page](https://poe2db.tw/us/Reforgi
 
 poe.ninja supplies live prices. Its [API notes](https://poe.ninja/docs/api) allow economy requests with caching. When one of its feeds fails, `prices_official.py` fills the missing names from the game's public [Currency Exchange endpoint](https://www.pathofexile.com/developer/docs/reference), which needs no sign-in and reports completed hours only. The price label names each source used. The trade website itself is not read: the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) prohibit automated extraction.
 
-[Craft of Exile](https://www.craftofexile.com/weightings?game=poe2) publishes estimated modifier weights from recombinator results and trade listings. It says they may contain errors and may change with patches. No license or reuse terms were found. The project owner decided on 2026-12-24 to use the numbers with credit and to remove them if Craft of Exile objects. To remove them, delete `data/coe_weights.json` and `data/coe_snapshot.txt`, or set `CRAFTPATH_COE_ODDS=off`. Plans then use equal odds.
+[Craft of Exile](https://www.craftofexile.com/weightings?game=poe2) publishes estimated modifier weights from recombinator results and trade listings. It says they may contain errors and may change with patches. [PoE2DB](https://poe2db.tw/us/Modifiers) shows 1.0.1 modifier values with weights; on the pools compared, 499 of 506 weighted families match Craft of Exile exactly and the other seven are weapon skill levels. It does not say how the weights were measured. The 1.0.1 patch notes do not mention weights.
+
+No license or reuse terms were found on Craft of Exile. PoE2DB marks its wiki content CC BY-NC-SA 3.0, so this use must stay non-commercial. The project owner decided on 2026-12-24 to use the numbers with credit and to remove them if either site objects. To remove them, delete `data/coe_weights.json` and both snapshot files, or set `CRAFTPATH_COE_ODDS=off`. Plans then use equal odds.

@@ -124,7 +124,7 @@ function checkPlan(p, input) {
     strings(p.utility) && recordLike(p.unsupported) && recordLike(p.starts) && recordLike(p.quotes) &&
     Array.isArray(p.strategies) && Array.isArray(p.steps) && Array.isArray(p.reference));
   checkDps(p);
-  expectResponse(['craft_of_exile','equal'].includes(p.odds?.source) && (p.odds.source === 'equal' || string(p.odds.patch)));
+  expectResponse(['community','equal'].includes(p.odds?.source) && bool(p.odds.borrowed));
   checkRoute(p,input);
   checkItem(p.starts.scratch);
   expectResponse(p.starts.scratch.used_base === state.item.used_base && Object.keys(p.quotes).length);
@@ -469,6 +469,8 @@ function sideCapacity(type) {
 function conflict(m) {
   if (m.level > state.item.item_level) return 'Level too low';
   if (state.goals.some(g => mod(g.id).group === m.group)) return 'Group selected';
+  // Orbs cannot add these. A grown item that already has one can still keep it as a goal.
+  if (m.genesis && !state.item.matched.some(a => a.mod_id === m.id)) return 'Genesis Tree only';
   if (state.goals.filter(g => mod(g.id).type === m.type).length >= sideCapacity(m.type)) return 'Side full';
   return '';
 }
@@ -578,9 +580,12 @@ function benchView(s) {
       'Cheaper than buying it for ' + money(b.direct) + '.'}` : ''}</p>`).join('')}</div>` : '';
 }
 const coeLink = '<a href="https://www.craftofexile.com/weightings?game=poe2" target="_blank" rel="noopener noreferrer">Craft of Exile ↗</a>';
-const oddsNote = p => p.odds.source === 'craft_of_exile' ?
-  `This uses estimated odds from ${coeLink}, based on player results and trade listings from patch ${esc(p.odds.patch)}. They can be wrong. The game does not publish the real odds.` :
-  `No odds estimate covers this item and these stats, so this assumes every possible stat is equally likely. The best tiers are probably rarer and cost more than shown. ${coeLink} has estimates for other items.`;
+const dbLink = '<a href="https://poe2db.tw/us/Modifiers" target="_blank" rel="noopener noreferrer">PoE2DB ↗</a>';
+const oddsNote = p => p.odds.source === 'equal' ?
+  'No odds estimate covers this item and these stats, so this assumes every possible stat is equally likely. The best tiers are probably rarer and cost more than shown.' :
+  p.odds.borrowed ?
+  `Nobody has published odds for this item type yet. This borrows them from similar items on ${coeLink} and ${dbLink}, so it is a rougher guess than usual.` :
+  `This uses players' estimated odds from ${coeLink} and ${dbLink}. They can be wrong. The game does not publish the real odds.`;
 const routeNames = {modify:'Finish the item you have', scratch:'Start with a normal base', buy:'Buy the finished item'};
 function routeView(p) {
   const r = p.route;

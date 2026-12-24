@@ -1,4 +1,4 @@
-"""Estimated modifier weights from Craft of Exile, for ranking and cost estimates.
+"""Estimated modifier weights from Craft of Exile and PoE2DB, for ranking and cost.
 
 These are community estimates, not game data. Never show them as real odds.
 To stop using them, delete data/coe_weights.json or set CRAFTPATH_COE_ODDS=off.
@@ -8,7 +8,7 @@ import os
 
 from catalog import table
 
-EQUAL = dict(source="equal", name="Equal odds")
+EQUAL = dict(source="equal", borrowed=False, sources=[])
 
 
 def _data():
@@ -30,4 +30,4 @@ def for_goals(token, goals):
     weights = data and data["weights"].get(token)
     if not weights or not all(any(weights.get(mid) for mid in g["eligible"]) for g in goals.values()):
         return None, EQUAL
-    return weights, dict(data["source"], source="craft_of_exile")
+    return weights, dict(source="community", borrowed=token in data["borrowed"], sources=data["sources"])

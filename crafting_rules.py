@@ -1,7 +1,7 @@
 """Versioned operations for exact item states. Evidence and boundaries in MECHANICS.md."""
 from dataclasses import dataclass, replace
 
-from catalog import bases, pool, table
+from catalog import bases, genesis_only, pool, table
 from item_state import ItemState, RolledAffix, magic_restriction
 
 PATCH = "1.0.1"
@@ -67,7 +67,9 @@ def additions(state, floor=0, side=None):
         return ()
     groups = state.filled_groups()
     free = {"Prefix": state.open_pre(), "Suffix": state.open_suf()}
+    excluded = genesis_only(state.base_token)
     candidates = [m for m in pool(state.base_token).values() if m["level"] <= state.item_level
+                  and m["mod_id"] not in excluded
                   and m["group"] not in groups and free[m["affix_type"]] > 0
                   and (not side or m["affix_type"] == side)]
     highest = {}

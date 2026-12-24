@@ -3,7 +3,7 @@ from decimal import Decimal
 from functools import lru_cache
 
 from benches import VARRIC, apply_recipes, with_inputs
-from catalog import table, bases, pool
+from catalog import table, bases, genesis_only, pool
 from crafting_rules import (PATCH, ORB, EXTRAS, OMENS, UNSUPPORTED, FORGEMARK_MAX_ITEM_LEVEL, IRON, HIDE, GOLD,
                             additions, candidates, marks, methods, utility)
 from examples import QUIVER, BOW, PARTIAL, PRESETS
@@ -185,7 +185,11 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
     # make room on an over-subscribed side.
     can_risk = strategy == "modify" and config.get("risk") is True
     fixed = [a for a in state.affixes if a.fractured or (a.mod_id in protected and not can_risk)]
+    grown = genesis_only(state.base_token)
     for group, goal in required.items():
+        if set(goal["eligible"]) <= grown:
+            blocked.add(f"{goal['row']['text'][0]} only comes from the Genesis Tree. Orbs cannot add it to {state.base_name}.")
+            return []
         if not any(pool(state.base_token)[mid]["level"] <= state.item_level for mid in goal["eligible"]):
             blocked.add(f"{state.base_name} is too low level for {group}.")
             return []
