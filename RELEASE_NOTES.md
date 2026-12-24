@@ -3,6 +3,8 @@
 - Step back and Step forward move between recorded results. Item, goals, protection and spending return to that point. Nothing is undone in the game.
 - Recording a different result from an earlier point starts another route. The old one is kept, and History lists them all.
 - The newest 10 crafts are saved in this browser and can be continued or deleted from the first page. They do not follow you to another device or browser.
+- Removed the donation link from every page.
+- Fixed: picking a base in the odds lab before its goals finished loading left the goal list empty.
 
 # Unreleased · Cheapest or safest plans, and work benches
 
