@@ -1,0 +1,120 @@
+"""Cheapest and safest ordering, bench recipes and their prices."""
+import re
+import unittest
+
+from app import app
+from benches import FORGEMASTER, RECIPES, VARRIC
+from catalog import table
+from guided import plan_item
+
+LIFE = {"Orb of Augmentation": .05, "Regal Orb": .4, "Greater Essence of the Body": .5}
+MAGIC_VEST = "Rarity: Magic\nSlipstrike Vest\nItem Level: 82\n+30% to Fire Resistance"
+
+
+def plan(priority=None, overrides=LIFE, **kwargs):
+    body = dict(text=MAGIC_VEST, goals=[dict(id="IncreasedLife4", status="required")],
+                unit="Exalted Orb", budget=5000, overrides=overrides) | kwargs
+    return plan_item(body | ({"priority": priority} if priority else {}))
+
+
+def modify(result):
+    return [s for s in result["steps"] if s["strategy"] == "modify"]
+
+
+class Priority(unittest.TestCase):
+    def test_safest_takes_the_guaranteed_step(self):
+        first = modify(plan("safest"))[0]
+        self.assertEqual(first["currency"], "Greater Essence of the Body")
+        self.assertTrue(first["forced"])
+
+    def test_cheapest_takes_the_lowest_estimate(self):
+        rows = modify(plan("cheapest"))
+        self.assertEqual(rows[0]["currency"], "Orb of Augmentation")
+        known = [s["estimate"] for s in rows if s["estimate"] is not None]
+        self.assertEqual(known, sorted(known))
+        self.assertTrue(all(s["estimate"] >= s["cost"] for s in rows if s["estimate"] is not None))
+
+    def test_unpriced_steps_come_last(self):
+        rows = modify(plan("cheapest"))
+        missing = [s["estimate"] is None for s in rows]
+        self.assertEqual(missing, sorted(missing))
+
+    def test_unknown_priority_is_rejected(self):
+        with self.assertRaises(ValueError):
+            plan("fastest")
+
+    def test_estimate_is_not_offered_as_a_chance(self):
+        for priority in ("safest", "cheapest"):
+            for step in modify(plan(priority)):
+                self.assertTrue(step["forced"] or step["probability"] is None)
+
+    def test_cheap_finished_item_beats_a_dear_craft(self):
+        self.assertIn("Buy the finished item", plan("cheapest", finished_price=.1)["summary"])
+
+    def test_popular_items(self):
+        """Every starter template plans both ways from one finished goal."""
+        prices = {"Exalted Orb": 1, "Greater Exalted Orb": 3, "Perfect Exalted Orb": 60,
+                  "Orb of Annulment": 40, "Omen of Dextral Exaltation": 9, "Omen of Sinistral Exaltation": 14}
+        for row in app.test_client().get("/api/library").json["templates"]:
+            goal = row["goal_details"][0]
+            line = re.sub(r"\((-?[\d.]+)-(-?[\d.]+)\)", r"\1", "\n".join(goal["text"]))
+            text = (f"Rarity: Rare\nTest\n{row['base_name']}\nItem Level: 82\n--------\n"
+                    f"{{ {goal['side']} Modifier (Tier: {goal['tier']}) }}\n{line}")
+            for priority in ("safest", "cheapest"):
+                with self.subTest(item=row["token"], priority=priority):
+                    rows = modify(plan(priority, prices, text=text, goals=row["goals"], protected=[goal["id"]]))
+                    self.assertTrue(rows)
+                    self.assertFalse(rows[0]["risks"])
+                    self.assertIsNotNone(rows[0]["cost"])
+
+
+class Benches(unittest.TestCase):
+    name, source, lowest = "Greater Essence of the Body", "Essence of the Body", "Lesser Essence of the Body"
+
+    def step(self, **prices):
+        overrides = {n: v for n, v in zip((self.name, self.source, self.lowest),
+                     (prices.get("greater"), prices.get("normal"), prices.get("lesser"))) if v is not None}
+        result = plan("safest", overrides)
+        return result, next(s for s in modify(result) if s["currency"] == self.name)
+
+    def test_recipe_names_exist(self):
+        names = {e["name"] for rows in table("essences_by_class").values() for e in rows}
+        for made, used in RECIPES.items():
+            self.assertIn(made, names)
+            self.assertIn(used, names)
+
+    def test_cheaper_recipe_is_used(self):
+        result, step = self.step(greater=10, normal=2)
+        self.assertEqual(step["cost"], 6)
+        self.assertEqual(step["bench"][0]["station"], FORGEMASTER)
+        self.assertEqual(step["bench"][0]["inputs"], [3, self.source])
+        self.assertEqual(step["bench"][0]["direct"], 10)
+        self.assertEqual(result["quotes"][self.name]["value"], 6)
+
+    def test_two_combines(self):
+        _, step = self.step(greater=10, normal=5, lesser=.5)
+        self.assertEqual(step["cost"], 4.5)
+        self.assertEqual(step["bench"][0]["inputs"], [9, self.lowest])
+
+    def test_direct_purchase_wins_ties(self):
+        _, step = self.step(greater=6, normal=2)
+        self.assertEqual((step["cost"], step["bench"]), (6, []))
+
+    def test_missing_prices_stay_unknown(self):
+        _, step = self.step()
+        self.assertIsNone(step["cost"])
+        self.assertEqual(step["bench"], [])
+
+    def test_forgemark_names_its_bench(self):
+        text = ("Rarity: Rare\nTest\nIron Ring\nItem Level: 60\n--------\n"
+                "+25% to Fire Resistance")
+        result = plan("safest", {"Vermilion Gold": 1}, text=text, risk=True,
+                      goals=[dict(id="IncreasedLife4", status="required")])
+        marks = [s for s in modify(result) if "Vermilion Gold" in s["currency"]]
+        for step in marks:
+            self.assertEqual(step["bench"][-1]["station"], VARRIC)
+        self.assertTrue(marks, result["warnings"])
+
+
+if __name__ == "__main__":
+    unittest.main()

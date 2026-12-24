@@ -1,3 +1,11 @@
+# Unreleased · Cheapest or safest plans, and work benches
+
+- Choose Safest or Cheapest before planning. Safest puts guaranteed steps first, then the fewest lines at risk. Cheapest orders steps by a rough cost to get the next stat, counting likely misses. Protected lines come first in both.
+- Each step says whether it can miss and what it puts at risk.
+- Bench steps appear where they apply: Varric's Reforging Bench for Forgemarks, and the Forgemaster's Bench when three lower Essences cost less than buying the higher one.
+- Live prices now also cover Essences, Omens and Forgemarks. If one of those feeds fails, its prices stay unknown and the rest still work.
+- The rough cost assumes every eligible modifier is equally likely. The game does not publish real odds.
+
 # Unreleased · Patch 1.0.1 data
 
 Reviewed through 1.0.1 on 2026-12-24. PoB2 v0.28.0 at e149e23ace8f0af29a50b385d0703c28b3b74701 supplies the eligibility catalog. See the [comparison](data/DATA_DIFF.md).

@@ -34,7 +34,7 @@ function fresh() {
   return {
     step: 0, mode: 'paste', entry: {text: ''}, base: '', family: '', pool: '', level: 82,
     item: null, mods: [], goals: [], search: '', side: '', protected: [], history: [],
-    config: {budget: 100, unit: 'Divine Orb', spent: 0, overrides: {}, experimental: false, risk: false},
+    config: {budget: 100, unit: 'Divine Orb', spent: 0, overrides: {}, priority: 'safest', experimental: false, risk: false},
     plan: null, strategy: '', actionIndex: 0, result: '', paid: ''
   };
 }
@@ -120,7 +120,7 @@ function checkDps(it) {
 function checkPlan(p, input) {
   expectResponse(recordLike(p) && p.unit === input.unit && p.spent === input.spent &&
     p.budget === input.budget && p.remaining === remaining(input) && p.league === data.league &&
-    p.patch === data.patch && string(p.summary) && strings(p.warnings) && strings(p.blocked) &&
+    p.priority === input.priority && p.patch === data.patch && string(p.summary) && strings(p.warnings) && strings(p.blocked) &&
     strings(p.utility) && recordLike(p.unsupported) && recordLike(p.starts) && recordLike(p.quotes) &&
     Array.isArray(p.strategies) && Array.isArray(p.steps) && Array.isArray(p.reference));
   checkDps(p);
@@ -150,6 +150,8 @@ function checkPlan(p, input) {
     expectResponse(ids.has(s?.strategy) && (s.strategy === 'modify' || p.starts[s.strategy]) &&
       [s.currency,s.reason,s.success,s.alternative,s.miss].every(string) && strings(s.materials) &&
       s.materials.length && s.materials.every(k => Object.hasOwn(p.quotes,k)) &&
+      string(s.certainty) && s.certainty && price(s.estimate) && Array.isArray(s.bench) &&
+      s.bench.every(b => string(b?.station) && string(b.how)) &&
       strings(s.risks) && strings(s.pool) && [s.conditional,s.irreversible,s.forced].every(bool) &&
       price(s.cost) && s.conditional === (s.cost === null) && price(s.probability) && s.probability <= 1);
     const components = s.materials.map(k => p.quotes[k].value);
@@ -506,6 +508,10 @@ function optionsView() {
           ${numberField('max_attempt','Limit per action')}
         </div>
         ${state.history.length ? '<p>Currency is locked while this craft has a spending history.</p>' : ''}
+        <fieldset class="priority"><legend>What matters most?</legend>
+          ${Object.entries(priorities).map(([id,p]) => `<label class="guard"><input type="radio" name="priority" value="${id}"${checked(c.priority === id)}>
+            <span><b>${p.title}</b><small>${p.detail}</small></span></label>`).join('')}
+        </fieldset>
         <div class="bar"><h2>Asking prices</h2>${tradeLink()}</div>
         <p>Enter prices in the budget currency. Changing currency keeps the entered numbers. Leave unknown prices blank.</p>
         ${alternatives.length ? `<label>Alternative base for comparison<select name="alternative">
@@ -547,6 +553,7 @@ function readOptions() {
   }
   c.unit = $('#unit').value;
   c.allowed = form.getAll('allowed');
+  c.priority = form.get('priority');
   c.experimental = form.has('experimental');
   c.risk = form.has('risk');
   for (const k of ['alternative','partial_text']) {
@@ -557,6 +564,19 @@ function readOptions() {
   $('.budget').outerHTML = budget();
   invalidateIfChanged();
   sources();
+}
+const priorities = {
+  safest: {title:'Safest', detail:'Guaranteed steps first, then the ones that put the least at risk.'},
+  cheapest: {title:'Cheapest', detail:'Lowest rough cost to get your next stat, counting likely misses.'}
+};
+function benchView(s) {
+  return s.bench.length ? `<div class="bench"><h3>Work bench</h3>${s.bench.map(b =>
+    `<p><strong>${esc(b.station)}</strong> · ${esc(b.how)}${b.inputs ? ` ${b.direct == null ? 'No direct price is known.' :
+      'Cheaper than buying it for ' + money(b.direct) + '.'}` : ''}</p>`).join('')}</div>` : '';
+}
+function estimateView(s) {
+  return s.estimate == null || s.forced ? '' :
+    `<p>Rough cost to get this stat · at least ${money(s.estimate)}. This assumes every possible stat is equally likely. The game does not publish the real odds.</p>`;
 }
 function planRequest(s = state) {
   return {...s.config, ...s.entry, goals:s.goals, protected:s.protected,
@@ -626,7 +646,7 @@ function expireQuotes(session) {
   for (const q of due) expireQuote(q);
   for (const s of p.steps) {
     if (s.materials.some(k => p.quotes[k].provenance === 'expired')) {
-      Object.assign(s, {cost:null, conditional:true, expired:true});
+      Object.assign(s, {cost:null, estimate:null, conditional:true, expired:true});
     }
   }
   for (const a of p.strategies) {
@@ -715,11 +735,14 @@ function executeView() {
           </select></label>` : ''}
           ${over ? warning(['Outside your budget or per-action limit. Stop here.']) : ''}
           <p>${esc(s.reason)}</p>
+          <p class="certainty">${esc(s.certainty)}</p>
+          ${benchView(s)}
           <div class="bar"><strong>Step cost · ${money(s.cost)}</strong>
           <span>${s.forced ? 'Guaranteed modifier' : s.probability == null ? 'Chance unknown' :
             (s.probability * 100).toPrecision(3) + '% · Experimental uniform weights'}</span></div>
           ${s.expired ? warning(['Quote expired. Check the cost before spending. You can still record a completed action.']) :
             (s.conditional || s.cost == null) ? warning(['Unpriced. Confirm the cost fits your budget before proceeding.']) : ''}
+          ${estimateView(s)}
           <details><summary>Materials and price sources</summary>
             ${bullets(s.materials.map(k => {
               const q = state.plan.quotes[k];

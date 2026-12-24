@@ -54,3 +54,27 @@ class Pricing(unittest.TestCase):
         for value in [False, 0, float("nan"), float("inf"), -4]:
             with self.assertRaises(ValueError):
                 validated({"Divine Orb": value})
+
+
+class Feeds(unittest.TestCase):
+    def market(self, broken=()):
+        def fetch(kind, league):
+            if kind in broken:
+                raise TimeoutError
+            name = {"Essences": "Lesser Essence of Ice", "Ritual": "Omen of Whittling"}.get(kind, "Greater Regal Orb")
+            return dict(DATA, items=[{"id": "g", "name": name}])
+        return Market(Mock(side_effect=fetch), Mock(return_value=100.), kinds=("Currency", "Essences", "Ritual"))
+
+    def test_extra_feeds_are_merged(self):
+        prices = self.market().read(True)["prices"]
+        for name in ("Greater Regal Orb", "Lesser Essence of Ice", "Omen of Whittling"):
+            self.assertEqual(prices[name], 2)
+
+    def test_missing_extra_feed_leaves_the_rest(self):
+        snap = self.market({"Ritual"}).read(True)
+        self.assertNotIn("Omen of Whittling", snap["prices"])
+        self.assertEqual(snap["prices"]["Lesser Essence of Ice"], 2)
+        self.assertFalse(snap["stale"])
+
+    def test_currency_feed_is_required(self):
+        self.assertTrue(self.market({"Currency"}).read(True)["error"])

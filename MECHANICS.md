@@ -54,3 +54,21 @@ Amounts in the selected currency use a step of 0.00000001. Inputs and cumulative
 - Full Well of Souls reveals, Putrefaction probabilities, Abyssal outcomes, rarer Omens, multiple pending marks, Greater/Perfect Forgemark execution, Bloodmarks and upgrading Forgemarks. Greater/Perfect modifier floors are known, but complete material usage restrictions are not verified. Upgrading marks are campaign-limited to Acts 1 and 2 and item level 35 or lower. A paste cannot establish campaign context.
 - Fluxes now transform a single random modifier. The replacement mapping is unverified. Celestial Alloy on martial weapons now gives critical chance. Alloy combinations, rune changes, socket-cap exceptions, corruption methods, Verisium upgrade recipes and conversions have no execution plan. The UI lists conservative quality and socket references. Use an already transformed Runeforged base.
 - Nineteen ambiguous names, variant-dependent amulets, four unconfirmed class pools, eight unresolved Essence IDs and the other [catalog exclusions](DATA_UPDATE.md) require additional evidence. They can be browsed with availability labels. Historical guides are accessible with patch and review notices; their old recipes and costs are not current executable recommendations. Profit estimates with unknown weights remain unsupported. No character-specific PoB integration or native desktop update is included.
+
+## Plan priority
+
+`POST /api/plan` accepts an optional `priority` of `safest` or `cheapest`. Without it the previous order applies. Lines the user protected always rank first.
+
+- `safest` orders by guaranteed result, number of lines at risk, share of the eligible pool that meets a goal, then price.
+- `cheapest` orders by `estimate`: step price divided by that share. On an open Rare, each expected miss also adds one Orb of Annulment. This is a lower bound because the Annulment is itself random. Steps with an unknown price, or no way to hit a goal, come last.
+
+The share assumes equal weights and is used for ordering only. It is never returned as a chance. Real modifier weights are not published.
+
+## Work benches
+
+| Bench | Used for | Limits |
+| --- | --- | --- |
+| Varric's Reforging Bench | Applying a Forgemark, then reforging the marked line | Basic marks stop at item level 64. Greater and Perfect marks are withheld because no source confirms their item level limits. |
+| Forgemaster's Bench | 3 Lesser Essences into 1 Essence, and 3 Essences into 1 Greater Essence, for 19 families | No recipe makes a Perfect Essence. Combining three equipment items is not planned because the result is a random item. |
+
+Recipes come from the [poe2db Reforging Bench page](https://poe2db.tw/us/Reforging_Bench), read 2026-12-24. No bench fee is listed in the sources checked, so only materials are priced. A recipe replaces the direct price only when it costs less or no direct price is known.

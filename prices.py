@@ -1,4 +1,5 @@
 """Dated league quotes shared by the CLI and workers. No stale rates enter calculations."""
+from concurrent.futures import ThreadPoolExecutor
 import os
 import threading
 import time
@@ -13,6 +14,8 @@ from respath import writable_dir
 EX = "Exalted Orb"
 UNITS = (EX, "Divine Orb", "Chaos Orb")
 TTL = 900
+# Currency is required. The rest price Essences, Omens and Forgemarks when available.
+FEEDS = ("Currency", "Essences", "Ritual", "Forgemarks")
 TICK = Decimal("0.00000001")
 MAX_AMOUNT = 10_000_000
 
@@ -37,14 +40,19 @@ def converted(rate, factor):
     return float(value.quantize(TICK, rounding=ROUND_HALF_UP))
 
 
+def normalize_feed_from(fetch, kind):
+    return normalize_feed(fetch(kind, LEAGUE))
+
+
 class Market:
-    def __init__(self, fetch=_fetch, clock=time.time, *, cache_path=None):
+    def __init__(self, fetch=_fetch, clock=time.time, *, cache_path=None, kinds=("Currency",)):
         self.fetch, self.clock = fetch, clock
         self._observation = ({}, None, None)
         self.retry = 0
         self.lock = threading.Lock()
         self.error = None
         self.cache_path = cache_path
+        self.kinds = kinds
         self.cache_error = None
         self._cache_signature = None
 
@@ -68,6 +76,26 @@ class Market:
         finally:
             self.lock.release()
 
+    def _fetch_all(self):
+        """One dated observation. A missing extra feed leaves its prices unknown."""
+        main, *extra = self.kinds
+        if not extra:
+            return normalize_feed(self.fetch(main, LEAGUE))
+
+        def optional(kind):
+            try:
+                return normalize_feed(self.fetch(kind, LEAGUE))[0]
+            except (OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError):
+                return {}
+
+        with ThreadPoolExecutor(len(self.kinds)) as pool:
+            required = pool.submit(normalize_feed_from, self.fetch, main)
+            others = list(pool.map(optional, extra))
+            values, identity = required.result()
+        for rows in others:
+            values = rows | values
+        return values, identity
+
     def read(self, refresh=False):
         now = self.clock()
         self._shared_observation(now)
@@ -76,7 +104,7 @@ class Market:
                 if now >= self.retry:
                     self.retry = now + 300
                     try:
-                        values, identity = normalize_feed(self.fetch("Currency", LEAGUE))
+                        values, identity = self._fetch_all()
                         fetched = self.clock()
                         # Readers must see the rates, time and league from the same refresh.
                         self._observation = (values, fetched, identity)
@@ -111,7 +139,7 @@ class Market:
 
 
 market = Market(cache_path=os.environ.get("CRAFTPATH_PRICE_CACHE")
-                or os.path.join(writable_dir(), "prices_cache.json"))
+                or os.path.join(writable_dir(), "prices_cache.json"), kinds=FEEDS)
 
 
 def load_prices():
