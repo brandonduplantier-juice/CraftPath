@@ -1001,7 +1001,7 @@ function doView(s) {
     <div class="wrong"><h4>What can go wrong</h4><p>${esc(step.certainty)}</p>
       ${step.risks.length ? `<p>You could lose:</p>${warning(step.risks)}` : ''}
       ${step.irreversible ? '<p class="risk">This action is irreversible.</p>' : ''}</div>
-    ${s.strategy === 'modify' ? planWarnings(s) : ''}
+    ${buying(s) ? '' : planWarnings(s)}
     ${steps.length > 1 ? `<label>Other ways to do this step<select id="action">
       ${steps.map((a,i) => option(i, a.currency + ' · ' + cash(a.cost) + (a.risks.length === 1 ? ' · ' + a.risks[0] : ''), s.actionIndex)).join('')}
     </select></label>` : ''}

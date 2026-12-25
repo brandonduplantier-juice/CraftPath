@@ -10,7 +10,7 @@ from werkzeug.serving import make_server
 from wsgi import app
 
 from .cases import EXPECTED
-from .journey import Quiet, screen
+from .journey import Quiet, add_goal, screen, start_base
 
 
 def main():
@@ -26,25 +26,25 @@ def main():
             page = browser.new_page(viewport={"width": 1440, "height": 960}, reduced_motion="reduce")
             loc = page.locator
             page.goto(f"http://127.0.0.1:{server.server_port}")
-            loc("[data-mode=build]").click()
             name = "Runefather's Grasping Mail"
-            loc("#base").fill(name)
-            loc("#level").fill("82")
-            loc("#start button[type=submit]").click()
-            expect(loc(".item")).to_contain_text(name)
+            start_base(loc, name)
             target = EXPECTED["pools"]["body_str_dex_int_ring"]["sample"]["Prefix"][0]
-            loc(f'[data-action=add][data-id="{target[1]}"]').press("Enter")
-            loc("#goal button[type=submit]").click()
+            add_goal(loc, "Prefix", target)
+            for section in ("budget", "prices"):
+                loc(f"#more-{section} > summary").click()
             loc("#unit").select_option("Exalted Orb")
             loc("#base_price").fill("2")
             loc("#options [data-action=prices]").click()
             loc('#rates [name="Orb of Transmutation"]').fill("1")
             loc("#rates button[type=submit]").click()
-            loc("#options button[type=submit]").click()
+            loc("[type=submit][form=options]").click()
+            # The warning belongs on the step page, which opens first, and on Compare.
+            expect(loc("#step-info")).to_contain_text("Conversion costs")
+            loc("[data-to='3']").click()
             expect(loc("#stage")).to_contain_text("First action · Orb of Transmutation")
             expect(loc("#stage")).to_contain_text(target[3])
             expect(loc("#stage")).to_contain_text("Base plus first action · 3 Ex")
-            expect(loc(".item")).to_contain_text(name)
+            expect(loc(".item").first).to_contain_text(name)
             missing = page.evaluate("!document.querySelector('#stage').innerText.includes('Conversion costs')")
             screen(page, out, f"B3 | {name} | 1440 × 960 | {candidate[:12]} | synthetic prices | " +
                    ("missing conversion warning" if missing else "warning found"), "transformed-warning")

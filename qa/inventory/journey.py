@@ -26,6 +26,22 @@ def screen(page, out, stamp, stem):
     page.screenshot(path=out / (stem + ".png"), full_page=True)
 
 
+def start_base(loc, name):
+    """Pick an exact base. The item level comes first because picking starts at once."""
+    loc("#level").fill("82")
+    loc("#base").fill(name)
+    loc("#base").press("Enter")
+    expect(loc(".item").first).to_contain_text(name)
+
+
+def add_goal(loc, side, row):
+    """Open an empty slot on one side, search for the stat and take the exact tier."""
+    loc(f".slot.{side} .slot-head").filter(has_text="Any stat is fine").first.click()
+    loc("#search").fill(row[3])
+    loc(f'[data-action=add][data-id="{row[1]}"]').press("Enter")
+    expect(loc("#targets")).to_contain_text(row[3])
+
+
 def exercise(page, origin, token, trace):
     name, rows, starts = fixture(token)
     loc = page.locator
@@ -33,34 +49,31 @@ def exercise(page, origin, token, trace):
     def submit(form):
         loc(f"#{form} button[type=submit]").click()
 
+    def start():
+        loc("[type=submit][form=options]").click()
+
     page.goto(origin)
     if EXPECTED["pools"][token]["status"] == "unconfirmed":
         loc("#raw").fill(f"Rarity: Normal\n{name}\nItem Level: 82")
         submit("start")
-        expect(loc(".item")).to_contain_text("not confirmed available")
-        expect(loc(".item")).to_contain_text("Modification blocked")
-        loc(f'[data-action=add][data-id="{rows[0][1][1]}"]').press("Enter")
-        submit("goal")
-        submit("options")
+        expect(loc(".item").first).to_contain_text("not confirmed available")
+        expect(loc(".item").first).to_contain_text("Modification blocked")
+        add_goal(loc, *rows[0])
+        start()
         expect(loc("#error")).to_contain_text("unconfirmed")
         expect(loc("[data-action=execute]")).to_have_count(0)
         trace.append("withheld")
         return
-    loc("[data-mode=build]").click()
-    loc("#base").fill(name)
-    loc("#level").fill("82")
-    submit("start")
-    expect(loc(".item")).to_contain_text(name)
-    expect(loc(".item")).to_contain_text("Normal")
-    for _, row in rows:
-        loc(f'[data-action=add][data-id="{row[1]}"]').press("Enter")
-        expect(loc("#targets")).to_contain_text(row[3])
+    start_base(loc, name)
+    expect(loc(".item").first).to_contain_text("Normal")
+    for side, row in rows:
+        add_goal(loc, side, row)
     trace.append("goals")
-    submit("goal")
+    for section in ("budget", "prices", "risk"):
+        loc(f"#more-{section} > summary").click()
     loc("#unit").select_option("Exalted Orb")
     loc("#base_price").fill("2")
     loc("#budget").fill("100")
-    loc("#options details summary").first.click()
     loc("[data-action=none]").click()
     for action in ACTIONS:
         loc(f'[name=allowed][value="{action}"]').click()
@@ -68,20 +81,24 @@ def exercise(page, origin, token, trace):
     for action in ACTIONS[:2]:
         loc(f'#rates [name="{action}"]').fill("1")
     submit("rates")
-    submit("options")
+    start()
     strategies = ["scratch", "modify", "modify"]
     for i, action in enumerate(ACTIONS):
+        loc("[data-to='3']").click()
         loc(f'[data-action=execute][data-id={strategies[i]}]').click()
         expect(loc("#performed")).to_have_value(action)
-        expect(loc("#stage")).to_contain_text("Step cost · 1 Ex")
-        expect(loc("#stage")).to_contain_text("Chance unknown")
+        expect(loc("#stage")).to_contain_text("This step costs 1 Ex")
+        expect(loc("#step-info")).not_to_contain_text("Experimental chance")
+        expect(loc("#step-info .wrong")).to_contain_text("miss")
         loc("#result-text").fill(starts[i + 1]["text"])
         loc("#paid").fill(str(SPENDS[i]))
         submit("result")
+        loc("[data-action=continue]").click()
+        expect(loc("#outcome .item")).to_have_count(0)
         expect(loc(".budget")).to_contain_text(f"{100 - sum(SPENDS[:i+1])} Ex")
-        expect(loc(".item")).to_contain_text(name)
-        expect(loc(".item")).to_contain_text("Magic" if i == 0 else "Rare")
-        expect(loc(".item .affix")).to_have_count(i + 1)
+        expect(loc(".item").first).to_contain_text(name)
+        expect(loc(".item").first).to_contain_text("Magic" if i == 0 else "Rare")
+        expect(loc(".item").first.locator(".affix:not(.empty)")).to_have_count(i + 1)
         trace.append(action)
     expect(loc("#stage")).to_contain_text("Required goals met")
     loc("[data-action=history]").first.click()
