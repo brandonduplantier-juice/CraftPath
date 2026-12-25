@@ -118,8 +118,11 @@ claim about all game mechanics.
   compare using a Fracturing Orb on the starting item now. It needs at least four
   eligible lines and one goal line. Each line is equally likely to be locked, and
   each lock is solved as its own search. The cheaper total is kept. Locking at a
-  later step is not searched, so replan after each result. If a lock search
-  reaches a bound, the first answer stands.
+  later step is not searched, so replan after each result. Costs after
+  a restart are reused from the first answer. If a search after a wrong lock reaches
+  a bound, that lock is priced as starting over, or the first answer stands when no
+  base price is known. If a search after a useful lock reaches a bound, the first
+  answer stands.
 - **`restart_fallback`** is available only for an empty starting item when the
   broader search reaches a resource bound. It retains the same base, rarity,
   target predicates and prices. After a non-goal miss it allows a priced
