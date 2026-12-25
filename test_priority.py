@@ -2,11 +2,13 @@
 import re
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from app import app
 from benches import FORGEMASTER, RECIPES, VARRIC
 from catalog import table, well_goals
-from guided import ALLOW_RISK, plan_item
+from guided import ALLOW_RISK, advise, plan_item
+from route import OUT_OF_TIME
 
 LIFE = {"Orb of Augmentation": .05, "Regal Orb": .4, "Greater Essence of the Body": .5}
 MAGIC_VEST = "Rarity: Magic\nSlipstrike Vest\nItem Level: 82\n+30% to Fire Resistance"
@@ -197,6 +199,33 @@ class PerfectEssences(unittest.TestCase):
         steps = [s for s in modify(self.plan("\n".join(suffixes), risk=True)) if self.battle in s["materials"]]
         self.assertEqual([(s["materials"], s["risks"]) for s in steps], [([self.battle], suffixes)])
 
+    def test_running_out_of_time_does_not_give_up_a_nearly_finished_item(self):
+        limited = dict(OUT_OF_TIME)
+        def slow(start, *args, **kwargs):
+            return limited if "text" in start else dict(status="ok", total=500., direct=400., note="", steps=[dict(
+                action="Orb of Transmutation", materials=["Orb of Transmutation"], cost=.1, adds=[], locks=False,
+                certain=True, bench=[], if_missed=[])])
+        junk = "+22 to Dexterity\n15% reduced Attribute Requirements\n12% increased Attack Speed"
+        with patch("route.solve", slow), patch("guided.solve", slow):
+            for priority in ("safest", "cheapest", "route"):
+                with self.subTest(priority):
+                    # Only unwanted suffixes can go, so the Essence is certain to finish the bow.
+                    sure = plan(priority, {self.battle: 33}, text=self.bow + junk, base_price=1, budget=10**6, goals=self.goals,
+                                protected=["LocalIncreasedPhysicalDamagePercent6"],
+                                sacrificable=["Dexterity5", "ReducedLocalAttributeRequirements1", "LocalIncreasedAttackSpeed3"])
+                    self.assertIsNone(sure["restart"])
+                    self.assertEqual(modify(sure)[0]["materials"], [self.battle])
+                    if priority == "route":
+                        self.assertEqual((sure["route"]["start"], sure["route"]["total"]), ("modify", 33))
+                    # Here it could take a wanted suffix. Say so instead of starting over.
+                    risky = plan(priority, {self.battle: 33}, text=self.bow + junk, base_price=1, budget=10**6,
+                                 goals=self.goals + [dict(id="LocalIncreasedAttackSpeed3", status="required")],
+                                 protected=["LocalIncreasedPhysicalDamagePercent6", "LocalIncreasedAttackSpeed3"],
+                                 sacrificable=["Dexterity5", "ReducedLocalAttributeRequirements1"])
+                    self.assertIsNone(risky["restart"])
+                    self.assertIn(self.battle, risky["summary"])
+                    self.assertIn(ALLOW_RISK, risky["summary"])
+
     def finish_with(self, priority, lines, keep, goals=()):
         prices = {self.battle: 33, "Omen of Sinistral Crystallisation": 80, "Omen of Sinistral Exaltation": 5,
                   "Exalted Orb": 1, "Orb of Transmutation": .1, "Orb of Augmentation": .1, "Regal Orb": 1}
@@ -312,6 +341,13 @@ class WellOfSouls(unittest.TestCase):
         self.assertEqual(fresh["steps"][0]["materials"], ["Orb of Transmutation"])
         magic = plan("cheapest", prices, text="Rarity: Magic\nIron Ring\nItem Level: 82\n+5 to Strength", goals=[dict(id=self.goal, status="required")])
         self.assertEqual(modify(magic)[0]["materials"], ["Regal Orb"])
+
+
+class LockAdvice(unittest.TestCase):
+    def test_a_priced_lock_does_not_ask_for_prices(self):
+        step = dict(currency="Fracturing Orb", materials=["Fracturing Orb"], cost=800, estimate=None, sets_up=False, forced=False)
+        self.assertTrue(advise("cheapest", [step], None, "Exalted Orb").startswith("Use Fracturing Orb"))
+        self.assertIn("missing prices", advise("cheapest", [dict(step, cost=None)], None, "Exalted Orb"))
 
 
 class Whittling(unittest.TestCase):

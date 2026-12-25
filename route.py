@@ -4,6 +4,7 @@ This reuses the scenario solver. Its totals use estimated modifier weights when
 there are any, and otherwise equal odds. The game does not publish real ones.
 """
 from decimal import Decimal
+from math import inf
 from time import monotonic
 
 from prices import EX, MAX_AMOUNT, TICK
@@ -35,6 +36,10 @@ def _step(row, factor, rates):
                    for a in fail.get("next_actions", [])])
 
 
+OUT_OF_TIME = dict(status="limited", total=None, steps=[],
+                   note="This item has too many possibilities to work out in time. Use the next step instead.")
+
+
 def solve(start, goals, rates, allowed, cap, base_price, seconds, weights):
     """One route, or a plain reason there is none."""
     factor = Decimal(1) if rates[EX]["provenance"] == "identity" else rates[EX]["ex_per_unit"]
@@ -56,7 +61,7 @@ def solve(start, goals, rates, allowed, cap, base_price, seconds, weights):
     except ValueError as exc:
         return dict(status="unsupported", total=None, steps=[], note=str(exc))
     if result["status"] != "ok":
-        note = {"limited": "This item has too many possibilities to work out in time. Use the next step instead.",
+        note = {"limited": OUT_OF_TIME["note"],
                 "unreachable": "No full route was found with these prices and protected lines."
                                + ("" if base_price else " Enter a normal base price to allow starting over."),
                 }.get(result["status"], result["msg"])
@@ -80,30 +85,49 @@ def _gives_up(row):
     return bool(row["steps"]) and not row["steps"][0]["materials"]
 
 
-def finish(owned, seconds, attempt):
+def one_step(step):
+    """The route for a single step that is certain to finish the item."""
+    cost = float(Decimal(str(step["cost"])).quantize(TICK))
+    return dict(status="ok", total=cost, direct=cost, note="", steps=[dict(
+        action=step["currency"], materials=step["materials"], cost=cost, adds=step["adds"],
+        locks=False, certain=True, bench=step["bench"], if_missed=[])])
+
+
+def finish(owned, seconds, attempt, sure=None):
     """The cheapest way found to finish the item in hand.
 
     The search never adds a second miss next to one that can be removed, so an
     item with an expendable line looks worse than it is. Working around every
     line that is already there is also allowed, and quick to search, so try it first.
+    ``sure`` is a step that finishes the item for certain. It needs no search, so it
+    stands even when the search runs out of time.
     """
+    known = [one_step(sure)] if sure else []
     if not owned["sacrificable"]:
-        return attempt(owned, seconds)
+        return min([*known, attempt(owned, seconds)], key=_cost)
     deadline = monotonic() + seconds
     kept = attempt(dict(owned, protected=owned["protected"] + owned["sacrificable"], sacrificable=[]), seconds * .3)
     row = attempt(owned, max(1, deadline - monotonic()))
-    if kept["total"] is not None and (row["total"] is None or kept["total"] < row["total"]):
-        return kept
-    return row
+    # Giving up only means something once the wider search had its say.
+    if _gives_up(kept) and row["status"] == "limited":
+        return min([*known, row], key=_cost)
+    return min([*known, row, kept], key=_cost)
 
 
-def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished, weights=None, assumed=False):
+def _cost(row):
+    return inf if row["total"] is None else row["total"]
+
+
+def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished, weights=None, assumed=False,
+               sure=None, likely=None):
     """Compare finishing the owned item, starting over and buying.
 
-    ``assumed`` marks a base price the visitor did not enter.
+    ``assumed`` marks a base price the visitor did not enter. ``sure`` is a step that
+    finishes the owned item for certain. ``likely`` returns a rough cost of going on with the
+    owned item, or None. It is only used when the search for that item runs out of time.
     """
     deadline = monotonic() + SECONDS
-    routes = {}
+    routes, undecided = {}, False
 
     def attempt(start, limit):
         return solve(start, goals, rates, allowed, cap, base_price, limit, weights)
@@ -118,7 +142,7 @@ def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished, w
         routes["scratch"] = row
     if owned:
         seconds = 9
-        routes["modify"] = finish(owned, seconds, attempt)
+        routes["modify"] = finish(owned, seconds, attempt, sure)
         # A miss can fill a slot that only a random removal clears. If protection
         # rules that out, or a new base then looks better at once, try without
         # protection and name what that route could cost.
@@ -126,15 +150,27 @@ def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished, w
             loose = dict(owned, protected=[], sacrificable=owned["protected"] + owned["sacrificable"])
             left = deadline - monotonic()
             row = attempt(loose, min(seconds, left)) if left > 1 else routes["modify"]
-            if row["total"] is not None and not _gives_up(row):
-                routes["modify"] = dict(row, risks_protected=True)
+            if row["status"] == "limited" or row["total"] is not None and not _gives_up(row):
+                routes["modify"] = dict(row, risks_protected=row["status"] != "limited")
+            elif left <= 1:
+                routes["modify"] = dict(OUT_OF_TIME)
+        # Running out of time says nothing about the item, so it is no reason to give it up.
+        # Only a next step that already looks dearer than a whole new item is.
+        if routes["modify"]["status"] == "limited" and "scratch" in routes and routes["scratch"]["total"] is not None:
+            rough = likely() if likely else None
+            if rough is None or rough > Decimal(str(routes["scratch"]["total"])):
+                del routes["modify"]
+            else:
+                undecided = True
         # Abandoning the item at once is the same plan as starting over.
-        if _gives_up(routes["modify"]):
+        if "modify" in routes and _gives_up(routes["modify"]):
             del routes["modify"]
     totals = {key: Decimal(str(row["total"])) for key, row in routes.items() if row["total"] is not None}
     if finished is not None:
         totals["buy"] = finished
     best = min(totals, key=lambda key: (totals[key], key != "buy")) if totals else None
+    if undecided and best != "buy":
+        best = None
     shown = best if best in routes else "modify" if "modify" in routes else next(iter(routes), None)
     chosen = routes.get(shown) or dict(status="limited", total=None, steps=[], note="")
     if assumed and chosen["steps"]:

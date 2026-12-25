@@ -352,6 +352,8 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
                     estimate=None if reforge or option.currency in BONES else cost_to_hit(state, option, share, cost, rates))
         step["sets_up"] = bool(step["pool"]) and not locking and not any(
             r["group"] in desired and r["mod_id"] in desired[r["group"]]["eligible"] for r in option.rolls)
+        step["adds"] = list(dict.fromkeys(" / ".join(desired[r["group"]]["row"]["text"]) for r in option.rolls
+                                          if r["group"] in desired and r["mod_id"] in desired[r["group"]]["eligible"]))
         if step["sets_up"]:
             step["certainty"] = "Prepares the item for a later step. It cannot add a stat you still need, so any result will do."
         step["reveals"] = any(r["group"] in lords and r["mod_id"] in lords[r["group"]]["eligible"] for r in option.rolls)
@@ -404,6 +406,8 @@ def advise(priority, existing, finished, unit):
         return f"Use {first['currency']}, then reveal the stat at the {WELL}. No odds are published, so its cost per hit is unknown."
     if first["cost"] is not None and first["materials"][-1] == "Orb of Annulment":
         return f"Use {first['currency']}. It makes room for a stat you still need."
+    if first["cost"] is not None and first["materials"] == ["Fracturing Orb"]:
+        return "Use Fracturing Orb. Locking a stat you want makes the rest cheaper to reroll."
     if first["estimate"] is None:
         return "Enter the missing prices. The cheapest step cannot be worked out yet."
     if finished is not None and finished <= first["estimate"]:
@@ -623,6 +627,26 @@ def plan_item(body):
         offered.sort(key=lambda s: s["materials"] != first)
         return any(s["materials"] == first for s in offered)
 
+    lacking = [g for g in missing(goals, state).values() if g["status"] == "required"] if current else []
+    met = {a.line for a in state.affixes if a.group in goals and a.mod_id in goals[a.group]["eligible"]} if current else set()
+    sure = min((s for s in existing if len(lacking) == 1 and s["forced"] and s["cost"] is not None and not met & set(s["risks"])),
+               key=lambda s: s["cost"], default=None)
+
+    def risky():
+        """Steps that open up when a stat set to Keep may be lost."""
+        return actions(state, "modify", goals, dict(body, risk=True), protected, rates, remaining, set(), weights)
+
+    def likely():
+        """Rough cost of going on with this item: its cheapest next hit, once for every stat still missing."""
+        hits = [s["estimate"] for s in existing or risky() if s["estimate"] is not None]
+        return min(hits) * len(lacking) if hits else None
+
+    def held(path):
+        """What to say when the only way on could remove a stat set to Keep, or nothing."""
+        options = risky() if current and not existing and path["status"] == "limited" and body.get("risk") is not True else []
+        return (f"Keep this item for now. The next step, {options[0]['currency']}, can remove a stat you set to Keep. "
+                f"To see it, {ALLOW_RISK}.") if options else ""
+
     if body.get("priority") == "route" and remaining and not done and hidden:
         route = dict(status="unsupported", total=None, steps=[], direct=None, risks_protected=False, start="modify" if current else "scratch",
                      note=f"{' / '.join(hidden[0]['text'])} only comes from the {WELL}. Its odds are not published, so a full route "
@@ -631,7 +655,7 @@ def plan_item(body):
                      compared=[] if finished is None else [dict(id="buy", total=float(finished))])
     elif body.get("priority") == "route" and remaining and not done:
         route = find_route(owned, dict(base_name=target, item_level=lvl), goals, rates, set(allowed),
-                           body["max_attempt"], price, finished, weights, assumed=not blank)
+                           body["max_attempt"], price, finished, weights, assumed=not blank, sure=sure, likely=likely)
         if route["total"] is None and any("lord" in g["row"] and g["status"] == "required" for g in goals.values()):
             route["note"] = (f"A miss here could cost you the {WELL} stat you already have. The odds of getting it back are not "
                              "published, so a full route and its total cannot be worked out.")
@@ -670,21 +694,21 @@ def plan_item(body):
                          f"To allow that, {ALLOW_RISK}. Or start again on a normal base.")
         elif hidden:
             if existing and existing[0]["materials"][-1] not in BONES and any(g["status"] == "required" for g in others.values()):
-                restart, _ = restart_check(existing[0], price, anew, lambda: finish(owned, 6, whole))
+                restart, _ = restart_check(existing[0], price, anew, lambda: finish(owned, 6, whole, sure))
         elif jammed and not (route and route["steps"]) and (total := anew()["total"]) is not None:
             restart = dict(total=float(Decimal(str(total)) + price), step=None)
             why = "No allowed step can finish this item. A new one"
         elif body["priority"] == "route" and len(others) == len(goals):
-            pass  # The route already compared starting over.
+            stuck = held(route)  # The route already compared starting over.
         elif waiting:
             # The Essence needs a line to remove, which no single step can see. Follow the full route.
-            path = find_route(owned, dict(base_name=target, item_level=lvl), goals, rates, set(allowed), body["max_attempt"], price, None, weights)
+            path = find_route(owned, dict(base_name=target, item_level=lvl), goals, rates, set(allowed), body["max_attempt"], price, None, weights, sure=sure, likely=likely)
             if current and path["start"] == "scratch" and path["total"] is not None:
                 restart = dict(total=path["total"], step=None)
             elif not (path["steps"] and lead(path["steps"][0]["materials"], start, path["start"])) and current and not existing:
-                stuck = "Keep this item for now. " + (path["note"] or f"The next step can remove a line you set to Keep. To see it, {ALLOW_RISK}.")
+                stuck = held(path) or "Keep this item for now. " + (path["note"] or f"The next step can remove a line you set to Keep. To see it, {ALLOW_RISK}.")
         elif existing and scratch_steps and len(others) == len(goals):
-            restart, better = restart_check(existing[0], price, anew, lambda: finish(owned, 6, whole))
+            restart, better = restart_check(existing[0], price, anew, lambda: finish(owned, 6, whole, sure))
             if better and body["priority"] == "cheapest":
                 existing.sort(key=lambda s: s["materials"] != better)
         elif existing and scratch_steps and len(others) < len(goals):
