@@ -1,6 +1,8 @@
 # Unreleased · Full routes and Forgemark advice
 
 - Full routes no longer give up early on ordinary items such as boots with movement speed and three resistances.
+- The route search is several times faster, so more items get a full answer on a small server.
+- Totals warn when no normal base price was entered, because the route then never starts over.
 - The full route also shows what it costs if every step works the first time, next to the average that includes misses.
 - Forgemark steps now mark every bad line before the single reforge, price one mark per line, and say that a miss is permanent.
 - Forgemarks are no longer suggested where they could not produce a wanted stat.
