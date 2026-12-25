@@ -158,6 +158,67 @@ class Route(unittest.TestCase):
         self.assertLessEqual(route["direct"], route["total"])
 
 
+class StartingOver(unittest.TestCase):
+    """A hit must not be thrown away, and a hopeless item must not be kept."""
+    ring = "Rarity: %s\nTest\nIron Ring\nItem Level: 82\n--------\n"
+    prices = {"Orb of Transmutation": .3, "Orb of Augmentation": .15, "Regal Orb": .9, "Exalted Orb": 1,
+              "Chaos Orb": 13, "Orb of Annulment": 118, "Undying Hide": 1400, "Eternal Gold": 1400, "Auric Gold": 90}
+    goals = [dict(id=g, status="required") for g in ("FireResist1", "ColdResist1", "IncreasedMana1")]
+    bad = "+38% to Fire Resistance\n+5 to Strength\n+5 to Dexterity"
+
+    def plan(self, priority, rarity, lines, **kwargs):
+        name = self.ring if rarity == "Rare" else self.ring.replace("Test\n", "")
+        return plan(priority, self.prices, text=name % rarity + lines, goals=self.goals, **kwargs)
+
+    def test_full_route_keeps_an_item_after_a_hit(self):
+        kept = self.plan("route", "Magic", "+38% to Fire Resistance", base_price=1)["route"]
+        free = self.plan("route", "Magic", "+38% to Fire Resistance", base_price=1,
+                         protected=[], sacrificable=["FireResist7"])["route"]
+        self.assertEqual((kept["start"], kept["best"]), ("modify", "modify"))
+        self.assertLessEqual(kept["total"], free["total"] * 1.5)
+
+    def test_step_modes_suggest_a_new_base_when_the_item_is_not_worth_it(self):
+        bad = dict(protected=["FireResist7"], sacrificable=["Strength1", "Dexterity1"])
+        for priority in ("safest", "cheapest"):
+            with self.subTest(priority):
+                result = self.plan(priority, "Rare", self.bad, base_price=1, **bad)
+                self.assertTrue(result["restart"]["base_known"])
+                self.assertTrue(result["summary"].startswith("Start again on a normal base"))
+
+    def test_asks_for_a_base_price_when_a_step_costs_more_than_a_new_item(self):
+        vest = ("Rarity: Rare\nTest\nSlipstrike Vest\nItem Level: 82\n--------\n+5 to Dexterity\n"
+                "+30 to Evasion Rating\n+10 to maximum Life\n20% increased Evasion Rating")
+        result = plan("safest", {"Undying Hide": 1400, "Orb of Transmutation": .3, "Exalted Orb": 1}, text=vest,
+                      allowed=["Undying Hide", "Orb of Transmutation"],
+                      goals=[dict(id="IncreasedLife2", status="required")],
+                      sacrificable=["LocalIncreasedEvasionRating2", "IncreasedLife1", "LocalIncreasedEvasionRatingPercent1"])
+        self.assertEqual((result["restart"]["base_known"], modify(result)[0]["currency"][-4:]), (False, "Hide"))
+        self.assertIn("Enter a normal base price", result["restart"]["note"])
+
+    def test_other_currency_units_work(self):
+        result = plan("safest", LIFE | {"Divine Orb": 240},
+                      unit="Divine Orb", budget=100)
+        self.assertTrue(modify(result))
+
+    def test_a_good_item_is_not_questioned(self):
+        result = self.plan("safest", "Magic", "+38% to Fire Resistance", base_price=500)
+        self.assertIsNone(result["restart"])
+
+    def test_safest_does_not_open_with_a_reforge_when_another_step_exists(self):
+        result = self.plan("safest", "Rare", "+38% to Fire Resistance\n+5 to Strength", sacrificable=["Strength1"],
+                           protected=["FireResist7"])
+        steps = [s["materials"][0] for s in modify(result)]
+        marks = [n for n in steps if n.endswith("Gold")]
+        self.assertTrue(marks)
+        self.assertEqual(steps[-len(marks):], marks)
+
+    def test_everything_on_keep_names_the_lines_to_release(self):
+        result = self.plan("safest", "Rare", self.bad)
+        self.assertEqual(modify(result), [])
+        self.assertIn("+5 to Strength; +5 to Dexterity. Set the ones you do not need to Can lose", result["summary"])
+        self.assertNotIn("Fire", result["summary"])
+
+
 class Benches(unittest.TestCase):
     name, source, lowest = "Greater Essence of the Body", "Essence of the Body", "Lesser Essence of the Body"
 
