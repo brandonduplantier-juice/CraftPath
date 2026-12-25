@@ -28,8 +28,8 @@ def for_goals(token, goals):
     """
     data = _data()
     weights = data and data["weights"].get(token)
-    # A Perfect Essence stat is forced, so it needs no roll estimate.
-    rolled = [g for g in goals.values() if "essence" not in g.get("row", ())]
+    # A Perfect Essence stat is forced and a Well of Souls stat is never rolled by an orb.
+    rolled = [g for g in goals.values() if not {"essence", "lord"} & set(g.get("row", ()))]
     if not weights or not all(any(weights.get(mid) for mid in g["eligible"]) for g in rolled):
         return None, EQUAL
     return weights, dict(source="community", borrowed=token in data["borrowed"], sources=data["sources"])

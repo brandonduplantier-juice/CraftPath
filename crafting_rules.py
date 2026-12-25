@@ -1,7 +1,7 @@
 """Versioned operations for exact item states. Evidence and boundaries in MECHANICS.md."""
 from dataclasses import dataclass, replace
 
-from catalog import bases, genesis_only, pool, table
+from catalog import bases, genesis_only, pool, table, well_goals
 from item_state import ItemState, RolledAffix, magic_restriction
 
 PATCH = "1.0.1"
@@ -41,10 +41,14 @@ UNSUPPORTED = {
     "Flux": "One random modifier transforms. Compatible replacement sets and protections are unresolved.",
     "Verisium": "Import the resulting Runeforged base. Conversion recipes are not modeled.",
     "Celestial Alloy": "Martial effect is now critical chance. Alloy combinations are not verified.",
-    "Desecration": "Full slots risk random removal. Reveal and Omen interactions are unverified.",
     "Upgrading Forgemark": "Acts 1 and 2 only, item level at most 35. Campaign context is unknown.",
     "Bloodmark": "Exclusive Bloodforged pool unavailable.",
 }
+# Bone tooltips: a maximum ITEM level for Gnawed and a minimum MODIFIER level for Ancient.
+BONES = {f"{grade} {kind}": (floor, cap) for kind in ("Jawbone", "Rib", "Collarbone")
+         for grade, floor, cap in (("Gnawed", 0, 64), ("Preserved", 0, None), ("Ancient", 40, None))}
+NECROMANCY = {"Omen of Sinistral Necromancy": "Prefix", "Omen of Dextral Necromancy": "Suffix"}
+LORDS = {"Omen of the Sovereign": "ulaman", "Omen of the Liege": "amanamu", "Omen of the Blackblooded": "kurgal"}
 EXTRAS = ("Orb of Annulment", "Orb of Alchemy", "Divine Orb", "Fracturing Orb")
 
 
@@ -57,13 +61,24 @@ def marks(cls):
     return IRON
 
 
+def bones(cls):
+    armour = marks(cls) == HIDE and cls != "Belt"
+    kind = "Rib" if armour else "Collarbone" if cls in ("Ring", "Amulet", "Belt") else "Jawbone"
+    return [name for name in BONES if name.endswith(" " + kind)]
+
+
+def lord_omens(cls):
+    """The tooltip says Weapon or Jewellery. Quivers, traps and belts are left out because that is not clear."""
+    return [] if marks(cls) == HIDE or cls in ("Quiver", "TrapTool") else list(LORDS)
+
+
 def methods(cls):
     essences = [e["name"] for e in table("essences_by_class").get(cls, [])
                 if e["mod"] and e["mod"] in table("essence_mods") and e["name"] not in (
                     "Essence of Delirium", "Essence of Insanity", "Essence of Hysteria", "Essence of Horror")]
     perfect = any(name.startswith("Perfect ") for name in essences)
     omens = [name for name, (family, _) in OMENS.items() if perfect or family != "Perfect Essence"]
-    return [*ORB, *EXTRAS, *marks(cls), *omens, WHITTLING, *essences]
+    return [*ORB, *EXTRAS, *marks(cls), *omens, WHITTLING, *bones(cls), *NECROMANCY, *lord_omens(cls), *essences]
 
 
 def additions(state, floor=0, side=None):
@@ -183,6 +198,7 @@ def candidates(item: ItemState):
                                  "Ordinary pool shown for reference. No guaranteed replacement."
                                  + (f" New modifiers are level {floor} or higher. {UNCONFIRMED_CAP}" if floor else ""),
                                  rows, (target,), True, uncertain=True)
+    yield from _desecrate(item, removable)
     if not item.has_crafted():
         ordinary = pool(item.base_token)
         for entry in table("essences_by_class").get(item.item_class, []):
@@ -217,6 +233,47 @@ def candidates(item: ItemState):
                                 "Upgrade Magic to Rare and add ") + " / ".join(row["text"]) +
                          (" as a fractured crafted modifier." if breach else " as a crafted modifier."),
                          (row,), removable if special else (), special, forced=True)
+
+
+def _revealable(item, floor, side=None, lord=None):
+    """Everything the Well of Souls could offer: that side's ordinary rolls and the lords' own stats."""
+    groups = item.filled_groups()
+    free = {"Prefix": item.open_pre(), "Suffix": item.open_suf()}
+    special = tuple(m for m in well_goals(item.base_token).values()
+                    if m["level"] <= item.item_level and m["group"] not in groups and free[m["affix_type"]] > 0
+                    and (not side or m["affix_type"] == side) and (not lord or m["lord"] == lord))
+    return special if lord else special + additions(item, floor, side)
+
+
+def _desecrate(item, removable):
+    """Add one hidden modifier with a bone, then choose one of three at the Well of Souls.
+
+    A full item loses a random modifier of the same side. What an Omen does when
+    only the other side is open is not documented, so that case is not offered.
+    """
+    if item.rarity != "Rare" or any(a.desecrated for a in item.affixes):
+        return
+    steering = [("", None, None), *((omen, side, None) for omen, side in NECROMANCY.items()),
+                *((omen, None, LORDS[omen]) for omen in lord_omens(item.item_class))]
+    for bone in bones(item.item_class):
+        floor, cap = BONES[bone]
+        if floor > item.item_level or cap is not None and item.item_level > cap:
+            continue
+        for omen, side, lord in steering:
+            if item.open_slots():
+                risk, pools = (), [_revealable(item, floor, side, lord)]
+            else:
+                risk = tuple(a for a in removable if not side or a.affix_type == side)
+                pools = [_revealable(item.without(a), floor, a.affix_type, lord) for a in risk]
+            if not pools or not all(pools):
+                continue
+            rows = {m["mod_id"]: m for entries in pools for m in entries}
+            text = f"Add one hidden {side.lower() if side else 'modifier'}, then reveal it at the Well of Souls and keep one of three."
+            if risk:
+                text += " The item is full, so one random modifier is removed first."
+            if lord:
+                text += f" The Omen guarantees a {lord.title()} modifier."
+            yield Option(bone, text, tuple(rows.values()), risk, bool(risk), omen, uncertain=True)
 
 
 def _perfect_essence(item, name, row, removable):

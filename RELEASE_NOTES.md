@@ -1,3 +1,10 @@
+# Unreleased · Well of Souls
+
+- Stats that only the Well of Souls can reveal can be chosen as goals, one per item.
+- Bones and their Omens are planned as steps, with live prices. The page changes colour and says to go to the Well of Souls.
+- The last open slot on that side is kept for the bone.
+- No reveal odds are published, so these steps show no chance, and a full route has no total while such a stat is still missing.
+
 # Unreleased · Lock a stat, then reroll
 
 - Full routes can use a Fracturing Orb to lock a line when that lowers the rough total. The step says how many lines would be a wrong lock.

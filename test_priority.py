@@ -4,7 +4,7 @@ import unittest
 
 from app import app
 from benches import FORGEMASTER, RECIPES, VARRIC
-from catalog import table
+from catalog import table, well_goals
 from guided import plan_item
 
 LIFE = {"Orb of Augmentation": .05, "Regal Orb": .4, "Greater Essence of the Body": .5}
@@ -189,6 +189,61 @@ class PerfectEssences(unittest.TestCase):
         self.assertEqual(modify(done), [])
         with self.assertRaisesRegex(ValueError, "one Perfect Essence stat"):
             self.plan("", goals=[self.goals[1], dict(id="EssenceDamageasExtraFire1", status="required")])
+
+
+class WellOfSouls(unittest.TestCase):
+    ring = "Rarity: Rare\nTest\nIron Ring\nItem Level: 82\n--------\n"
+    prices = {"Preserved Collarbone": 75, "Omen of the Blackblooded": 8, "Exalted Orb": 1, "Orb of Annulment": 100}
+
+    def setUp(self):
+        self.goal = next(mid for mid, m in well_goals("ring").items() if "Mana Leeched" in m["text"][0])
+
+    def plan(self, lines, mode="cheapest", goals=(), **kw):
+        return plan(mode, self.prices, text=self.ring + lines,
+                    goals=[dict(id=g, status="required") for g in (self.goal, *goals)], **kw)
+
+    def test_names_the_matching_omen_and_the_place(self):
+        step = modify(self.plan("+5 to Strength\n+5 to Dexterity"))[0]
+        self.assertEqual(step["materials"], ["Omen of the Blackblooded", "Preserved Collarbone"])
+        self.assertEqual([b["station"] for b in step["bench"]], ["Well of Souls"])
+        self.assertEqual((step["cost"], step["estimate"], step["probability"], step["risks"]), (83, None, None, []))
+        self.assertIn("No odds are published", step["certainty"])
+
+    def test_fills_other_slots_first_but_keeps_the_last_one(self):
+        both = ["ColdResist6"]
+        spare = ["Strength1", "Dexterity1"]
+        first = modify(self.plan("+5 to Strength", goals=both, sacrificable=spare[:1]))[0]
+        self.assertEqual(first["materials"][-1], "Exalted Orb")
+        last = modify(self.plan("+5 to Strength\n+5 to Dexterity", goals=both, sacrificable=spare))[0]
+        self.assertEqual(last["materials"][-1], "Preserved Collarbone")
+
+    def test_full_route_says_why_there_is_no_total(self):
+        route = self.plan("+5 to Strength", "route")["route"]
+        self.assertIsNone(route["total"])
+        self.assertIn("odds are not published", route["note"])
+
+    def test_full_side_needs_an_expendable_line(self):
+        full = ("+5 to Strength\n+5 to Dexterity\n+5 to Intelligence\n+10 to maximum Life\n+10 to maximum Mana\n"
+                "+15 to Accuracy Rating")
+        self.assertFalse([s for s in modify(self.plan(full)) if s["materials"][-1] == "Preserved Collarbone"])
+        ids = ["Strength1", "Dexterity1", "Intelligence1", "IncreasedLife1", "IncreasedMana1", "IncreasedAccuracy1"]
+        prices = self.prices | {"Omen of Dextral Necromancy": 60}
+        steps = modify(plan("cheapest", prices, text=self.ring + full, sacrificable=ids, goals=[dict(id=self.goal, status="required")]))
+        risks = {s["currency"]: len(s["risks"]) for s in steps}
+        self.assertEqual(risks["Preserved Collarbone"], 6)
+        self.assertEqual(risks["Omen of Dextral Necromancy + Preserved Collarbone"], 3)
+
+    def test_second_reveal_is_blocked(self):
+        result = self.plan("+5 to Strength\n+5 to Dexterity (desecrated)")
+        self.assertFalse([s for s in modify(result) if s["materials"][-1] == "Preserved Collarbone"])
+        self.assertTrue(any("already has a revealed stat" in b for b in result["blocked"]))
+
+    def test_a_revealed_stat_gets_a_full_route_only_when_it_is_safe(self):
+        text = "15% increased amount of Mana Leeched (desecrated)\n+38% to Fire Resistance"
+        self.assertIn("could cost you the Well of Souls stat", self.plan(text, "route", ["ColdResist6"])["route"]["note"])
+        prices = self.prices | {"Omen of Sinistral Exaltation": 5, "Omen of Sinistral Annulment": 5}
+        route = plan("route", prices, text=self.ring + text, goals=[dict(id=g, status="required") for g in (self.goal, "IncreasedLife4")])["route"]
+        self.assertEqual(route["status"], "ok", route["note"])
 
 
 class Whittling(unittest.TestCase):

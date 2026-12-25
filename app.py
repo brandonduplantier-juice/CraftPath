@@ -6,7 +6,7 @@ from flask import Flask, jsonify, request, send_from_directory
 
 import threading
 import prices
-from catalog import essence_goals, genesis_only, pool, table
+from catalog import essence_goals, genesis_only, pool, table, well_goals
 from crafting_rules import FLOORS, methods
 from item_parser import _norm, import_item
 from types import SimpleNamespace
@@ -325,7 +325,13 @@ def api_mods(base):
                          "text": " / ".join(m["text"]), "tier": None, "ranges": m["ranges"], "source": "essence",
                          "genesis": False, "essence_ok": True, "essence_sources": [m["essence"]],
                          "essence_tiers": ["perfect"], "only_from": m["essence"]}
-                        for mid, m in essence_goals(base).items()]})
+                        for mid, m in essence_goals(base).items()],
+                    "well_goals": [
+                        {"id": mid, "type": m["affix_type"], "group": m["group"], "level": m["level"], "weight": 0,
+                         "text": " / ".join(m["text"]), "tier": None, "ranges": m["ranges"], "source": "desecrated",
+                         "genesis": False, "essence_ok": False, "essence_sources": [], "essence_tiers": [],
+                         "only_from": f"the Well of Souls ({m['lord'].title()})"}
+                        for mid, m in well_goals(base).items()]})
 
 
 @app.route("/api/essences/<cls>")

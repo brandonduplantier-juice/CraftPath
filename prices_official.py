@@ -19,7 +19,10 @@ EX, DIV, CHAOS = "Exalted Orb", "Divine Orb", "Chaos Orb"
 OMEN_IDS = {f"Metadata/Items/Currency/OmenOn{action}": name for action, name in {
     "ExaltAddPrefixes": "Omen of Sinistral Exaltation", "ExaltAddSuffixes": "Omen of Dextral Exaltation",
     "AnnulRemovePrefixes": "Omen of Sinistral Annulment", "AnnulRemoveSuffixes": "Omen of Dextral Annulment",
-    "ChaosPrefix": "Omen of Sinistral Erasure", "ChaosSuffix": "Omen of Dextral Erasure"}.items()}
+    "ChaosPrefix": "Omen of Sinistral Erasure", "ChaosSuffix": "Omen of Dextral Erasure",
+    "AbyssAddPrefixes": "Omen of Sinistral Necromancy", "AbyssAddSuffixes": "Omen of Dextral Necromancy",
+    "AbyssGuarenteeLichTypeMod1": "Omen of the Sovereign", "AbyssGuarenteeLichTypeMod2": "Omen of the Liege",
+    "AbyssGuarenteeLichTypeMod3": "Omen of the Blackblooded"}.items()}
 
 
 def fetch(now=None):

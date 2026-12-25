@@ -34,9 +34,17 @@ def essence_goals(token):
     return rows
 
 
+@lru_cache(maxsize=96)
+def well_goals(token):
+    """Stats only the Well of Souls can reveal. No orb rolls them, so their weight is zero."""
+    from build_weights import weight_for_base
+    return {m["mod_id"]: dict(m, text=m["lines"], weight=0) for m in table("desecrated_mods")["mods"]
+            if (weight_for_base(m["tags"], token) or 0) > 0 and m["mod_id"] not in pool(token)}
+
+
 def goal_pool(token):
-    """Everything that can be chosen as a goal: ordinary rolls and Perfect Essence stats."""
-    return {**essence_goals(token), **pool(token)}
+    """Everything that can be chosen as a goal: ordinary rolls, Perfect Essence and Well of Souls stats."""
+    return {**well_goals(token), **essence_goals(token), **pool(token)}
 
 
 def genesis_only(token):

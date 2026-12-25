@@ -11,7 +11,7 @@ from urllib.parse import quote, urlencode
 
 from catalog import bases, pool, table
 from crafting_rules import (FORGEMARK_MAX_ITEM_LEVEL, UNCONFIRMED_CAP, GOLD, HIDE,
-                            IRON, OMENS, ORB, PATCH, WHITTLING, methods)
+                            IRON, OMENS, ORB, PATCH, WHITTLING, BONES, LORDS, NECROMANCY, methods)
 from prices import LEAGUE
 
 
@@ -276,6 +276,18 @@ def method_catalog():
         limitations=["Level is not the same as tier. Check which line the item marks before clicking.",
                      "Ties are not documented, so every tied line counts as at risk.",
                      "It is offered for the next step only. Full routes do not use it."])
+    for name, (floor, cap) in BONES.items():
+        kind = {"Jawbone": "Weapon or quiver", "Rib": "Armour", "Collarbone": "Amulet, ring or belt"}[name.split()[1]]
+        add(name, "Well of Souls", "Add one hidden modifier, then reveal it at the Well of Souls and keep one of three.",
+            [kind + ".", "Rare item with no desecrated modifier."]
+            + ([f"Maximum item level {cap}."] if cap else []) + ([f"Minimum modifier level {floor}."] if floor else []),
+            limitations=["No reveal odds are published, so no chance or cost per hit is shown.",
+                         "A full item loses one random modifier of the same side.", "Full routes do not use it."])
+    for name, effect in {**{omen: f"add only a {side.lower()}" for omen, side in NECROMANCY.items()},
+                         **{omen: f"guarantee a random {lord.title()} modifier" for omen, lord in LORDS.items()}}.items():
+        add(name, "Omens", f"Make the next bone {effect}.",
+            ["Activate before the bone."] + (["Weapon, ring or amulet."] if name in LORDS else []),
+            limitations=["Only one Omen per bone is planned."])
     forge_source = {"label": "GGG item tooltips under Reforge Your Items", "url": "https://pathofexile2.com/fullrelease#conquerors"}
     for family, label in ((IRON, "Weapon or quiver"), (HIDE, "Armour or belt"), (GOLD, "Ring or amulet")):
         for name in family:
@@ -294,7 +306,7 @@ def method_catalog():
         limitations=["Only resolved effects with verified item-state transitions are executable.",
                      "Special, display-only and unresolved effects remain visible as reference."])
     for name, summary in (
-        ("Desecration", "Browse eligible lord modifiers; reveal choices and their probabilities are not simulated."),
+        ("Other desecration methods", "Omen of Putrefaction, Omen of Abyssal Echoes, Omen of Light, Altered Collarbones and Essence of the Abyss are not planned."),
         ("Runes and augments", "Inspect socket effects, requirements and bonded text from the pinned export."),
         ("Verisium", "Inspect known transformation targets and compare already transformed bases."),
         ("Fluxes and Alloys", "Material names are retained; complete transformation and replacement rules are not modeled."),
