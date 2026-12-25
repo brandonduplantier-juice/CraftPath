@@ -229,10 +229,11 @@ def solve_scenario(body, *, snapshot=None, search_seconds=2.0, weights=None):
         if len(ids) > maximum:
             raise ValueError(f"This base allows at most {maximum} {key}.")
         for mid in ids:
+            # A reveal that is already on the item can be kept. A new one has no published odds.
+            if isinstance(mid, str) and mid.startswith("AbyssMod") and mid not in {a.mod_id for a in owned.affixes}:
+                return dict(status="unsupported", expected_cost=None, steps=[], model=model,
+                            msg="Reveal generation and its probabilities are not modeled.")
             if mid not in rows or rows[mid]["affix_type"] != side:
-                if isinstance(mid, str) and mid.startswith("AbyssMod"):
-                    return dict(status="unsupported", expected_cost=None, steps=[], model=model,
-                                msg="Reveal generation and its probabilities are not modeled.")
                 raise ValueError("A selected modifier is not on that side of this item pool.")
         targets.extend(ids)
     if not targets:
