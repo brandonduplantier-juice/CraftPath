@@ -27,6 +27,9 @@ def workspace_data():
                 examples=dict(quiver=QUIVER, bow=BOW, partial=PARTIAL), presets=PRESETS)
 
 
+# These names match the button, section and checkbox in static/workspace.js.
+ALLOW_RISK = ('choose "Change goals or limits", open "Allowed materials and risk" '
+              'and tick "Allow steps that could remove stats you want to keep"')
 WELL = "Well of Souls"
 
 
@@ -636,7 +639,7 @@ def plan_item(body):
             own = route["start"] == "modify"
             if not lead(route["steps"][0]["materials"], state if own else fresh, route["start"]) and own:
                 route["note"] = (route["note"] + " The first action can remove a protected line. "
-                                 "Allow protected losses under Constraints to record it as a step.").strip()
+                                 f"To record it as a step, {ALLOW_RISK}.").strip()
     # The step modes look one step ahead, so check that step against a new item.
     restart = None
     stuck, why = "", "Going on with this item is likely to cost more than a whole new one, which"
@@ -664,7 +667,7 @@ def plan_item(body):
                 why = "Getting this item ready for another reveal is likely to cost more than a new one, which"
             elif not existing:
                 stuck = (f"Removing the missed {WELL} stat could take a line you set to Keep. "
-                         "Allow protected losses under Constraints, or start again on a normal base.")
+                         f"To allow that, {ALLOW_RISK}. Or start again on a normal base.")
         elif hidden:
             if existing and existing[0]["materials"][-1] not in BONES and any(g["status"] == "required" for g in others.values()):
                 restart, _ = restart_check(existing[0], price, anew, lambda: finish(owned, 6, whole))
@@ -679,7 +682,7 @@ def plan_item(body):
             if current and path["start"] == "scratch" and path["total"] is not None:
                 restart = dict(total=path["total"], step=None)
             elif not (path["steps"] and lead(path["steps"][0]["materials"], start, path["start"])) and current and not existing:
-                stuck = "Keep this item for now. " + (path["note"] or "The next step can remove a line you set to Keep. Allow protected losses under Constraints to see it.")
+                stuck = "Keep this item for now. " + (path["note"] or f"The next step can remove a line you set to Keep. To see it, {ALLOW_RISK}.")
         elif existing and scratch_steps and len(others) == len(goals):
             restart, better = restart_check(existing[0], price, anew, lambda: finish(owned, 6, whole))
             if better and body["priority"] == "cheapest":

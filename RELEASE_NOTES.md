@@ -4,6 +4,7 @@
 - Safest and Cheapest step no longer use a Perfect Essence early and then say to start over. They add the other stats first.
 - Well of Souls crafts can now say to start on a new base, after a missed reveal or when going on costs more than a new item.
 - A craft whose only goal comes from the Well of Souls or a Perfect Essence now has steps from a normal or magic base.
+- When the next step could remove a stat you want to keep, the page names the button and checkbox that allow it.
 - With no price entered, a normal base counts as 1 Exalted Orb, and the page says so. Before, full routes assumed you never start over, which made totals far too high.
 
 # Unreleased · Well of Souls

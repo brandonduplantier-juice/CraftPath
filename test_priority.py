@@ -1,11 +1,12 @@
 """Cheapest and safest ordering, bench recipes and their prices."""
 import re
 import unittest
+from pathlib import Path
 
 from app import app
 from benches import FORGEMASTER, RECIPES, VARRIC
 from catalog import table, well_goals
-from guided import plan_item
+from guided import ALLOW_RISK, plan_item
 
 LIFE = {"Orb of Augmentation": .05, "Regal Orb": .4, "Greater Essence of the Body": .5}
 MAGIC_VEST = "Rarity: Magic\nSlipstrike Vest\nItem Level: 82\n+30% to Fire Resistance"
@@ -95,12 +96,19 @@ class Route(unittest.TestCase):
         self.assertGreaterEqual(route["total"], route["steps"][0]["cost"])
         self.assertFalse(route["risks_protected"])
 
+    def test_the_risk_advice_names_a_control_that_is_on_the_page(self):
+        page = (Path(__file__).parent / "static" / "workspace.js").read_text(encoding="utf-8")
+        button, section, box = re.findall(r'"(.+?)"', ALLOW_RISK)
+        self.assertIn(f"btn('previous','{button}')", page)
+        self.assertIn(f">{box}</label>", page)
+        self.assertIn(f"<summary>{section}</summary>", page)
+
     def test_a_route_that_could_lose_a_kept_line_is_explained_not_offered(self):
         case = StartingOver()
         route = case.plan("route", "Rare", case.bad, base_price=1000, budget=10**6)["route"]
         self.assertTrue(route["risks_protected"])
         self.assertEqual(route["steps"][0]["materials"], ["Orb of Annulment"])
-        self.assertIn("Allow protected losses", route["note"])
+        self.assertIn("Allow steps that could remove stats you want to keep", route["note"])
 
     def test_total_is_the_same_in_another_unit(self):
         exalted, divine = self.route()["route"]["total"], self.route(unit="Divine Orb")["route"]["total"]
