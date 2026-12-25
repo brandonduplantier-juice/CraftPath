@@ -1,4 +1,5 @@
 """One decision at a time, using real affix identities and user-entered opportunities."""
+from dataclasses import replace
 from decimal import Decimal
 from functools import lru_cache
 
@@ -135,13 +136,54 @@ def cost_to_hit(state, option, share, cost, rates):
 
 
 def _bench(option, materials, rates):
-    result = [rates[name]["bench"] for name in materials if rates[name].get("bench")]
+    result = [rates[name]["bench"] for name in dict.fromkeys(materials) if rates[name].get("bench")]
     if option.currency in IRON + HIDE + GOLD:
-        result.append(dict(station=VARRIC, how="Apply the mark to the line you chose, then reforge the item here."))
+        result.append(dict(station=VARRIC, how="Put a mark on every line listed, then reforge the item once. It cannot be reforged again."))
     return result
 
 
+def label(materials):
+    """Material names in order, with a count for repeats."""
+    return " + ".join(name if materials.count(name) == 1 else f"{materials.count(name)} × {name}"
+                      for name in dict.fromkeys(materials))
+
+
+def one_reforge(options, need, met, protected, can_risk):
+    """Replace single-line Forgemark options with one that marks every bad line.
+
+    An item can be reforged once, so marking one line at a time would waste the
+    others. A line already meeting a goal is never marked. Lines whose side has
+    no wanted stat left are not worth a mark and are left to the player.
+    """
+    merged = {}
+    for option in options:
+        if option.currency not in IRON + HIDE + GOLD:
+            yield option
+            continue
+        target = option.at_risk[0]
+        useful = any(r["group"] in need and r["mod_id"] in need[r["group"]]["eligible"] for r in option.rolls)
+        if target.mod_id in met or not useful:
+            continue
+        if target.mod_id in protected and not can_risk:
+            yield option  # Reported as blocked by protection.
+        else:
+            merged.setdefault(option.currency, []).append(option)
+    for parts in merged.values():
+        lines = [o.at_risk[0] for o in parts]
+        reason = parts[0].reason
+        if len(parts) > 1:
+            named = " and ".join(f"“{a.line}”" for a in lines)
+            reason = reason.replace(f"Put one mark on “{lines[0].line}”. Then use",
+                                    f"Put one mark on each of these lines: {named}. Then use").replace(
+                                    "The new random modifier becomes", "Each one becomes a new random modifier,")
+        rows = {r["mod_id"]: r for o in parts for r in o.rolls}
+        yield replace(parts[0], reason=reason, rolls=tuple(rows.values()), at_risk=tuple(lines), repeat=len(parts))
+
+
 def _certainty(step):
+    if step["materials"][0] in IRON + HIDE + GOLD:
+        return ("One try only. Each marked line is replaced by a random one that stays for good, "
+                "and an item can be reforged once. Mark any other line you want changed first.")
     if step["forced"]:
         return ("Always adds a stat you want, but removes one of the lines listed as at risk."
                 if step["risks"] else "Always adds a stat you want. Nothing on the item is at risk.")
@@ -163,7 +205,7 @@ def _step(option, strategy, needed, materials, cost, experimental):
         reason = f"Activate {option.omen} first. Then use {option.currency}. " + reason
     if strategy != "modify":
         reason = "Acquire and verify the starting base first. " + reason
-    return dict(strategy=strategy, currency=" + ".join(materials), cost=cost, conditional=cost is None,
+    return dict(strategy=strategy, currency=label(materials), cost=cost, conditional=cost is None,
                 reason=reason, risks=[a.line for a in option.at_risk], irreversible=option.irreversible,
                 pool=[f"{r['affix_type']} · " + " / ".join(r["text"]) for r in option.rolls],
                 probability=p, forced=bool(option.forced and p == 1), materials=materials,
@@ -171,7 +213,9 @@ def _step(option, strategy, needed, materials, cost, experimental):
                          "Confirm the intended modifier changed. ") +
                         "Check retained rolls, paste the result and stop if required goals are met.",
                 alternative="Keep a useful alternative if it fits. Review remaining slots before another roll.",
-                miss="Stop. Compare resale or a new base against the remaining budget before risking another modifier.")
+                miss=("The new line cannot be removed. Finish the other slots around it, or start on a new base."
+                      if option.currency in IRON + HIDE + GOLD else
+                      "Stop. Compare resale or a new base against the remaining budget before risking another modifier."))
 
 
 def actions(state, strategy, goals, config, protected, rates, available, blocked, weights=None):
@@ -210,7 +254,8 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
     if cap <= 0:
         return []
     steps, shares = [], {}
-    for option in candidates(state):
+    met = {a.mod_id for a in state.affixes if a.group in goals and a.group not in need}
+    for option in one_reforge(candidates(state), desired, met, protected, can_risk):
         if option.currency not in allowed or (option.omen and option.omen not in allowed):
             continue
         risk = {a.mod_id for a in option.at_risk}
@@ -231,18 +276,20 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
         elif not any(r["group"] in desired and r["mod_id"] in desired[r["group"]]["eligible"]
                      for r in option.rolls):
             continue
-        materials = [option.omen, option.currency] if option.omen else [option.currency]
+        reforge = option.currency in IRON + HIDE + GOLD
+        materials = [option.omen, option.currency] if option.omen else [option.currency] * (option.repeat if reforge else 1)
         costs = [rates[name]["value"] for name in materials]
         # A partially priced bundle has a lower bound, never an affordable total.
         known = sum(Decimal(str(value)) for value in costs if value is not None)
         if known > cap:
-            blocked.add(" + ".join(materials) + " exceeds the remaining budget or attempt cap.")
+            blocked.add(label(materials) + " exceeds the remaining budget or attempt cap.")
             continue
         cost = None if None in costs else known
         step = _step(option, strategy, desired, materials, cost, config.get("experimental") is True)
         share = estimated_share(state, option, desired, weights)
         step.update(bench=_bench(option, materials, rates), certainty=_certainty(step),
-                    estimate=cost_to_hit(state, option, share, cost, rates))
+                    # A missed reforge cannot be tried again, so there is no cost per hit.
+                    estimate=None if reforge else cost_to_hit(state, option, share, cost, rates))
         shares[id(step)] = share or 0
         steps.append(step)
     priority = config.get("priority")
@@ -272,6 +319,8 @@ def advise(priority, existing, finished, unit):
         if first["forced"]:
             return f"Use {first['currency']}. It always adds a stat you want, but one listed line is removed."
         return f"No step here is guaranteed. {first['currency']} is the lowest risk."
+    if first["estimate"] is None and first["cost"] is not None and first["materials"][0] in IRON + HIDE + GOLD:
+        return f"Use {first['currency']}. This item can only be reforged once, so there is no cost for repeat tries."
     if first["estimate"] is None:
         return "Enter the missing prices. The cheapest step cannot be worked out yet."
     if finished is not None and finished <= first["estimate"]:
@@ -416,9 +465,9 @@ def plan_item(body):
     add("modify", "Modify " + item["base_name"], modify, existing[0]["cost"] if existing else None,
         "Requirements met" if done else "Next step" if existing else "On hold")
     if current:
-        forge = [s for s in existing if s["currency"] in marks(item["item_class"])]
+        forge = [s for s in existing if s["materials"][0] in marks(item["item_class"])]
         add("forge", "Replace with a Forgemark",
-            "Choose one expendable affix, then reforge. The random result locks permanently. "
+            "Mark every line you want changed, then reforge once. The random results lock permanently. "
             + ("Review the mark under Modify." if forge else "No eligible, permitted target. Review protection and budget."),
             forge[0]["cost"] if forge else None, "Irreversible" if forge else "On hold")
         if forge:

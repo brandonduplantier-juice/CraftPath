@@ -150,9 +150,9 @@ def candidates(item: ItemState):
                 maximum = FORGEMARK_MAX_ITEM_LEVEL.get(mark)
                 if item.item_level < floor or maximum is not None and item.item_level > maximum:
                     continue
-                rows = additions(item.without(target), floor)
+                rows = additions(item.without(target), floor, target.affix_type)
                 if rows:
-                    yield Option(mark, f"Select only “{target.line}”. Apply the mark, then use Varric’s Reforging Bench. "
+                    yield Option(mark, f"Put one mark on “{target.line}”. Then use Varric’s Reforging Bench. "
                                  "The new random modifier becomes permanently fractured. "
                                  "Ordinary pool shown for reference. No guaranteed replacement."
                                  + (f" New modifiers are level {floor} or higher. {UNCONFIRMED_CAP}" if floor else ""),

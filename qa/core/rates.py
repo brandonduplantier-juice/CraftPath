@@ -83,6 +83,8 @@ def run(check, app, basic):
             params = dict(basic, allowed=[currency] if currency else [], unit=EX, risk=True,
                           finished_price=3, base_price=2, partial_price=2, partial_text=basic["text"],
                           budget=budget, spent=spent, max_attempt=cap, overrides={ORB: 1, MARK: 1})
+            if route == "forge":  # A mark is only offered where the same side can still meet a goal.
+                params["goals"] = [dict(id="Dexterity1", status="required")]
             response = c.post("/api/plan", json=params)
             data = response.json
             row = next(s for s in data["strategies"] if s["id"] == route)

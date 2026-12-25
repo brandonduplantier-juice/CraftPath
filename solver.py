@@ -5,11 +5,16 @@ the restricted policy class used on large pools and the termination criteria.
 """
 from __future__ import annotations
 
+import os
 from collections import defaultdict, deque
 from dataclasses import dataclass, replace
+from functools import cached_property
 from math import fsum, inf, isclose, isfinite
 from time import monotonic
 
+# One request runs on one small server share. More math threads only wait on each
+# other there, and slowed small systems many times over. Set before numpy loads.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np
 
 from crafting_rules import FLOORS
@@ -21,7 +26,7 @@ class SearchLimit(RuntimeError):
     """Incomplete search or unreliable numerical result. No cost is available."""
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class State:
     rarity: str
     secured: frozenset[str]
@@ -33,13 +38,24 @@ class State:
     protected: frozenset[str] = frozenset()
     desecrated: frozenset[str] = frozenset()
 
-    @property
+    # States are looked up millions of times in one search, so derived values
+    # are kept on the instance. Every field is immutable.
+    @cached_property
     def present(self):
         return self.secured | self.junk
+
+    @cached_property
+    def _hash(self):
+        return hash((self.rarity, self.secured, self.junk, self.crafted, self.fractured,
+                     self.protected, self.desecrated))
+
+    def __hash__(self):
+        return self._hash
 
 
 FRESH = State("Normal", frozenset())
 RESTART = "Restart (fresh base)"
+FLOOR_LEVELS = sorted({0, *(floor for pair in FLOORS.values() for floor in pair)})
 SIDES = (("Prefix", "Sinistral"), ("Suffix", "Dextral"))
 
 
@@ -152,8 +168,11 @@ class Solver:
                     continue
                 self.forcers.append((e.name, price, mid))
         self._action_cache = {}
+        self._slot_cache = {}
+        self._states = {}
         self._add_cache = {}
         self._pools = {}
+        self._merged = {}
         self._prep_pool()
         self.restricted = len(self.weights) > 8
         if self.restricted:
@@ -201,7 +220,46 @@ class Solver:
             ]
         return self._pools[floor]
 
+    def _classes(self):
+        """What an unwanted group can change later: its side and the weight it blocks at each floor."""
+        rows = defaultdict(lambda: defaultdict(float))
+        for floor in FLOOR_LEVELS:
+            for mid, w in self._pool(floor):
+                rows[self.mods[mid].group][floor, self._prefix(mid)] += w
+        return {group: tuple(sorted(row.items())) for group, row in rows.items()}
+
+    def _rolls(self, floor):
+        """(group, prefix?, representative, signature, weight) for every distinct result at one floor.
+
+        Ordinary tiers in one group and side with the same goal predicate have
+        identical blockers, occupancy and removal behavior. In a bounded
+        recovery search, unwanted groups that block the same weight at every
+        floor are interchangeable too: swapping one for another changes no
+        later cost or chance. Each roll keeps a real identity, so blocked
+        groups and occupied slots stay exact.
+        """
+        if floor not in self._merged:
+            merge = self.restricted and self.policy_mode != "restart"
+            classes = self._classes() if merge else {}
+            rows = {}
+            for mid, w in self._pool(floor):
+                group, side, wanted = self.mods[mid].group, self._prefix(mid), mid in self.acceptable
+                key = (group, side, wanted) if merge or (self.restricted and wanted) else mid
+                if key in rows:
+                    rows[key][-1] += w
+                else:
+                    signature = (side, classes[group]) if merge and group not in self.wanted_groups else key
+                    rows[key] = [group, side, mid, signature, w]
+            self._merged[floor] = list(rows.values())
+        return self._merged[floor]
+
     def _slots(self, s):
+        """Open and secured slots per side. Raises when the state is impossible."""
+        if s not in self._slot_cache:
+            self._slot_cache[s] = self._count_slots(s)
+        return self._slot_cache[s]
+
+    def _count_slots(self, s):
         if s.rarity not in CAPS or not s.present <= self.mods.keys():
             raise ValueError("Unknown rarity or modifier.")
         if (s.secured & s.junk or len(s.crafted) > 1 or len(s.desecrated) > 1 or
@@ -231,18 +289,26 @@ class Solver:
         return all(members & s.present for members in self.wanted_group_members.values())
 
     def _add(self, s, mid):
+        secured, junk, jp, js = s.secured, s.junk, s.junk_pre, s.junk_suf
         if mid in self.acceptable:
-            return replace(s, secured=s.secured | {mid})
-        pre = self._prefix(mid)
-        return replace(s, junk=s.junk | {mid}, junk_pre=s.junk_pre + pre,
-                       junk_suf=s.junk_suf + (not pre))
+            secured |= {mid}
+        else:
+            pre = self._prefix(mid)
+            junk, jp, js = junk | {mid}, jp + pre, js + (not pre)
+        return self._shared(State(s.rarity, secured, jp, js, junk, s.crafted,
+                                  s.fractured, s.protected, s.desecrated))
 
-    def _add_outcomes(self, s, open_pre, open_suf, min_level=0):
+    def _shared(self, s):
+        """One instance per state, so later lookups match by identity."""
+        return self._states.setdefault(s, s)
+
+    def _add_outcomes(self, s, open_pre, open_suf, min_level=0, limit=None):
         op, os, _, _ = self._slots(s)
         if min_level > self.ilvl:
             return []
         pre, suf = min(op, open_pre) > 0, min(os, open_suf) > 0
-        key = s, pre, suf, min_level
+        full = limit is not None and self._mutable_junk(s) >= limit
+        key = s, pre, suf, min_level, full
         if key in self._add_cache:
             return self._add_cache[key]
         blocked = {self.mods[i].group for i in s.present}
@@ -250,20 +316,12 @@ class Solver:
         # target group both contributes weight and blocks that group on a miss.
         masses = defaultdict(float)
         representatives = {}
-        for mid, w in self._pool(min_level):
-            group = self.mods[mid].group
-            if group in blocked:
-                continue
-            if not (pre if self._prefix(mid) else suf):
-                continue
-            if self.restricted and (mid in self.acceptable or self.policy_mode != "restart"):
-                # Ordinary tiers in one group/side with the same goal predicate
-                # have identical blockers, occupancy and removal behavior.
-                # Preserve every distinct group; never replace junk by counts.
-                signature = (group, self._prefix(mid), mid in self.acceptable)
-                mid = representatives.setdefault(signature, mid)
-            masses[self._add(s, mid)] += w
-        self._add_cache[key] = _distribution(masses)
+        for group, is_prefix, mid, signature, w in self._rolls(min_level):
+            if group not in blocked and (pre if is_prefix else suf):
+                masses[representatives.setdefault(signature, mid)] += w
+        if full and not masses.keys() <= self.acceptable:
+            masses = {}  # A miss would break the junk limit, so the action is not allowed.
+        self._add_cache[key] = _distribution({self._add(s, mid): w for mid, w in masses.items()})
         return self._add_cache[key]
 
     def _annul_outcomes(self, s, sec_pre=None, sec_suf=None, side=None):
@@ -276,19 +334,25 @@ class Solver:
         for i in candidates:
             junk = s.junk - {i}
             jp = sum(map(self._prefix, junk))
-            ns = replace(s, secured=s.secured - {i}, junk=junk, junk_pre=jp,
-                         junk_suf=len(junk) - jp, crafted=s.crafted - {i},
-                         desecrated=s.desecrated - {i})
+            ns = self._shared(State(s.rarity, s.secured - {i}, jp, len(junk) - jp, junk,
+                                    s.crafted - {i}, s.fractured, s.protected, s.desecrated - {i}))
             outcomes.append((1 / len(candidates), ns))
         return outcomes
 
-    def _compose(self, initial, n, floor=0):
+    @staticmethod
+    def _mutable_junk(s):
+        return len(s.junk - s.protected - s.fractured)
+
+    def _compose(self, initial, n, floor=0, limit=None):
+        """Outcomes of n random additions, or none when one would exceed the junk limit."""
         outcomes = initial
+        if limit is not None:  # Check the likeliest rejection first.
+            outcomes = sorted(outcomes, key=lambda pair: -self._mutable_junk(pair[1]))
         for _ in range(n):
             masses = defaultdict(float)
             for p, state in outcomes:
                 op, os, _, _ = self._slots(state)
-                adds = self._add_outcomes(state, op, os, floor)
+                adds = self._add_outcomes(state, op, os, floor, limit)
                 if not adds:
                     return []
                 for q, ns in adds:
@@ -351,7 +415,7 @@ class Solver:
             if cost:
                 yield side, " + " + name, cost
 
-    def _compute_actions(self, s):
+    def _compute_actions(self, s, limit=None):
         if s != FRESH and self.base_cost and not s.protected:
             yield RESTART, self.base_cost, [(1., FRESH)]
         yield from self._essence_actions(s)
@@ -374,7 +438,7 @@ class Solver:
                     if side and not (op and os):
                         continue  # Only one side available without an omen.
                     outs = self._add_outcomes(upgraded, op if side != "Suffix" else 0,
-                                              os if side != "Prefix" else 0, floor)
+                                              os if side != "Prefix" else 0, floor, limit)
                     yield label + extra, cost + price, outs
                 if (family == "Exalted" and not self.restricted and op + os >= 2
                         and self._on("omens")):
@@ -393,10 +457,12 @@ class Solver:
                 for label, cost, floor in self._variants("Chaos"):
                     for side, extra, price in self._steering("Erasure" if steer else None):
                         removed = self._annul_outcomes(s, side=side)
-                        yield label + extra, cost + price, self._compose(removed, 1, floor)
+                        yield label + extra, cost + price, self._compose(removed, 1, floor, limit)
 
-    def actions(self, s):
-        if s not in self._action_cache:
+    def actions(self, s, limit=None):
+        """Legal actions. With a junk limit, skip additions that could exceed it."""
+        key = s, limit
+        if key not in self._action_cache:
             self._slots(s)
             def permitted(label):
                 if self.allowed is None:
@@ -405,8 +471,8 @@ class Solver:
                 if label == RESTART:
                     materials = ["White Base"]
                 return all(m in self.allowed for m in materials)
-            self._action_cache[s] = [a for a in self._compute_actions(s) if a[2] and permitted(a[0])]
-        return self._action_cache[s]
+            self._action_cache[key] = [a for a in self._compute_actions(s, limit) if a[2] and permitted(a[0])]
+        return self._action_cache[key]
 
     def _recovery_options(self, state):
         """A bounded, legal policy class, with exact group identities retained.
@@ -416,10 +482,9 @@ class Solver:
         not increase that count. Every outcome must fit: no conditioning on a
         lucky result, and no invented restart when a price is missing.
         """
-        def junk(s):
-            return len(s.junk - s.protected - s.fractured)
+        junk = self._mutable_junk
         limit = max(self.max_mutable_junk, junk(state))
-        return [a for a in self.actions(state)
+        return [a for a in self.actions(state, limit)
                 if all(junk(ns) <= limit for _, ns in a[2])]
 
     def solve(self, start: State, max_iter=200, tol=1e-10, time_budget=5.0,
@@ -434,8 +499,8 @@ class Solver:
         if not isfinite(time_budget) or not 0 < tol < 1:
             raise ValueError("Invalid search bounds.")
         deadline = monotonic() + min(time_budget, 20)
-        max_states = min(max_states, 512)
-        max_transitions = min(max_transitions, 60000)
+        max_states = min(max_states, 2500)
+        max_transitions = min(max_transitions, 600000)
 
         def check():
             if cancelled and cancelled():
@@ -552,6 +617,14 @@ def _policy_iteration(graph, goals, max_iter, tol, check, progress):
     allowed = {s: [a for a in graph[s]
                    if all(ns in idx or ns in goals for _, ns in a[2])]
                for s in states}
+    # One row per action and one entry per outcome, to price every action at once.
+    order = {**idx, **{s: n + i for i, s in enumerate(goals)}}
+    rows = [(i, a) for i, s in enumerate(states) for a in allowed[s]]
+    owner = np.array([i for i, _ in rows])
+    costs = np.array([a[1] for _, a in rows])
+    entries = [(r, order[ns], p) for r, (_, a) in enumerate(rows) for p, ns in a[2]]
+    entry_row, entry_to, entry_p = (np.array(column) for column in zip(*entries))
+    known = np.zeros(len(order))
     for iteration in range(min(max_iter, 200)):
         check()
         if progress:
@@ -578,12 +651,18 @@ def _policy_iteration(graph, goals, max_iter, tol, check, progress):
             if not (isfinite(value) and 0 < value and 0 < steps < 1e10):
                 raise SearchLimit("Numerically unstable policy.")
             values[s] = float(value)
+            known[idx[s]] = value
+        estimates = costs + np.bincount(entry_row, entry_p * known[entry_to], len(rows))
+        # The exact sums below decide. This only skips states with nothing better.
+        better = set(owner[estimates < known[owner] * (1 - tol / 2)].tolist())
         stable = True
-        for s in states:
+        for i, s in enumerate(states):
             _, cost, outs = policy[s]
             residual = fsum([cost] + [p * (values[ns] - values[s]) for p, ns in outs])
             if abs(residual) > max(1e-7 * cost, 1e-13 * values[s]):
                 raise SearchLimit("Policy residual exceeds tolerance.")
+            if i not in better:
+                continue
             best = values[s]
             for action in allowed[s]:
                 _, cost, outs = action

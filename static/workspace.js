@@ -167,7 +167,7 @@ function checkPlan(p, input) {
       strings(s.risks) && strings(s.pool) && [s.conditional,s.irreversible,s.forced].every(bool) &&
       price(s.cost) && s.conditional === (s.cost === null) && price(s.probability) && s.probability <= 1);
     const components = s.materials.map(k => p.quotes[k].value);
-    expectResponse(s.currency === s.materials.join(' + ') &&
+    expectResponse(s.currency === materialList(s.materials).join(' + ') &&
       s.cost === (components.includes(null) ? null : components.reduce((sum,n) => sum + ticks(n),0) / SCALE));
   }
   for (const a of p.strategies) {
@@ -652,13 +652,16 @@ const oddsNote = p => p.odds.source === 'equal' ?
   `This uses players' estimated odds from ${coeLink} and ${dbLink}. They can be wrong. The game does not publish the real odds.`;
 const routeNames = {modify:'Finish the item you have', scratch:'Start with a normal base', buy:'Buy the finished item'};
 function routeView(p) {
+  const rough = n => money(Number(n.toPrecision(3)),p.unit);
   const r = p.route;
   if (!r) return '';
   const old = p.warnings.length && Object.values(p.quotes).some(q => q.provenance === 'expired');
   return `<section class="route stack"><h3>Route to the finished item</h3>
     ${old ? warning(['Prices expired. These totals are out of date. Compare again.']) : ''}
-    ${r.compared.length ? `<ul>${r.compared.map(c => `<li>${routeNames[c.id]} · ${c.id === 'buy' ? '' : 'about '}${money(c.total,p.unit)}${
+    ${r.compared.length ? `<ul>${r.compared.map(c => `<li>${routeNames[c.id]} · ${c.id === 'buy' ? money(c.total,p.unit) : 'about ' + rough(c.total)}${
       c.id === r.best ? ' · <strong>Cheapest</strong>' : ''}</li>`).join('')}</ul>` : ''}
+    ${r.note ? warning([r.note]) : ''}
+    ${r.direct == null ? '' : `<p>If every step works the first time, it costs about ${rough(r.direct)}. The totals above count likely misses, so they can be far higher.</p>`}
     ${r.risks_protected ? warning(['This route can remove lines you protected if a step misses. No route was found that keeps them all safe.']) : ''}
     ${r.steps.length ? `<h4>${routeNames[r.start]}${r.start === 'scratch' && !r.base_included ? ' · base price not included' : ''}</h4>
       <ol>${r.steps.map(s => `<li><strong>${esc(s.action)}</strong> · ${money(s.cost,p.unit)} each try
@@ -667,12 +670,12 @@ function routeView(p) {
         <br>${s.certain ? 'Cannot miss.' : `Can miss.${s.if_missed.length ? ' If it does: ' + esc(s.if_missed.join(' or ')) + '.' : ''}`}</li>`).join('')}</ol>
       <p>This is the path if each step works. Totals include likely misses. ${oddsNote(p)}</p>
       <p>Bench marks are not part of the route. Minimum roll values are not counted.</p>` : ''}
-    ${r.note ? `<p>${esc(r.note)}</p>` : ''}</section>`;
+    </section>`;
 }
 function checkRoute(p, input) {
   const r = p.route;
   if (r === null) return;
-  expectResponse(input.priority === 'route' && recordLike(r) && string(r.status) && string(r.note) && price(r.total) &&
+  expectResponse(input.priority === 'route' && recordLike(r) && string(r.status) && string(r.note) && price(r.total) && price(r.direct) &&
     [null,'modify','scratch','buy'].includes(r.best) && [null,'modify','scratch'].includes(r.start) && bool(r.base_included) && bool(r.risks_protected) &&
     Array.isArray(r.compared) && r.compared.every(c => Object.hasOwn(routeNames,c?.id) && price(c.total)) &&
     Array.isArray(r.steps) && r.steps.every(s => string(s?.action) && strings(s.materials) && price(s.cost) &&
@@ -885,7 +888,7 @@ function openingSource(p,a) {
   const ask = ['buy','partial','scratch'].includes(a.id) ?
     (a.cost == null ? 'Ask unavailable' : 'User-entered ask') : a.id === 'keep' ? 'Already owned' : 'No purchase';
   return `<p>${ask}${first ? `<br>First action · ${esc(first.currency)} · ${money(first.cost,p.unit)}
-    ${first.materials.map(k => `<br>${esc(quoteLabel(p.quotes[k]))}`).join('')}
+    ${[...new Set(first.materials)].map(k => `<br>${esc(quoteLabel(p.quotes[k]))}`).join('')}
     ${['partial','scratch'].includes(a.id) ? `<br>Base plus first action · ${money(a.entry_with_step,p.unit)}` : ''}` : ''}
     ${a.opening_advice ? `<br>${esc(a.opening_advice)}` : ''}</p>`;
 }
@@ -936,6 +939,11 @@ function shownCost(s = state) {
   if (s.strategy === 'partial') return a.entry_with_step;
   return s.strategy === 'scratch' && s.config.base_price != null ? a.entry_with_step : step.cost;
 }
+// Material names in order, with a count for repeats. The server names steps the same way.
+const materialList = list => [...new Set(list)].map(k => {
+  const n = list.filter(m => m === k).length;
+  return n === 1 ? k : `${n} × ${k}`;
+});
 function instructions(step, start) {
   const omens = step.materials.filter(k => k.startsWith('Omen'));
   const rest = step.materials.filter(k => !k.startsWith('Omen'));
@@ -943,7 +951,8 @@ function instructions(step, start) {
   return [
     ...step.bench.filter(b => b.inputs).map(b => `Take the materials to <strong>${esc(b.station)}</strong>. ${esc(b.how)}`),
     ...(varric ? step.bench.filter(b => !b.inputs).flatMap(b => [`Take the item to <strong>${esc(b.station)}</strong>.`,
-      `Put <strong>${esc(rest.join(' and '))}</strong> on this stat only: <strong>${esc(step.risks[0] || 'the one named below')}</strong>.`, 'Reforge the item.']) : [
+      `Put one <strong>${esc(rest[0])}</strong> on ${step.risks.length > 1 ? 'each of these stats' : 'this stat'}: ${step.risks.map(r => `<strong>${esc(r)}</strong>`).join(' and ')}.`,
+      'Mark any other stat you want changed too. The item can only be reforged once.', 'Reforge the item.']) : [
       ...omens.map(k => `Right-click <strong>${esc(k)}</strong> to switch it on.`),
       ...rest.map(k => `Use one <strong>${esc(k)}</strong> on your ${esc(start.base_name)}.`)]),
     'Hover the item, press Ctrl+C, and paste it below.'
@@ -987,7 +996,7 @@ function doView(s) {
   // A base picked from the menu with no price counts as one the person already has.
   const reason = s.strategy === 'scratch' && s.config.base_price == null && !buying(s) ? step.reason.replace('Acquire and verify the starting base first. ','') : step.reason;
   return `<div class="panel do body stack" id="step-info">
-    <div class="do-head">${step.materials.map(k => picture(k)).join('')}<h3>${esc(step.currency)}</h3></div>
+    <div class="do-head">${[...new Set(step.materials)].map(k => picture(k)).join('')}<h3>${esc(step.currency)}</h3></div>
     ${buying(s) ? `<p><strong>${esc(strategy.title)}.</strong> ${esc(strategy.detail)}</p>` : ''}
     <ol class="how">${instructions(step,start).map(t => `<li><span>${t}</span></li>`).join('')}</ol>
     <p>${esc(reason)}</p>
@@ -1006,7 +1015,7 @@ function doView(s) {
       ${steps.map((a,i) => option(i, a.currency + ' · ' + cash(a.cost) + (a.risks.length === 1 ? ' · ' + a.risks[0] : ''), s.actionIndex)).join('')}
     </select></label>` : ''}
     <details class="sources"><summary>Materials and price sources</summary>
-      ${bullets(step.materials.map(k => k + ' · ' + cash(p.quotes[k].value) + ' · ' + quoteLabel(p.quotes[k])))}
+      ${bullets([...new Set(step.materials)].map(k => k + ' · ' + cash(p.quotes[k].value) + ' · ' + quoteLabel(p.quotes[k])))}
       ${benchView(step)}${step.estimate == null || step.forced ? '' : `<p>${oddsNote(p)}</p>`}</details>
     <details><summary>What to do with the result</summary><div class="outcomes">
       <div><strong>Hit</strong>${esc(step.success)}</div><div><strong>Something else</strong>${esc(step.alternative)}</div><div><strong>Miss</strong>${esc(step.miss)}</div></div></details>

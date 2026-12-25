@@ -62,7 +62,8 @@ Amounts in the selected currency use a step of 0.00000001. Inputs and cumulative
 - `safest` orders by guaranteed result, number of lines at risk, whether the price is known, share of the eligible pool that meets a goal, then price. Steps without a price are ordered by fewest materials instead.
 - `cheapest` orders by `estimate`: step price divided by that share. On an open Rare, each expected miss also adds one Orb of Annulment. This is a lower bound because the Annulment is itself random. Steps with an unknown price, or no way to hit a goal, come last.
 
-- `route` orders steps like `cheapest` and adds a `route` object from the scenario solver: the lowest modeled cost to reach every required goal, from the owned item, from a normal base when its price is entered, or by buying. The solver first keeps every protected line. If no route exists that way, it allows losses and sets `risks_protected`. Forgemarks and minimum rolls are outside the model.
+- `route` orders steps like `cheapest` and adds a `route` object from the scenario solver: the lowest modeled cost to reach every required goal, from the owned item, from a normal base when its price is entered, or by buying. The solver first keeps every protected line. If no route exists that way, it allows losses and sets `risks_protected`. Forgemarks and minimum rolls are outside the model. `direct` is the plain sum of the listed steps, as if each one worked the first time. `total` is the expected cost including misses.
+- Forgemarks: an item can be reforged once, so one step marks every unprotected line that is not already a goal and whose side still needs one. Its cost is one mark per line and `estimate` is null because a miss cannot be retried. [Several marks before one reforge](https://gamerblurb.com/articles/poe-2-forgemark-guide-how-to-use-forgemarks-10) and [no second Forgemark reforge](https://www.u4gm.com/path-of-exile-2/blog-poe-2-forgemark-crafting-how-reforging-works-in-1.0) appear in several player guides. That a replaced prefix stays a prefix comes from [one guide](https://poe2crafting.com/guides/poe2-reforging-bench-forgemarks) and is unconfirmed, so marks are suggested only where that rule still allows a goal.
 
 The share uses estimated modifier weights and is used for ordering and cost only. It is never returned as a chance. Real modifier weights are not published. The response's `odds` object names the source:
 
@@ -77,7 +78,7 @@ The share uses estimated modifier weights and is used for ordering and cost only
 
 | Bench | Used for | Limits |
 | --- | --- | --- |
-| Varric's Reforging Bench | Applying a Forgemark, then reforging the marked line | Basic marks stop at item level 64. Greater and Perfect marks carry a warning because their item level limits are unconfirmed. |
+| Varric's Reforging Bench | Marking every line to change, then reforging once | Basic marks stop at item level 64. Greater and Perfect marks carry a warning because their item level limits are unconfirmed. |
 | Forgemaster's Bench | 3 Lesser Essences into 1 Essence, and 3 Essences into 1 Greater Essence, for 19 families | No recipe makes a Perfect Essence. Combining three equipment items is not planned because the result is a random item. |
 
 Recipes come from the [poe2db Reforging Bench page](https://poe2db.tw/us/Reforging_Bench), read 2026-12-24. No bench fee is listed in the sources checked, so only materials are priced. A recipe replaces the direct price only when it costs less or no direct price is known.
