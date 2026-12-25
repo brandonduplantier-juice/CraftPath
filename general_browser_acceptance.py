@@ -81,19 +81,25 @@ def check(browser, origin, width, library):
     # Browse an ordinary modifier, preserve the edited level in both links,
     # and pass a selected stat from the reference browser into the planner.
     page.goto(origin + "/equipment")
-    loc("#equipment-class").wait_for()
+    loc("#equipment-menu").wait_for()
     navigation()
-    loc("#family").select_option("jewellery")
-    loc("#equipment-class").select_option("ring")
-    loc("#equipment-base").select_option("Topaz Ring")
+    # Types with one kind of base open straight away. Others need a third level.
+    loc('#equipment-menu [data-level="family"][data-id="armour"]').click()
+    loc('#equipment-menu [data-level="group"][data-id="Boots"]').click()
+    loc('#equipment-menu [data-level="kind"][data-id="boots_int"]').click()
+    expect(loc("#equipment-detail h2")).to_have_text("Boots (INT) modifiers")
+    loc('#equipment-menu [data-level="family"][data-id="jewellery"]').click()
+    loc('#equipment-menu [data-level="group"][data-id="Ring"]').click()
+    loc('#equipment-menu [data-base="Topaz Ring"]').click()
+    expect(loc('#equipment-menu [data-base="Topaz Ring"]')).to_be_focused()
     loc("#equipment-level").fill("70")
     loc("#modifier-search").fill("maximum life")
     loc('[data-add-goal]:not([disabled])').first.click()
     handoff = loc("#selected-goals a").get_attribute("href")
     assert parse_qs(urlparse(handoff).query)["level"] == ["70"]
-    base_link = loc(".library-sidebar a.primary-link").get_attribute("href")
+    base_link = loc("#plan-base").get_attribute("href")
     assert parse_qs(urlparse(base_link).query)["level"] == ["70"]
-    trade = loc('.library-sidebar a[href*="/trade2/"]').get_attribute("href")
+    trade = loc('#base-trade').get_attribute("href")
     query = json.loads(parse_qs(urlparse(trade).query)["q"][0])["query"]
     assert query["type"] == "Topaz Ring"
     assert query["filters"]["misc_filters"]["filters"]["ilvl"]["min"] == 70

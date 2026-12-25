@@ -1,4 +1,4 @@
-/* The planner's own look. Shared parts are in workspace.css and library.css. */
+/* The look every page shares. Structure is in workspace.css and library.css. */
 :root {
   --ink:#0b0c0e; --field:#08090a; --surface:#141518; --raised:#1b1c1f; --warm:#1d1a15;
   --line:#2f2c27; --edge:#8a7040; --frame:#6d5a37; --text:#eeeae1; --muted:#cfc8bb; --quiet:#b3aca0;

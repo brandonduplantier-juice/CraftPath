@@ -1,3 +1,9 @@
+# Unreleased · One look on every page
+
+- Equipment, guides, methods and the lab share the planner's dark and gold look, header and footer.
+- Equipment is chosen from the planner's nested menu, with a picture of each base. This replaces the three dropdowns.
+- Guides, methods and material references show item pictures where one exists.
+
 # Unreleased · Keep a good item, leave a bad one
 
 - Cheapest finished item no longer says to start on a new base right after a hit. Lines set to Keep used to rule out ever starting over later, which made the item in hand look far too dear.

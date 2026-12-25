@@ -1,6 +1,7 @@
 // CraftPath guided planner. All item and plan decisions come from the server.
 // Crafts are saved in this browser only (localStorage). The server keeps none.
-import {families, familyFor, equipmentIcon, tradeUrl, libraryNav, tierFloorAllows} from './ui-common.js';
+import {families, familyFor, equipmentIcon, tradeUrl, libraryNav, tierFloorAllows, picture, loadPictures,
+  className, kindName, menuRow, familyPictures} from './ui-common.js';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
@@ -22,9 +23,6 @@ const icons = {
 function icon(name) {
   return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`;
 }
-// Every game picture goes through here. See static/game/README.md to swap or remove them.
-const picture = (name, token = name, style = '') => Object.hasOwn(art,name) ?
-  `<img class="art ${style}" src="/static/game/${esc(art[name])}" data-token="${esc(token)}" alt="" loading="lazy">` : equipmentIcon(token,style);
 const btn = (action, label, symbol, style = '') => `<button type="button" data-action="${action}" class="${style}">${symbol ? icon(symbol) : ''}${label}</button>`;
 const forward = label => `<button type="submit" class="primary">${label}${icon('next')}</button>`;
 const option = (id, label, current) => `<option value="${esc(id)}"${current === id ? ' selected' : ''}>${esc(label)}</option>`;
@@ -48,7 +46,6 @@ let state = fresh();
 let data;
 let library = {templates:[]};
 let market = {prices: {}};
-let art = {};
 let pricesReady = Promise.resolve();
 let task;
 const modal = $('#modal');
@@ -273,21 +270,8 @@ function go(step, next = state) {
   save();
 }
 const title = (text, info = '') => `<div class="heading"><h1 tabindex="-1">${text}</h1>${info}</div>`;
-const classNames = {Warstaff:'Quarterstaff', TowerShield:'Tower Shield', CrestShield:'Crest Shield', TrapTool:'Trap'};
-const className = name => classNames[name] || name;
-// The menu nests family, then class, then the kind of base where one class has several.
-const kindNames = {str:'Armour', dex:'Evasion', int:'Energy shield', cannon:'Cannon'};
-function kindName(token) {
-  const kinds = token.replace(/^(body|boots|gloves|helmet|shield|staff|wand|crossbow)_?/,'').split('_').filter(Boolean);
-  if (kinds.includes('ring')) return 'All three with a ring slot';
-  if (kinds.join() === 'str,dex,int') return 'All three';
-  return kinds.length ? kinds.map(k => kindNames[k] || k[0].toUpperCase() + k.slice(1)).join(' and ') : 'Standard';
-}
-const menuRow = (depth, level, id, label, open, image) => `<button type="button" class="menu-row depth-${depth}" data-action="menu" data-level="${level}" data-id="${esc(id)}" aria-expanded="${open}">
-  ${image}<span>${esc(label)}</span><span class="mark" aria-hidden="true">${open ? '−' : '+'}</span></button>`;
 const baseRows = bases => `<div class="base-list">${bases.map(b => `<button type="button" class="menu-row base" data-action="base" data-name="${esc(b.name)}"
   ${b.name === state.item?.base_name ? 'aria-current="true"' : ''}>${picture(b.name,b.token)}<span>${esc(b.name)}${b.implicit ? `<small>${esc(b.implicit)}</small>` : ''}</span></button>`).join('')}</div>`;
-const familyPictures = {weapons:'Warmonger Bow', armour:'Slipstrike Vest', jewellery:'Ruby Ring', offhands:'Primed Quiver'};
 function menuView() {
   const find = state.find.trim().toLowerCase();
   if (find) {
@@ -1279,10 +1263,10 @@ function updateGoals(focus) {
 function boot() {
   return run('Loading item data…', async () => {
     data = await api('workspace');
-    [market,library,art] = await Promise.all([
+    [market,library] = await Promise.all([
       api('market').catch(() => ({prices:{}, error:'Price data unavailable. Use manual overrides.'})),
       api('library').catch(() => ({templates:[],error:'The guide catalogue is unavailable. You can still choose any supported base.'})),
-      fetch('/static/game/art.json').then(r => r.json()).catch(() => ({}))
+      loadPictures()
     ]);
     if (staleMarket() || !market.retrieved_at) loadPrices();
     $('#league').textContent = data.league;
@@ -1594,10 +1578,6 @@ document.addEventListener('submit', e => {
     }
   }
 });
-// A picture that fails to load falls back to the drawn icon.
-document.addEventListener('error', ({target:el}) => {
-  if (el.matches?.('img.art')) el.outerHTML = equipmentIcon(el.dataset.token,el.className.replace('art',''));
-}, true);
 boot();
 // Prices are not refreshed while a craft is open. Preserve live result controls,
 // cursor and open material details when an estimate expires mid-entry.

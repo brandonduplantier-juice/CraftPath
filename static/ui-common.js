@@ -88,3 +88,30 @@ export function libraryNav(current, separate = false) {
   return [['/','Planner'],['/equipment','Equipment & modifiers'],['/guides','Guides'],['/methods','Methods & materials'],['/lab','Probability lab']]
     .map(([href,label]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ''}${separate && href !== current ? ' target="_blank" rel="noopener" title="Opens in another tab to keep your current craft"' : ''}>${escapeHtml(label)}</a>`).join('');
 }
+
+// Every game picture goes through here. See static/game/README.md to swap or remove them.
+let art = {};
+export async function loadPictures() {
+  art = await fetch('/static/game/art.json').then(r => r.json()).catch(() => ({}));
+}
+export const hasPicture = name => Object.hasOwn(art,name);
+export const picture = (name, token = name, style = '') => hasPicture(name) ?
+  `<img class="art ${style}" src="/static/game/${escapeHtml(art[name])}" data-token="${escapeHtml(token)}" alt="" loading="lazy">` : equipmentIcon(token,style);
+// A picture that fails to load falls back to the drawn icon.
+document.addEventListener('error', ({target:el}) => {
+  if (el.matches?.('img.art')) el.outerHTML = equipmentIcon(el.dataset.token,el.className.replace('art',''));
+}, true);
+
+const classNames = {Warstaff:'Quarterstaff', TowerShield:'Tower Shield', CrestShield:'Crest Shield', TrapTool:'Trap'};
+export const className = name => classNames[name] || name;
+// The menu nests family, then class, then the kind of base where one class has several.
+const kindNames = {str:'Armour', dex:'Evasion', int:'Energy shield', cannon:'Cannon'};
+export function kindName(token) {
+  const kinds = token.replace(/^(body|boots|gloves|helmet|shield|staff|wand|crossbow)_?/,'').split('_').filter(Boolean);
+  if (kinds.includes('ring')) return 'All three with a ring slot';
+  if (kinds.join() === 'str,dex,int') return 'All three';
+  return kinds.length ? kinds.map(k => kindNames[k] || k[0].toUpperCase() + k.slice(1)).join(' and ') : 'Standard';
+}
+export const menuRow = (depth, level, id, label, open, image) => `<button type="button" class="menu-row depth-${depth}" data-action="menu" data-level="${level}" data-id="${escapeHtml(id)}" aria-expanded="${open}">
+  ${image}<span>${escapeHtml(label)}</span><span class="mark" aria-hidden="true">${open ? '−' : '+'}</span></button>`;
+export const familyPictures = {weapons:'Warmonger Bow', armour:'Slipstrike Vest', jewellery:'Ruby Ring', offhands:'Primed Quiver'};

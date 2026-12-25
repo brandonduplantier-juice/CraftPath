@@ -1,4 +1,4 @@
-import {escapeHtml as esc, equipmentIcon, libraryNav, familyFor} from './ui-common.js';
+import {escapeHtml as esc, libraryNav, familyFor, picture, loadPictures} from './ui-common.js';
 const $ = id => document.getElementById(id);
 const form = $('lab'), answer = $('answer');
 form.inert = true;
@@ -67,7 +67,7 @@ async function choose({keepTargets = false, base = ''} = {}) {
 }
 function renderOwned() {
   if (!owned) { $('lab-owned').innerHTML = ''; return; }
-  $('lab-owned').innerHTML = `<div class="lab-owned stack"><div class="bar">${equipmentIcon(owned.used_base)}<div><h3>${esc(owned.name || owned.base_name)}</h3><p>${esc(owned.base_name)} · ${esc(owned.rarity)} · ilvl ${owned.item_level}</p></div></div>${owned.warnings?.length ? `<div class="warning">${list(owned.warnings)}</div>` : ''}<p class="library-note">Keep valuable modifiers protected. Unchecking a removable modifier permits its loss; it does not choose a random outcome.</p>${owned.matched.map(m => `<label class="guard"><input type="checkbox" data-lab-protect="${esc(m.mod_id)}"${protectedIds.has(m.mod_id) ? ' checked' : ''}${m.fractured ? ' disabled' : ''}><span>${esc(m.line)}${m.fractured ? ' · Fractured' : m.desecrated ? ' · Desecrated' : ''}</span></label>`).join('')}</div>`;
+  $('lab-owned').innerHTML = `<div class="lab-owned stack"><div class="card-head">${picture(owned.base_name,owned.used_base)}<div><h3>${esc(owned.name || owned.base_name)}</h3><p>${esc(owned.base_name)} · ${esc(owned.rarity)} · ilvl ${owned.item_level}</p></div></div>${owned.warnings?.length ? `<div class="warning">${list(owned.warnings)}</div>` : ''}<p class="library-note">Keep valuable modifiers protected. Unchecking a removable modifier permits its loss; it does not choose a random outcome.</p>${owned.matched.map(m => `<label class="guard"><input type="checkbox" data-lab-protect="${esc(m.mod_id)}"${protectedIds.has(m.mod_id) ? ' checked' : ''}${m.fractured ? ' disabled' : ''}><span>${esc(m.line)}${m.fractured ? ' · Fractured' : m.desecrated ? ' · Desecrated' : ''}</span></label>`).join('')}</div>`;
 }
 async function importOwned() {
   const text = $('lab-raw').value.trim();
@@ -113,7 +113,7 @@ function renderResult(r) {
     ${r.over_budget ? '<p class="warning">The modelled expected cost exceeds your entered budget. This is an average under assumptions, not a spending guarantee.</p>' : ''}${list(r.limitations)}${list(r.restricted)}${r.missing_prices?.length ? `<details><summary>Methods without prices</summary>${list(r.missing_prices)}</details>` : ''}<h3>Example path and alternative outcomes</h3><p class="library-note">Every probability uses the uniform assumption. Random results can take a different branch; this is not a guaranteed sequence.</p>`);
   for (const [i,s] of (r.steps || []).entries()) {
     const outcomes = s.outcomes || [], secured = (s.secures || []).map(g => g.text || mods.find(m => m.id === g.mod)?.text || g.group || g.mod);
-    let html = `<section class="lab-step"><span class="eyebrow">Step ${s.n || i+1}${s.rarity ? ' · '+esc(s.rarity) : ''}</span><h3>${esc(s.action)}</h3><p>Action cost <strong>${ex(s.cost_each ?? s.cost)}</strong> · Chance of progress <strong>${pct(s.p_useful ?? s.p)}</strong></p>${Number.isFinite(s.expected_remaining) ? `<p>Expected remaining cost: ${ex(s.expected_remaining)}</p>` : ''}${s.setup_note ? `<p>${esc(s.setup_note)}</p>` : ''}${secured.length ? `<p><strong>Target tier or better</strong></p>${list(secured)}` : ''}`;
+    let html = `<section class="lab-step"><span class="step-label">Step ${s.n || i+1}${s.rarity ? ' · '+esc(s.rarity) : ''}</span><h3>${esc(s.action)}</h3><p>Action cost <strong>${ex(s.cost_each ?? s.cost)}</strong> · Chance of progress <strong>${pct(s.p_useful ?? s.p)}</strong></p>${Number.isFinite(s.expected_remaining) ? `<p>Expected remaining cost: ${ex(s.expected_remaining)}</p>` : ''}${s.setup_note ? `<p>${esc(s.setup_note)}</p>` : ''}${secured.length ? `<p><strong>Target tier or better</strong></p>${list(secured)}` : ''}`;
     if (outcomes.length) html += `<details><summary>Possible next outcomes (${s.outcomes_count || outcomes.length})</summary><div class="stack">${outcomes.map(o => `<div class="lab-branches"><div><strong>${pct(o.p)} · ${o.goal ? 'Target reached' : o.progress ? 'Progress' : o.lost?.length ? 'Modifier loss' : 'Other result'}</strong>${modelState(o.state)}${o.lost?.length ? `<p>Lost groups: ${esc(o.lost.map(id => (mods.find(m => m.id === id)?.group || id).replace(/([a-z])([A-Z])/g,'$1 $2')).join(', '))}</p>` : ''}</div><div><strong>${esc(o.goal ? 'Complete' : o.next_action || 'No continuation in this model')}</strong>${Number.isFinite(o.expected_remaining) ? `<p>Expected remaining: ${ex(o.expected_remaining)}</p>` : ''}</div></div>`).join('')}</div>${Number.isFinite(s.shown_probability) && s.shown_probability < .999999 ? `<p class="library-note">Displayed outcomes cover ${pct(s.shown_probability)} of probability mass; ${s.outcomes_count} outcomes exist.</p>` : ''}</details>`;
     if (s.on_fail) html += `<details><summary>If the action misses · ${pct(s.on_fail.p)}</summary><p>${esc(s.on_fail.advice || '')}</p>${s.on_fail.next_action ? `<p>Next action: ${esc(s.on_fail.next_action)}</p>` : list(s.on_fail.next_actions)}${s.on_fail.bricked_p > 0 ? `<p>No completing policy was found for ${pct(s.on_fail.bricked_p)} of outcomes in this model.</p>` : ''}</details>`;
     answer.insertAdjacentHTML('beforeend',html+'</section>');
@@ -158,7 +158,7 @@ form.onsubmit = async event => {
   finally { if (ticket === generation) { $('stop').hidden=true; form.querySelector('[type=submit]').disabled=!mods.length; } }
 };
 try {
-  [catalogue,workspace]=await Promise.all([request('library'),request('workspace')]); $('site-nav').innerHTML=libraryNav('/lab'); $('lab-league').textContent=catalogue.league;
+  [catalogue,workspace]=await Promise.all([request('library'),request('workspace'),loadPictures()]); $('site-nav').innerHTML=libraryNav('/lab'); $('lab-league').textContent=catalogue.league;
   $('lab-family').innerHTML+=catalogue.equipment.map(f => option(f.id,f.label,'')).join('');
   const template=catalogue.templates.find(t => t.id === params.get('template')), wantedBase=template?.base_name || params.get('base') || '';
   const pool=allClasses().find(c => c.token === (template?.token || params.get('pool')) || (wantedBase && c.bases.some(b => b.name === wantedBase)));
