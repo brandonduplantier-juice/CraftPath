@@ -467,7 +467,7 @@ def plan_item(body):
     if current:
         forge = [s for s in existing if s["materials"][0] in marks(item["item_class"])]
         add("forge", "Replace with a Forgemark",
-            "Choose one expendable affix, then reforge. The random result locks permanently. "
+            "Mark every line you want changed, then reforge once. The random results lock permanently. "
             + ("Review the mark under Modify." if forge else "No eligible, permitted target. Review protection and budget."),
             forge[0]["cost"] if forge else None, "Irreversible" if forge else "On hold")
         if forge:
