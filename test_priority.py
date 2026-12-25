@@ -141,6 +141,22 @@ class Route(unittest.TestCase):
     def test_other_priorities_skip_the_search(self):
         self.assertIsNone(plan("cheapest")["route"])
 
+    def test_boots_with_three_resistances_find_a_route(self):
+        # Used to stop at the state limit and report no way to continue the item.
+        boots = next(b["name"] for b in app.test_client().get("/api/workspace").json["bases"]
+                     if b["token"] == "boots_str")
+        essences = {f"{tier}Essence of {kind}": price for kind in ("Thawing", "Grounding")
+                    for tier, price in (("Lesser ", 1), ("", 3), ("Greater ", 5))}
+        route = plan("route", self.prices | essences,
+                     text=f"Rarity: Magic\n{boots}\nItem Level: 82\n"
+                          "30% increased Movement Speed\n+38% to Fire Resistance",
+                     goals=[dict(id=g, status="required") for g in
+                            ("MovementVelocity5", "FireResist6", "ColdResist1", "LightningResist1")])["route"]
+        self.assertEqual((route["status"], route["start"]), ("ok", "modify"), route["note"])
+        self.assertIn("Enter a normal base price", route["note"])
+        self.assertAlmostEqual(route["direct"], sum(s["cost"] for s in route["steps"]))
+        self.assertLessEqual(route["direct"], route["total"])
+
 
 class Benches(unittest.TestCase):
     name, source, lowest = "Greater Essence of the Body", "Essence of the Body", "Lesser Essence of the Body"
@@ -183,11 +199,32 @@ class Benches(unittest.TestCase):
         text = ("Rarity: Rare\nTest\nIron Ring\nItem Level: 60\n--------\n"
                 "+25% to Fire Resistance")
         result = plan("safest", {"Vermilion Gold": 1}, text=text, risk=True,
-                      goals=[dict(id="IncreasedLife4", status="required")])
+                      goals=[dict(id="ColdResist4", status="required")])
         marks = [s for s in modify(result) if "Vermilion Gold" in s["currency"]]
         for step in marks:
             self.assertEqual(step["bench"][-1]["station"], VARRIC)
         self.assertTrue(marks, result["warnings"])
+
+    def test_every_bad_line_is_marked_before_the_only_reforge(self):
+        # Life is a prefix, so marking it cannot give a resistance. Fire is met.
+        text = ("Rarity: Rare\nTest\nIron Ring\nItem Level: 60\n--------\n"
+                "+25% to Fire Resistance\n+10 to Strength\n+10 to Dexterity\n+20 to maximum Life")
+        result = plan("cheapest", {"Vermilion Gold": 2}, text=text, risk=True, allowed=["Vermilion Gold"],
+                      protected=["FireResist4"],
+                      goals=[dict(id="FireResist4", status="required"), dict(id="ColdResist1", status="required")])
+        step, = modify(result)
+        self.assertEqual(step["currency"], "2 × Vermilion Gold")
+        self.assertEqual((step["materials"], step["cost"]), (["Vermilion Gold"] * 2, 4))
+        self.assertEqual(step["risks"], ["+10 to Strength", "+10 to Dexterity"])
+        self.assertIsNone(step["estimate"])
+        self.assertIn("One try only", step["certainty"])
+        self.assertEqual([b["station"] for b in step["bench"]], [VARRIC])
+
+    def test_a_mark_that_cannot_reach_a_goal_is_not_suggested(self):
+        text = "Rarity: Rare\nTest\nIron Ring\nItem Level: 60\n--------\n+10 to Dexterity"
+        result = plan("cheapest", {"Vermilion Gold": 1}, text=text, risk=True, allowed=["Vermilion Gold"],
+                      goals=[dict(id="IncreasedLife1", status="required")])
+        self.assertEqual(modify(result), [])
 
 
 if __name__ == "__main__":

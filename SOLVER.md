@@ -185,9 +185,9 @@ nonfinite costs, or a failed residual check prevent publication of a cost.
 Absorbing goals cost zero. Unreachable states have infinite completion cost.
 Paid restart includes the new base, with no presumed sale proceeds.
 
-The public broader search requests two seconds, 384 non-goal rows and 50,000
-transitions. An eligible empty-item fallback requests another three seconds.
-The underlying solver's hard caps remain 512 non-goal rows, 60,000 transitions
+The public broader search requests two seconds, 6,000 non-goal rows and
+600,000 transitions. An eligible empty-item fallback requests another three seconds.
+The underlying solver's hard caps are 6,000 non-goal rows, 600,000 transitions
 and 200 policy iterations. `solve` supports a cancellation predicate and
 a progress callback. Checks happen between expansions and matrix solves;
 an individual numerical-library call is not preempted. Timeout, cancellation

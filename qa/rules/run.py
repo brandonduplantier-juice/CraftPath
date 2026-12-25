@@ -244,14 +244,15 @@ Gain 25 Mana per Enemy Killed
 
 
 def boundaries():
+    # A mark is only suggested where the new line, on the same side, can be a goal.
     # All mark categories, both members of each pair, independently chosen low-level bases.
     for base, currency, rolled, goal in [
-            ("Crude Bow", IRON, DEX, "LocalAddedPhysicalDamage1"),
-            ("Broadhead Quiver", IRON, DEX, "AddedPhysicalDamage1"),
-            ("Rawhide Belt", HIDE, LIFE, "Strength1"),
-            ("Rawhide Boots", HIDE, LIFE, "Dexterity1"),
-            ("Iron Ring", GOLD, DEX, "IncreasedLife1"),
-            ("Amber Amulet", GOLD, DEX, "IncreasedLife1")]:
+            ("Crude Bow", IRON, DEX, "LocalIncreasedAttackSpeed1"),
+            ("Broadhead Quiver", IRON, DEX, "IncreasedAttackSpeed1"),
+            ("Rawhide Belt", HIDE, "+5 to Strength", "FireResist1"),
+            ("Rawhide Boots", HIDE, DEX, "FireResist1"),
+            ("Iron Ring", GOLD, DEX, "FireResist1"),
+            ("Amber Amulet", GOLD, DEX, "FireResist1")]:
         for n, risk in product([63, 64, 65], [False, True]):
             text = f"Rarity: Rare\n{base}\nRequires Level: 1\nItem Level: {n}\n{rolled}"
             plan = api(text, goal, allowed=sorted(METALS), risk=risk,
@@ -371,7 +372,7 @@ def special():
               and data["matched"][0]["fractured"] == verified
               and (verified or "advanced" in data["note"] and "Breach" in data["note"]),
               [s["risks"] for s in moves], kind="restriction", issue="C-03")
-    mark = steps(api(BOW.replace("82", "64") + DEX, "LocalAddedPhysicalDamage1", allowed=[IRON], risk=True))
+    mark = steps(api(BOW.replace("82", "64") + DEX, "LocalIncreasedAttackSpeed1", allowed=[IRON], risk=True))
     # The Act 3 station was renamed. Forgemark instructions specifically
     # refer to the Reforging Bench (https://poe2db.tw/us/Forgemarks).
     check(IRON, "current bench", mark and "Reforging Bench" in mark[0]["reason"]

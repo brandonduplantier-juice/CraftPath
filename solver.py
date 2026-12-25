@@ -40,6 +40,7 @@ class State:
 
 FRESH = State("Normal", frozenset())
 RESTART = "Restart (fresh base)"
+FLOOR_LEVELS = sorted({0, *(floor for pair in FLOORS.values() for floor in pair)})
 SIDES = (("Prefix", "Sinistral"), ("Suffix", "Dextral"))
 
 
@@ -154,6 +155,7 @@ class Solver:
         self._action_cache = {}
         self._add_cache = {}
         self._pools = {}
+        self._merged = {}
         self._prep_pool()
         self.restricted = len(self.weights) > 8
         if self.restricted:
@@ -200,6 +202,39 @@ class Solver:
                 if self.mods[i].level >= min(floor, self.highest[self.mods[i].group])
             ]
         return self._pools[floor]
+
+    def _classes(self):
+        """What an unwanted group can change later: its side and the weight it blocks at each floor."""
+        rows = defaultdict(lambda: defaultdict(float))
+        for floor in FLOOR_LEVELS:
+            for mid, w in self._pool(floor):
+                rows[self.mods[mid].group][floor, self._prefix(mid)] += w
+        return {group: tuple(sorted(row.items())) for group, row in rows.items()}
+
+    def _rolls(self, floor):
+        """(group, prefix?, representative, signature, weight) for every distinct result at one floor.
+
+        Ordinary tiers in one group and side with the same goal predicate have
+        identical blockers, occupancy and removal behavior. In a bounded
+        recovery search, unwanted groups that block the same weight at every
+        floor are interchangeable too: swapping one for another changes no
+        later cost or chance. Each roll keeps a real identity, so blocked
+        groups and occupied slots stay exact.
+        """
+        if floor not in self._merged:
+            merge = self.restricted and self.policy_mode != "restart"
+            classes = self._classes() if merge else {}
+            rows = {}
+            for mid, w in self._pool(floor):
+                group, side, wanted = self.mods[mid].group, self._prefix(mid), mid in self.acceptable
+                key = (group, side, wanted) if merge or (self.restricted and wanted) else mid
+                if key in rows:
+                    rows[key][-1] += w
+                else:
+                    signature = (side, classes[group]) if merge and group not in self.wanted_groups else key
+                    rows[key] = [group, side, mid, signature, w]
+            self._merged[floor] = list(rows.values())
+        return self._merged[floor]
 
     def _slots(self, s):
         if s.rarity not in CAPS or not s.present <= self.mods.keys():
@@ -250,20 +285,10 @@ class Solver:
         # target group both contributes weight and blocks that group on a miss.
         masses = defaultdict(float)
         representatives = {}
-        for mid, w in self._pool(min_level):
-            group = self.mods[mid].group
-            if group in blocked:
-                continue
-            if not (pre if self._prefix(mid) else suf):
-                continue
-            if self.restricted and (mid in self.acceptable or self.policy_mode != "restart"):
-                # Ordinary tiers in one group/side with the same goal predicate
-                # have identical blockers, occupancy and removal behavior.
-                # Preserve every distinct group; never replace junk by counts.
-                signature = (group, self._prefix(mid), mid in self.acceptable)
-                mid = representatives.setdefault(signature, mid)
-            masses[self._add(s, mid)] += w
-        self._add_cache[key] = _distribution(masses)
+        for group, is_prefix, mid, signature, w in self._rolls(min_level):
+            if group not in blocked and (pre if is_prefix else suf):
+                masses[representatives.setdefault(signature, mid)] += w
+        self._add_cache[key] = _distribution({self._add(s, mid): w for mid, w in masses.items()})
         return self._add_cache[key]
 
     def _annul_outcomes(self, s, sec_pre=None, sec_suf=None, side=None):
@@ -434,8 +459,8 @@ class Solver:
         if not isfinite(time_budget) or not 0 < tol < 1:
             raise ValueError("Invalid search bounds.")
         deadline = monotonic() + min(time_budget, 20)
-        max_states = min(max_states, 512)
-        max_transitions = min(max_transitions, 60000)
+        max_states = min(max_states, 6000)
+        max_transitions = min(max_transitions, 600000)
 
         def check():
             if cancelled and cancelled():
