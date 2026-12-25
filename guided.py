@@ -11,7 +11,7 @@ from examples import QUIVER, BOW, PARTIAL, PRESETS
 from item_parser import import_item, limits, _norm
 from item_state import capacity, magic_restriction
 from odds import for_goals
-from route import find_route
+from route import find_route, finish, solve
 from prices import LEAGUE, MAX_AMOUNT, amount, quotes
 
 
@@ -89,6 +89,7 @@ def missing(goals, state):
     return result
 
 
+SHORT = {"Divine Orb": "Div", "Exalted Orb": "Ex", "Chaos Orb": "Chaos"}
 PRIORITIES = ("safest", "cheapest", "route")
 
 
@@ -301,8 +302,12 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
             return (guarded, s["estimate"] is None, s["estimate"] or 0, not s["pool"],
                     s["cost"] is None, len(s["risks"]), s["cost"] or 0, len(s["materials"]))
         if priority == "safest":
-            return (guarded, not s["forced"], len(s["risks"]), not s["pool"],
-                    s["cost"] is None, 0 if s["cost"] is None else -shares[id(s)], s["cost"] or 0, len(s["materials"]))
+            # Between steps that put the same at stake, pay the least per likely hit.
+            # A reforge cannot be undone or repeated, so it comes after the rest.
+            share = shares[id(s)]
+            per_hit = s["estimate"] if s["estimate"] is not None else s["cost"] / Decimal(str(share)) if s["cost"] is not None and share else None
+            return (guarded, s["materials"][0] in IRON + HIDE + GOLD, not s["forced"], len(s["risks"]), not s["pool"],
+                    per_hit is None, per_hit or 0, s["cost"] or 0, len(s["materials"]))
         return (guarded, len(s["risks"]), not s["forced"], s["cost"] is None, s["cost"] or 0,
                 s["irreversible"], len(s["materials"]))
     return sorted(steps, key=rank)
@@ -339,6 +344,38 @@ def advise_route(route, base, remaining):
     start = f"Keep crafting this {base}" if route["start"] == "modify" else "Start with a normal base"
     text = f"{start}. First use {route['steps'][0]['action']}."
     return text + (" The rough total is over your budget." if route["total"] > remaining else "")
+
+
+def rough(value):
+    """Three significant digits, because these totals are estimates."""
+    value = float(f"{value:.3g}")
+    return f"{value:,g}" if value < 1000 else f"{value:,.0f}"
+
+
+def restart_check(step, base_price, fresh, owned):
+    """Whether the step modes should stop on this item and start a new one.
+
+    ``fresh`` and ``owned`` solve full routes. A step that costs less than a quarter
+    of a whole new item is not questioned, which keeps the slower owned search rare. The
+    owned route may also start over, so it says so only when no further try on
+    this item pays. With no base price, only ask for one.
+    """
+    spend = step["estimate"] if step["estimate"] is not None else step["cost"]
+    if spend is None:
+        return None, None
+    total = fresh()["total"]
+    if total is None:
+        return None, None
+    whole = Decimal(str(total)) + (base_price or 0)
+    if spend <= (whole / 4 if base_price else whole):
+        return None, None
+    if not base_price:
+        return dict(total=total, step=float(spend), base_known=False), None
+    first = next(iter(owned()["steps"]), None)
+    # An item full of misses can be too much to search. Then compare the step alone.
+    if not first["materials"] if first else spend > whole:
+        return dict(total=float(whole), step=float(spend), base_known=True), None
+    return None, first and first["materials"]
 
 
 @lru_cache(maxsize=1)
@@ -457,6 +494,23 @@ def plan_item(body):
             if route["start"] == "modify" and not any(s["materials"] == first for s in offered):
                 route["note"] = (route["note"] + " The first action can remove a protected line. "
                                  "Allow protected losses under Constraints to record it as a step.").strip()
+    # The step modes look one step ahead, so check that step against a new item.
+    restart = None
+    if body.get("priority") in ("safest", "cheapest") and existing and scratch_steps and not done:
+        one_ex = rates["Exalted Orb"]["value"]
+        price = blank or (Decimal(str(one_ex)) if one_ex else None)
+        def whole(start, seconds):
+            return solve(start, goals, rates, set(allowed), body["max_attempt"], price, seconds, weights)
+        if price:
+            restart, better = restart_check(
+                existing[0], blank, lambda: whole(dict(base_name=target, item_level=lvl), 3),
+                lambda: finish(dict(text=body["text"], protected=sorted(protected),
+                                    sacrificable=sorted(present - protected)), 6, whole))
+            if better and body["priority"] == "cheapest":
+                existing.sort(key=lambda s: s["materials"] != better)
+    unmet = missing(goals, state) if current else {}
+    kept = [a.line for a in state.affixes if a.mod_id in protected and not a.fractured
+            and (a.group not in goals or a.group in unmet)] if current else []
     steps.extend(existing)
     suffixes = [a.line for a in state.affixes if a.affix_type == "Suffix" and not a.fractured] if current else []
     modify = "Paste the item you own." if not current else "Recheck every roll after one action."
@@ -511,6 +565,9 @@ def plan_item(body):
         summary = "Stop here. Your budget is exhausted."
     elif done:
         summary = "Required goals met. Stop before risking a useful item."
+    elif current and not existing and kept:
+        summary = ("Nothing useful can be done while these lines are set to Keep: " + "; ".join(kept)
+                   + ". Set the ones you do not need to Can lose, then plan again.")
     elif current and not existing:
         summary = "Keep the current item while you compare replacements."
     elif finished is not None and finished <= remaining:
@@ -522,8 +579,14 @@ def plan_item(body):
     priority = body.get("priority")
     if route:
         summary = advise_route(route, item["base_name"], remaining)
-    elif priority and remaining and not done and current:
+    elif restart and restart["base_known"]:
+        summary = restart["note"] = ("Start again on a normal base. Going on with this item is likely to cost more than a whole new one, "
+                   f"which takes about {rough(restart['total'])} {SHORT[unit]}.")
+    elif priority and remaining and not done and current and (existing or not kept):
         summary = advise(priority, existing, finished if finished is not None and finished <= remaining else None, unit)
+    if restart and not restart["base_known"]:
+        restart["note"] = ("Starting again on a new base may be cheaper than this step. Enter a normal base price under "
+                           "Compare with buying or another base to check.")
     if item["dps"] is not None:
         warnings.append("Weapon DPS uses displayed properties. Skill effects and character damage require a separate build calculation.")
     if any(s["conditional"] for s in steps):
@@ -534,7 +597,7 @@ def plan_item(body):
         for field in ("cost", "entry_with_step", "estimate"):
             if row.get(field) is not None:
                 row[field] = float(row[field])
-    return dict(priority=priority, route=route, odds=odds, summary=summary, warnings=warnings, remaining=float(remaining), strategies=strategies,
+    return dict(priority=priority, route=route, restart=restart, odds=odds, summary=summary, warnings=warnings, remaining=float(remaining), strategies=strategies,
                 reference=reference, unsupported=UNSUPPORTED,
                 steps=steps, starts=dict(scratch=scratch, partial=partial_item), blocked=sorted(blocked), quotes=rates, utility=utility(state) if state else [],
                 dps=item["dps"], dps_status=item["dps_status"],

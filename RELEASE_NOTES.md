@@ -4,6 +4,14 @@
 - Omens of Crystallisation are suggested when they keep your good lines safe from a Perfect Essence.
 - Perfect Essences now work on an item whose matching side is full. One line on that side is removed.
 
+# Unreleased · Keep a good item, leave a bad one
+
+- Cheapest finished item no longer says to start on a new base right after a hit. Lines set to Keep used to rule out ever starting over later, which made the item in hand look far too dear.
+- An item with a line it can lose is also planned by working around that line, so part-made items are not given up too early.
+- Safest step compares cost between steps that risk the same, and puts one-try Forgemarks last.
+- Safest step and Cheapest step suggest a new base when finishing this item is likely to cost more. This needs a normal base price. Without one, the page asks for it when the next step looks too dear.
+- When every line is set to Keep, the page names the lines to set to Can lose.
+
 # Unreleased · Full routes and Forgemark advice
 
 - Full routes no longer give up early on ordinary items such as boots with movement speed and three resistances.

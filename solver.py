@@ -167,6 +167,7 @@ class Solver:
                               "Essence of the Breach", "Essence of the Abyss"}:
                     continue
                 self.forcers.append((e.name, price, mid))
+        self.leave_item = False  # Setting the item aside for a new base loses nothing on it.
         self._action_cache = {}
         self._slot_cache = {}
         self._states = {}
@@ -187,6 +188,9 @@ class Solver:
         self.converged = False
         self.search_stats = {}
         self.search_graph = {}
+
+    def _may_leave(self, s):
+        return self.leave_item or not s.protected
 
     def _on(self, method):
         return self._methods is None or method in self._methods
@@ -429,7 +433,7 @@ class Solver:
                 yield side, " + " + name, cost
 
     def _compute_actions(self, s, limit=None):
-        if s != FRESH and self.base_cost and not s.protected:
+        if s != FRESH and self.base_cost and self._may_leave(s):
             yield RESTART, self.base_cost, [(1., FRESH)]
         yield from self._essence_actions(s)
         if s.rarity == "Normal":
@@ -540,7 +544,7 @@ class Solver:
             if self.restricted and self.policy_mode == "restart" and s.junk:
                 # Retain the deterministic finish if one is actually legal.
                 options = ([(RESTART, self.base_cost, [(1., FRESH)])]
-                           if self.base_cost and not s.protected else [])
+                           if self.base_cost and self._may_leave(s) else [])
                 options.extend(self._finishers(s))
                 if self.allowed is not None:
                     labels = {a[0] for a in self.actions(s)}
