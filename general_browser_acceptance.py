@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
 
-from browser_acceptance import Quiet
+from browser_acceptance import Quiet, fixed_market
 from test_scenario import SIX, SIX_GOALS
 from wsgi import app
 
@@ -35,6 +35,12 @@ def check(browser, origin, width, library):
     def submit(form):
         loc(f"#{form} button[type=submit]").click()
 
+    def start():
+        """Start crafting, then open the comparison that names each route."""
+        loc("[type=submit][form=options]").click()
+        expect(loc("#step-info")).to_contain_text("This step costs")
+        loc("[data-to='3']").click()
+
     def navigation():
         for path in ("/", "/equipment", "/guides", "/methods", "/lab"):
             expect(loc(f'#site-nav a[href="{path}"]')).to_have_count(1)
@@ -43,23 +49,21 @@ def check(browser, origin, width, library):
     loc("#raw").wait_for()
     navigation()
     screen("general-home")
-    loc('[data-mode="build"]').click()
     expect(loc("#base")).to_have_value("")
-    expect(loc("#family")).to_have_value("")
-    expect(loc("#pool")).to_have_value("")
+    expect(loc('#menu [aria-expanded="true"]')).to_have_count(0)
 
     # A visitor can start a non-bow craft through the public equipment picker.
     chosen = templates["boots_str"]
-    loc("#family").select_option("armour")
-    loc("#pool").select_option("boots_str")
-    loc("#base").fill(chosen["base_name"])
     loc("#level").fill("82")
-    submit("start")
-    expect(loc(".item")).to_contain_text(chosen["base_name"])
+    loc('#menu [data-level="family"][data-id="armour"]').click()
+    loc('#menu [data-level="group"]').filter(has_text="Boots").click()
+    loc('#menu [data-level="kind"][data-id="boots_str"]').click()
+    screen("base-menu")
+    loc(f'#menu [data-action="base"][data-name="{chosen["base_name"]}"]').click()
+    expect(loc(".item").first).to_contain_text(chosen["base_name"])
     loc('[data-action="template-goal"]').click()
     expect(loc("[data-goal]")).to_have_count(3)
-    submit("goal")
-    submit("options")
+    start()
     expect(loc("#stage")).to_contain_text("Start a new " + chosen["base_name"])
     screen("armour-plan")
 
@@ -68,10 +72,9 @@ def check(browser, origin, width, library):
     for token in tokens:
         template = templates[token]
         page.goto(origin + "/?template=" + template["id"])
-        expect(loc(".item")).to_contain_text(template["base_name"])
+        expect(loc(".item").first).to_contain_text(template["base_name"])
         expect(loc("[data-goal]")).to_have_count(3)
-        submit("goal")
-        submit("options")
+        start()
         expect(loc("#stage")).to_contain_text("Start a new " + template["base_name"])
         assert not loc("#error").inner_text().strip()
 
@@ -119,10 +122,9 @@ def check(browser, origin, width, library):
     expect(loc("#modifier-table")).to_contain_text("Reference only")
     assert loc("[data-add-goal]").count() == 0
     page.goto(origin + handoff)
-    expect(loc(".item")).to_contain_text("Topaz Ring")
+    expect(loc(".item").first).to_contain_text("Topaz Ring")
     expect(loc("[data-goal]")).to_have_count(1)
-    submit("goal")
-    submit("options")
+    start()
     expect(loc("#stage")).to_contain_text("Start a new Topaz Ring")
 
     page.goto(origin + "/guides")
@@ -210,7 +212,7 @@ if __name__ == "__main__":
     server = make_server("127.0.0.1", 0, app, threaded=True, request_handler=Quiet)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        with sync_playwright() as pw:
+        with fixed_market(), sync_playwright() as pw:
             browser = pw.chromium.launch(channel=os.getenv("CRAFTPATH_BROWSER") or None, headless=True)
             for width in (1440, 768, 390):
                 check(browser, f"http://127.0.0.1:{server.server_port}", width, library)

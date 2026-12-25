@@ -1,3 +1,12 @@
+# Unreleased · New planner pages
+
+- Setup is one page: your item on the left, up to 3 prefixes and 3 suffixes in the middle, the finished item on the right. Bases are picked from nested menus.
+- Start crafting opens the step page: your item, what to do and where to paste the result, then the updated item with Continue, Go back and Bricked. A pasted result is recorded only after one of those is pressed.
+- Bricked keeps the spending total and offers a new base with the same goals, or the same item with new goals.
+- Bench steps name the bench and change the look of the page. Well of Souls steps are still not planned.
+- Compare keeps the earlier list of options. Budget is now optional and amounts start in Exalted Orbs.
+- Item and currency pictures from the game, belonging to Grinding Gear Games. See [how to swap or remove them](static/game/README.md).
+
 # Unreleased · Step back, other routes and saved crafts
 
 - Step back and Step forward move between recorded results. Item, goals, protection and spending return to that point. Nothing is undone in the game.
