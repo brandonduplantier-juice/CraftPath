@@ -81,17 +81,21 @@ def methods(cls):
     return [*ORB, *EXTRAS, *marks(cls), *omens, WHITTLING, *bones(cls), *NECROMANCY, *lord_omens(cls), *essences]
 
 
+def _fits(state, rows, side=None):
+    """The rows this item has the level, the open side and no matching group for."""
+    groups = state.filled_groups()
+    free = {"Prefix": state.open_pre(), "Suffix": state.open_suf()}
+    return [m for m in rows if m["level"] <= state.item_level
+            and m["group"] not in groups and free[m["affix_type"]] > 0
+            and (not side or m["affix_type"] == side)]
+
+
 def additions(state, floor=0, side=None):
     """All legal ordinary rolls, including tiers that miss a goal."""
     if not state.editable() or state.item_level < floor:
         return ()
-    groups = state.filled_groups()
-    free = {"Prefix": state.open_pre(), "Suffix": state.open_suf()}
     excluded = genesis_only(state.base_token)
-    candidates = [m for m in pool(state.base_token).values() if m["level"] <= state.item_level
-                  and m["mod_id"] not in excluded
-                  and m["group"] not in groups and free[m["affix_type"]] > 0
-                  and (not side or m["affix_type"] == side)]
+    candidates = [m for m in _fits(state, pool(state.base_token).values(), side) if m["mod_id"] not in excluded]
     highest = {}
     for row in candidates:
         highest[row["group"]] = max(row["level"], highest.get(row["group"], 0))
@@ -237,11 +241,8 @@ def candidates(item: ItemState):
 
 def _revealable(item, floor, side=None, lord=None):
     """Everything the Well of Souls could offer: that side's ordinary rolls and the lords' own stats."""
-    groups = item.filled_groups()
-    free = {"Prefix": item.open_pre(), "Suffix": item.open_suf()}
-    special = tuple(m for m in well_goals(item.base_token).values()
-                    if m["level"] <= item.item_level and m["group"] not in groups and free[m["affix_type"]] > 0
-                    and (not side or m["affix_type"] == side) and (not lord or m["lord"] == lord))
+    special = tuple(m for m in _fits(item, well_goals(item.base_token).values(), side)
+                    if not lord or m["lord"] == lord)
     return special if lord else special + additions(item, floor, side)
 
 
