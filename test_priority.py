@@ -225,6 +225,12 @@ class PerfectEssences(unittest.TestCase):
                     self.assertIsNone(risky["restart"])
                     self.assertIn(self.battle, risky["summary"])
                     self.assertIn(ALLOW_RISK, risky["summary"])
+                    # With unwanted lines on Keep too, free those before risking everything.
+                    held = plan(priority, {self.battle: 33}, text=self.bow + junk, base_price=1, budget=10**6, goals=self.goals)
+                    self.assertIsNone(held["restart"])
+                    self.assertIn("+22 to Dexterity", held["summary"])
+                    self.assertIn("Can lose", held["summary"])
+                    self.assertNotIn(ALLOW_RISK, held["summary"])
 
     def finish_with(self, priority, lines, keep, goals=()):
         prices = {self.battle: 33, "Omen of Sinistral Crystallisation": 80, "Omen of Sinistral Exaltation": 5,

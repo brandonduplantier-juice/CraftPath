@@ -632,6 +632,13 @@ def plan_item(body):
     sure = min((s for s in existing if len(lacking) == 1 and s["forced"] and s["cost"] is not None and not met & set(s["risks"])),
                key=lambda s: s["cost"], default=None)
 
+    unmet = missing(goals, state) if current else {}
+    kept = [a.line for a in state.affixes if a.mod_id in protected and not a.fractured
+            and (a.group not in goals or a.group in unmet)] if current else []
+
+    spare = ("Nothing useful can be done while these lines are set to Keep: " + "; ".join(kept)
+             + ". Set the ones you do not need to Can lose, then plan again.")
+
     def risky():
         """Steps that open up when a stat set to Keep may be lost."""
         return actions(state, "modify", goals, dict(body, risk=True), protected, rates, remaining, set(), weights)
@@ -643,6 +650,8 @@ def plan_item(body):
 
     def held(path):
         """What to say when the only way on could remove a stat set to Keep, or nothing."""
+        if kept and not existing and path["status"] == "limited":
+            return spare  # Freeing the lines nobody asked for is safer than risking all of them.
         options = risky() if current and not existing and path["status"] == "limited" and body.get("risk") is not True else []
         return (f"Keep this item for now. The next step, {options[0]['currency']}, can remove a stat you set to Keep. "
                 f"To see it, {ALLOW_RISK}.") if options else ""
@@ -728,9 +737,6 @@ def plan_item(body):
             if route:
                 # Its own steps are for the item being given up.
                 route.update(start="scratch", steps=[], total=None, direct=None, risks_protected=False, best=None, base_included=False, compared=[])
-    unmet = missing(goals, state) if current else {}
-    kept = [a.line for a in state.affixes if a.mod_id in protected and not a.fractured
-            and (a.group not in goals or a.group in unmet)] if current else []
     steps.extend(existing)
     suffixes = [a.line for a in state.affixes if a.affix_type == "Suffix" and not a.fractured] if current else []
     modify = "Paste the item you own." if not current else "Recheck every roll after one action."
@@ -786,8 +792,7 @@ def plan_item(body):
     elif done:
         summary = "Required goals met. Stop before risking a useful item."
     elif current and not existing and kept:
-        summary = ("Nothing useful can be done while these lines are set to Keep: " + "; ".join(kept)
-                   + ". Set the ones you do not need to Can lose, then plan again.")
+        summary = spare
     elif current and not existing:
         summary = "Keep the current item while you compare replacements."
     elif finished is not None and finished <= remaining:
