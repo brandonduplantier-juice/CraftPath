@@ -871,7 +871,7 @@ def keyboard(t):
         raise AssertionError("Tab did not reach " + target)
 
     tab("[data-key=quiver]", "Enter")
-    t.l("#goal").wait_for()
+    t.l("#targets").wait_for()
     tab('.slot:has([data-goal="5"]) .slot-head', "Enter")
     tab('[data-goal="5"]', "ArrowUp")
     expect(t.l('[data-goal="5"]')).to_have_value("preferred")
