@@ -3,16 +3,28 @@ import json
 import os
 from pathlib import Path
 import threading
+from unittest.mock import patch
 
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server, WSGIRequestHandler
 from examples import QUIVER, PARTIAL
+import prices
 from wsgi import app
 
 
 class Quiet(WSGIRequestHandler):
     def log(self, *args, **kwargs):
         pass
+
+
+def fixed_market():
+    """The page loads prices by itself, so live rates would change which step is suggested."""
+    feed = {"core": {"primary": "exalted", "rates": {}, "items": [
+                {"id": "exalted", "name": "Exalted Orb"}, {"id": "divine", "name": "Divine Orb"},
+                {"id": "chaos", "name": "Chaos Orb"}, {"id": "trans", "name": "Orb of Transmutation"}]},
+            "lines": [{"id": "divine", "primaryValue": 100}, {"id": "chaos", "primaryValue": 2},
+                      {"id": "trans", "primaryValue": .5}]}
+    return patch.object(prices, "market", prices.Market(fetch=lambda *_: feed))
 
 
 def routes(page, submit, screen):
@@ -247,7 +259,7 @@ if __name__ == "__main__":
     server = make_server("127.0.0.1", 0, app, threaded=True, request_handler=Quiet)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        with sync_playwright() as pw:
+        with fixed_market(), sync_playwright() as pw:
             browser = pw.chromium.launch(channel=os.getenv("CRAFTPATH_BROWSER") or None, headless=True)
             for width in (1440, 390, 768):
                 check(browser, f"http://127.0.0.1:{server.server_port}", width)

@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
 
-from browser_acceptance import Quiet
+from browser_acceptance import Quiet, fixed_market
 from test_scenario import SIX, SIX_GOALS
 from wsgi import app
 
@@ -212,7 +212,7 @@ if __name__ == "__main__":
     server = make_server("127.0.0.1", 0, app, threaded=True, request_handler=Quiet)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        with sync_playwright() as pw:
+        with fixed_market(), sync_playwright() as pw:
             browser = pw.chromium.launch(channel=os.getenv("CRAFTPATH_BROWSER") or None, headless=True)
             for width in (1440, 768, 390):
                 check(browser, f"http://127.0.0.1:{server.server_port}", width, library)
