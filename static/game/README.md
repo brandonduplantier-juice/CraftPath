@@ -6,6 +6,6 @@ affiliated with or endorsed by Grinding Gear Games, and must stay non-commercial
 
 `art.json` maps every item and material name to one picture. It is the only place the site looks.
 
-- **Take them all down:** delete the `.webp` files and set `art.json` to `{}`. The planner then shows its own drawn icons.
+- **Take them all down:** delete the `.webp` files and set `art.json` to `{}`. The site then shows its own drawn icons.
 - **Swap one:** point its name in `art.json` at another `.webp` file in this folder.
 - **Add new ones after a data update:** run `python build_game_art.py`.

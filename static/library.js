@@ -1,4 +1,5 @@
-import {escapeHtml as esc, families, familyFor, equipmentIcon, tradeUrl, libraryNav, sourceLinks, referenceText, tierFloorAllows} from './ui-common.js';
+import {escapeHtml as esc, families, tradeUrl, libraryNav, sourceLinks, referenceText, tierFloorAllows,
+  picture, hasPicture, loadPictures, className, kindName, menuRow, familyPictures} from './ui-common.js';
 
 const $ = selector => document.querySelector(selector);
 const view = $('#library-view');
@@ -7,7 +8,7 @@ const page = location.pathname.startsWith('/guides') ? 'guides' : location.pathn
 let data, config = {}, poolData = null, generation = 0, referenceData = null;
 const state = {family:params.get('family') || '',pool:params.get('pool') || '',base:params.get('base') || '',
   level:Math.max(1,Math.min(100,Number(params.get('level')) || 82)),tab:params.get('tab') === 'desecrated' ? 'desecrated' : 'ordinary',
-  search:'',side:'',method:'',showLocked:false,goals:[],collection:'current',classId:'',slot:'',budget:'',
+  menu:{},search:'',side:'',method:'',showLocked:false,goals:[],collection:'current',classId:'',slot:'',budget:'',
   methodFamily:'',methodStatus:'',reference:params.get('reference') || '',limit:80};
 const option = (value,label,current) => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(label)}</option>`;
 const check = value => value ? ' checked' : '';
@@ -37,41 +38,77 @@ function contextLinks() {
   return `<div class="context-links"><a href="/methods">Methods and materials</a><a id="base-lab" href="/lab?base=${encodeURIComponent(state.base)}&pool=${encodeURIComponent(state.pool)}&level=${state.level}">Model a craft</a><a href="/guides?family=${encodeURIComponent(state.family)}">Find equipment goal templates</a></div>`;
 }
 function intro(title,description) {
-  return `<div class="page-intro"><div class="eyebrow">CraftPath library</div><h1>${title}</h1><p>${description}</p></div>`;
+  return `<div class="page-intro"><h1>${title}</h1><p>${description}</p></div>`;
 }
-function familyCards() {
-  return `<div class="family-grid">${data.equipment.map(f => `<button type="button" class="family-card" data-family="${esc(f.id)}" aria-pressed="${state.family === f.id}">${equipmentIcon(f.id)}<span><strong>${esc(f.label)}</strong><small>${f.classes.length} equipment pools</small></span></button>`).join('')}</div>`;
+// The same nested menu as the planner. It also lists bases that cannot be planned yet.
+const groupOf = c => className(c.class_name);
+const note = availability => availability === 'available' ? '' : ' · ' + titleCase(availability);
+function menuView() {
+  const {family,group} = state.menu;
+  return data.equipment.map(f => {
+    const open = family === f.id;
+    const groups = open ? [...new Set(f.classes.map(groupOf))].sort() : [];
+    return menuRow(1,'family',f.id,f.label,open,picture(familyPictures[f.id],f.id)) + groups.map(g => {
+      const kinds = f.classes.filter(c => groupOf(c) === g);
+      return menuRow(2,'group',g,g + (kinds.length === 1 ? note(kinds[0].availability) : ''),group === g,'') + (group !== g ? '' : kinds.length === 1 ? baseRows(kinds[0]) :
+        kinds.map(c => menuRow(3,'kind',c.token,kindName(c.token) + note(c.availability),state.menu.kind === c.token,'') + (state.menu.kind === c.token ? baseRows(c) : '')).join(''));
+    }).join('');
+  }).join('');
+}
+function baseRows(kind) {
+  return `<div class="base-list">${kind.bases.map(b => `<button type="button" class="menu-row base" data-base="${esc(b.name)}"${b.name === state.base && kind.token === state.pool ? ' aria-current="true"' : ''}>${picture(b.name,kind.token)}<span>${esc(b.name)}<small>${esc([b.implicit,b.craftable ? '' : titleCase(b.availability)].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</div>`;
+}
+function sidebar() {
+  return `<section class="panel" id="equipment-menu"><div class="body stack"><h2>Choose equipment</h2>
+      <label>Item level<input id="equipment-level" type="number" min="1" max="100" value="${state.level}"></label></div>
+      ${menuView()}</section>
+    ${selectedClass() ? '<a class="jump" href="#equipment-detail">See its modifiers ↓</a>' + contextLinks() : '<div class="context-links"><a href="/guides">Start with an equipment goal template →</a></div>'}`;
+}
+function baseCard() {
+  const base = selectedBase();
+  return base ? `<section class="panel body base-card">${picture(base.name,state.pool)}
+    <div><h2>${esc(base.name)}</h2><p>${esc(base.implicit || 'No built-in modifier')}</p>
+      <p class="library-note">A Rare one holds ${3 + base.prefix_delta} prefixes and ${3 + base.suffix_delta} suffixes${base.transformed ? ' · Transformed base' : ''}</p></div>
+    <div class="stack">${base.craftable ? `<a id="plan-base" href="${esc(plannerLink(base.name))}" class="primary-link">Plan this base →</a>` : `<p class="risk">${titleCase(base.availability)}. This base can't be planned yet.</p>`}
+      <a id="base-trade" href="${esc(tradeUrl(data.league,base.name,state.level,'normal'))}" target="_blank" rel="noopener">Find this normal base on trade ↗</a></div></section>` : '';
+}
+// Opening a menu row must not lose the visitor's place in the list or on the keyboard.
+function renderSidebar() {
+  const box = $('.library-sidebar'), row = document.activeElement?.closest?.('.menu-row');
+  const same = row && (row.dataset.base ? `[data-base="${CSS.escape(row.dataset.base)}"]` : `[data-level="${row.dataset.level}"][data-id="${CSS.escape(row.dataset.id)}"]`);
+  const top = $('.base-list')?.scrollTop || 0;
+  box.innerHTML = sidebar();
+  if (same) $('.library-sidebar ' + same)?.focus({preventScroll:true});
+  if (row?.dataset.base && $('.base-list')) $('.base-list').scrollTop = top;
 }
 function equipment() {
-  const current = selectedClass(), base = selectedBase();
-  const classes = allClasses().filter(c => !state.family || c.family === state.family);
-  view.innerHTML = intro('Equipment & modifiers','Explore every equipment family, inspect ordinary and desecrated modifiers, and turn compatible goals into a craft.') + familyCards() + `
-    <div class="catalogue-layout">
-      <aside class="panel body stack library-sidebar">
-        <h2>Choose equipment</h2>
-        <label>Equipment family<select id="family">${option('','All families',state.family)}${data.equipment.map(f => option(f.id,f.label,state.family)).join('')}</select></label>
-        <label>Item class<select id="equipment-class">${option('','Choose an item class',state.pool)}${classes.map(c => option(c.token,c.label + (c.availability === 'available' ? '' : ' · ' + titleCase(c.availability)),state.pool)).join('')}</select></label>
-        <label>Exact base<select id="equipment-base"${current ? '' : ' disabled'}>${option('','Choose a base',state.base)}${(current?.bases || []).map(b => option(b.name,b.name + (b.craftable ? '' : ' · ' + titleCase(b.availability)),state.base)).join('')}</select></label>
-        <label>Item level<input id="equipment-level" type="number" min="1" max="100" value="${state.level}"></label>
-        <p class="library-note">Unavailable and ambiguous bases remain visible for reference. Planning requires a resolved, supported base.</p>
-        ${current ? `<p class="library-count">${current.ordinary_count} ordinary · ${current.desecrated_count} desecrated entries</p>` : ''}
-        ${base ? `<div>${equipmentIcon(current.token)}<h3>${esc(base.name)}</h3><p>${esc(base.implicit || 'No intrinsic modifier')}</p>
-          <p class="library-note">Rare capacity: ${3 + base.prefix_delta} prefixes / ${3 + base.suffix_delta} suffixes${base.transformed ? ' · Transformed base' : ''}</p>
-          ${base.craftable ? `<a id="plan-base" href="${esc(plannerLink(base.name))}" class="primary-link">Plan this base →</a>` : `<p class="risk">${titleCase(base.availability)}. Inspect the base details before crafting.</p>`}
-          <a id="base-trade" href="${esc(tradeUrl(data.league,base.name,state.level,'normal'))}" target="_blank" rel="noopener">Find this normal base on trade ↗</a></div>` : ''}
-        ${current ? contextLinks() : '<a href="/guides">Start with an equipment goal template →</a>'}
-      </aside>
-      <section class="stack">
-        ${current ? `<div class="panel body stack"><h2>${esc(current.label)} modifier pools</h2>
-          <div class="library-tabs" role="group" aria-label="Modifier pool"><button data-tab="ordinary" aria-pressed="${state.tab === 'ordinary'}">Ordinary modifiers</button><button data-tab="desecrated" aria-pressed="${state.tab === 'desecrated'}">Desecrated modifiers</button></div>
-          <div class="library-controls"><label>Search modifiers<input id="modifier-search" type="search" placeholder="Life, resistance, minions, damage…" value="${esc(state.search)}"></label><label>Side<select id="modifier-side">${option('','Both sides',state.side)}${option('Prefix','Prefixes',state.side)}${option('Suffix','Suffixes',state.side)}</select></label></div>
-          ${state.tab === 'ordinary' ? `<label>Method compatibility<select id="modifier-method">${option('','All ordinary methods',state.method)}${option('essence','Supported Essence targets',state.method)}${option('greater','Greater Exalted tier floor',state.method)}${option('perfect','Perfect Exalted tier floor',state.method)}</select></label>` : '<p class="library-note">Eligibility reference. Reveal probabilities and execution outcomes are not established; these rows are not ordinary planner targets.</p>'}
-          <label class="guard"><input id="show-locked" type="checkbox"${check(state.showLocked)}>Include modifiers above this item level</label>
-          <div id="selected-goals"></div><div id="modifier-count" role="status" class="library-count"></div></div>
-          <div id="modifier-table"><p class="loading" role="status">Loading modifiers…</p></div>` : `<div class="panel body stack"><h2>Browse equipment without an existing item</h2><p>Choose a family and item class to see the current modifier catalogue. Select an exact base to carry its implicits, slot limits and item level into the planner.</p><p><a href="/">Paste an item you already own →</a></p></div>`}
-      </section>
-    </div>`;
+  const current = selectedClass();
+  if (!$('.library-sidebar')) view.innerHTML = intro('Equipment & modifiers','Pick any item type to see every stat it can roll, then send the ones you want to the planner.') +
+    '<div class="catalogue-layout"><aside class="stack library-sidebar"></aside><section class="stack" id="equipment-detail"></section></div>';
+  renderSidebar();
+  $('#equipment-detail').innerHTML = current ? baseCard() + `<div class="panel body stack"><h2>${esc(current.label)} modifiers</h2>
+      <p class="library-count">${current.ordinary_count} ordinary · ${current.desecrated_count} desecrated entries</p>
+      <div class="library-tabs" role="group" aria-label="Modifier pool"><button data-tab="ordinary" aria-pressed="${state.tab === 'ordinary'}">Ordinary modifiers</button><button data-tab="desecrated" aria-pressed="${state.tab === 'desecrated'}">Desecrated modifiers</button></div>
+      <div class="library-controls"><label>Search modifiers<input id="modifier-search" type="search" placeholder="Life, resistance, minions, damage…" value="${esc(state.search)}"></label><label>Side<select id="modifier-side">${option('','Both sides',state.side)}${option('Prefix','Prefixes',state.side)}${option('Suffix','Suffixes',state.side)}</select></label>
+      ${state.tab === 'ordinary' ? `<label>Method compatibility<select id="modifier-method">${option('','All ordinary methods',state.method)}${option('essence','Supported Essence targets',state.method)}${option('greater','Greater Exalted tier floor',state.method)}${option('perfect','Perfect Exalted tier floor',state.method)}</select></label>` : ''}</div>
+      ${state.tab === 'ordinary' ? '' : '<p class="library-note">Eligibility reference. Reveal probabilities and execution outcomes are not established; these rows are not ordinary planner targets.</p>'}
+      <label class="guard"><input id="show-locked" type="checkbox"${check(state.showLocked)}>Include modifiers above this item level</label>
+      <div id="selected-goals"></div><div id="modifier-count" role="status" class="library-count"></div></div>
+    <div id="modifier-table"><p class="loading" role="status">Loading modifiers…</p></div>` :
+    '<div class="waiting"><h2>No item type picked yet</h2><p>Open the menu and choose one. Pick an exact base to plan it.</p><p><a href="/">Paste an item you already own →</a></p></div>';
   if (current && poolData) renderModifiers();
+}
+function openMenu(level,id) {
+  const menu = state.menu, close = menu[level] === id;
+  if (level === 'family') state.menu = {family:close ? '' : id};
+  if (level === 'group') state.menu = {family:menu.family,group:close ? '' : id};
+  if (level === 'kind') menu.kind = close ? '' : id;
+  // A type with one kind has no third level, so opening it already names the pool.
+  const kinds = data.equipment.find(f => f.id === menu.family)?.classes.filter(c => groupOf(c) === id) || [];
+  const pool = close ? '' : level === 'kind' ? id : level === 'group' && kinds.length === 1 ? kinds[0].token : '';
+  if (!pool || pool === state.pool) return renderSidebar();
+  state.pool = pool; state.base = ''; state.family = menu.family; state.goals = []; state.limit = 80;
+  loadPool();
 }
 async function loadPool() {
   const ticket = ++generation;
@@ -135,7 +172,7 @@ function renderGuides() {
   const rows = source.filter(r => terms.every(t => JSON.stringify(r).toLowerCase().includes(t)) &&
     (historical ? (!state.classId || r.class_id === state.classId || (state.classId !== 'shared' && r.class_id === 'shared')) && (!state.slot || r.slot === state.slot) && (!state.budget || r.budget === state.budget) : !state.family || r.family === state.family));
   $('#guide-count').textContent = rows.length + (historical ? ' historical recipes' : ' current goal templates');
-  $('#guide-results').innerHTML = rows.length ? rows.map(r => historical ? `<article class="panel body stack guide-card"><span class="tag historical">Historical · ${esc(r.patch)}</span><h2>${esc(r.title)}</h2><p>${referenceText(r.base)}</p><p class="library-note">Item level: ${esc(r.ilvl || 'See recipe')}</p><details><summary>Read original recipe</summary><ol class="recipe-steps">${r.steps.map(step => `<li>${referenceText(step)}</li>`).join('')}</ol>${r.est_cost ? `<p><strong>Historical estimate:</strong> ${esc(r.est_cost)}. Not a current quote.</p>` : ''}${r.flag ? `<p class="warning">${referenceText(r.flag)}</p>` : ''}<p class="library-note">Original source: ${referenceText(r.source || 'Unspecified')}</p></details>${r.review_notes?.length ? `<details><summary>What needs rechecking now</summary>${list(r.review_notes)}</details>` : ''}<a href="/equipment">Check current bases and modifiers →</a></article>` : `<article class="panel body stack guide-card"><div class="bar">${equipmentIcon(r.token)}<span class="tag current">Current goal template</span></div><h2>${esc(r.title)}</h2><p>${esc(r.description)}</p><p class="library-note">${esc(r.base_name)} · item level ${r.item_level}</p>${list((r.goal_details || []).map(g => (Array.isArray(g.text) ? g.text.join(' / ') : g.text) + ' · ' + g.side + ' · T' + g.tier))}<div class="bar"><a href="/?template=${encodeURIComponent(r.id)}">Use these goals →</a><a href="/equipment?pool=${encodeURIComponent(r.token)}&base=${encodeURIComponent(r.base_name)}&level=${r.item_level}">Inspect modifiers</a></div><details><summary>Data source</summary><p class="library-note">${esc(r.patch)}</p>${sourceLinks(r.sources)}</details></article>`).join('') : '<div class="library-empty">No matching guides. Try another class, slot, family or search.</div>';
+  $('#guide-results').innerHTML = rows.length ? rows.map(r => historical ? `<article class="panel body stack guide-card"><span class="tag historical">Historical · ${esc(r.patch)}</span><h2>${esc(r.title)}</h2><p>${referenceText(r.base)}</p><p class="library-note">Item level: ${esc(r.ilvl || 'See recipe')}</p><details><summary>Read original recipe</summary><ol class="recipe-steps">${r.steps.map(step => `<li>${referenceText(step)}</li>`).join('')}</ol>${r.est_cost ? `<p><strong>Historical estimate:</strong> ${esc(r.est_cost)}. Not a current quote.</p>` : ''}${r.flag ? `<p class="warning">${referenceText(r.flag)}</p>` : ''}<p class="library-note">Original source: ${referenceText(r.source || 'Unspecified')}</p></details>${r.review_notes?.length ? `<details><summary>What needs rechecking now</summary>${list(r.review_notes)}</details>` : ''}<a href="/equipment">Check current bases and modifiers →</a></article>` : `<article class="panel body stack guide-card"><div class="card-head">${picture(r.base_name,r.token)}<div><h2>${esc(r.title)}</h2><p class="library-note">${esc(r.base_name)} · item level ${r.item_level}</p></div></div><p>${esc(r.description)}</p>${list((r.goal_details || []).map(g => (Array.isArray(g.text) ? g.text.join(' / ') : g.text) + ' · ' + g.side + ' · T' + g.tier))}<div class="bar"><a href="/?template=${encodeURIComponent(r.id)}">Use these goals →</a><a href="/equipment?pool=${encodeURIComponent(r.token)}&base=${encodeURIComponent(r.base_name)}&level=${r.item_level}">Inspect modifiers</a></div><details><summary>Data source</summary><p class="library-note">${esc(r.patch)}</p>${sourceLinks(r.sources)}</details></article>`).join('') : '<div class="library-empty">No matching guides. Try another class, slot, family or search.</div>';
 }
 
 function referenceValue(value) {
@@ -157,7 +194,7 @@ function renderMethods() {
   const terms = state.search.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = data.methods.filter(m => (!state.methodFamily || m.family === state.methodFamily) && (!state.methodStatus || m.status === state.methodStatus) && terms.every(t => [m.name,m.summary,...m.requirements,...m.limitations].join(' ').toLowerCase().includes(t)));
   $('#method-count').textContent = rows.length + ' matching methods';
-  $('#method-results').innerHTML = rows.length ? rows.map(m => `<article class="panel body stack guide-card"><div class="bar"><span class="tag ${m.status === 'executable' ? 'current' : ''}">${m.status === 'executable' ? 'Supported operation' : 'Reference only'}</span><span class="library-note">${esc(m.family)}</span></div><h2>${esc(m.name)}</h2><p>${esc(m.summary)}</p><details><summary>Requirements and limits</summary><h3>Requirements</h3>${list(m.requirements)}<h3>Limits</h3>${list(m.limitations)}<p class="library-note">${esc(m.patch)}</p>${sourceLinks(m.sources)}</details><a href="/">Check this method on an item →</a></article>`).join('') : '<div class="library-empty">No matching methods.</div>';
+  $('#method-results').innerHTML = rows.length ? rows.map(m => `<article class="panel body stack guide-card"><div class="card-head">${hasPicture(m.name) ? picture(m.name) : ''}<div><h2>${esc(m.name)}</h2><p class="library-note">${esc(m.family)} · <span class="tag ${m.status === 'executable' ? 'current' : ''}">${m.status === 'executable' ? 'The planner uses this' : 'Reference only'}</span></p></div></div><p>${esc(m.summary)}</p><details><summary>Requirements and limits</summary><h3>Requirements</h3>${list(m.requirements)}<h3>Limits</h3>${list(m.limitations)}<p class="library-note">${esc(m.patch)}</p>${sourceLinks(m.sources)}</details><a href="/">Check this method on an item →</a></article>`).join('') : '<div class="library-empty">No matching methods.</div>';
 }
 async function loadReference(id) {
   const meta = data.references.find(r => r.id === id);
@@ -185,13 +222,14 @@ function filterReference() {
   const terms = $('#reference-search').value.toLowerCase().split(/\s+/).filter(Boolean);
   const records = (referenceData.records || []).filter(r => terms.every(t => JSON.stringify(r).toLowerCase().includes(t)));
   $('#reference-count').textContent = records.length + ' records';
-  $('#reference-rows').innerHTML = records.slice(0,state.limit).map(r => `<details class="reference-record"><summary>${esc(r.name || r.label || r.id)}${r.class_name ? ' · '+esc(r.class_name) : ''}</summary>${r.description ? `<p>${esc(r.description)}</p>` : ''}${referenceValue(Object.fromEntries(Object.entries(r).filter(([k]) => !['name','label','description'].includes(k))))}</details>`).join('') + (records.length > state.limit ? '<p><button data-more-reference>Show more records</button></p>' : '');
+  $('#reference-rows').innerHTML = records.slice(0,state.limit).map(r => `<details class="reference-record"><summary>${hasPicture(r.name) ? picture(r.name) : ''}${esc(r.name || r.label || r.id)}${r.class_name ? ' · '+esc(r.class_name) : ''}</summary>${r.description ? `<p>${esc(r.description)}</p>` : ''}${referenceValue(Object.fromEntries(Object.entries(r).filter(([k]) => !['name','label','description'].includes(k))))}</details>`).join('') + (records.length > state.limit ? '<p><button data-more-reference>Show more records</button></p>' : '');
 }
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   $('#library-error').hidden = true;
-  if (button.dataset.family) { state.family = button.dataset.family; state.pool = state.base = ''; state.goals = []; poolData = null; ++generation; equipment(); }
+  if (button.dataset.action === 'menu') openMenu(button.dataset.level,button.dataset.id);
+  if (button.dataset.base) { state.base = button.dataset.base; state.goals = []; equipment(); }
   if (button.dataset.tab) { state.tab = button.dataset.tab; state.limit = 80; equipment(); }
   if (button.dataset.collection) { state.collection = button.dataset.collection; state.search = ''; guides(); }
   if (button.hasAttribute('data-retry-pool')) loadPool();
@@ -203,9 +241,6 @@ document.addEventListener('click', event => {
 });
 document.addEventListener('input', ({target:el}) => {
   switch (el.id) {
-    case 'family': state.family = el.value; state.pool = state.base = ''; state.goals = []; poolData = null; ++generation; equipment(); break;
-    case 'equipment-class': state.pool = el.value; state.base = ''; state.family = selectedClass()?.family || state.family; state.goals = []; state.limit = 80; loadPool(); break;
-    case 'equipment-base': state.base = el.value; state.goals = []; equipment(); break;
     case 'equipment-level':
       state.level = Math.max(1,Math.min(100,Number(el.value) || 1));
       state.goals = state.goals.filter(id => normalRows().find(m => m.id === id)?.level <= state.level);
@@ -230,11 +265,12 @@ document.addEventListener('input', ({target:el}) => {
   }
 });
 try {
-  [data,config] = await Promise.all([request('/api/library'),request('/api/config').catch(() => ({}))]);
+  [data,config] = await Promise.all([request('/api/library'),request('/api/config').catch(() => ({})),loadPictures()]);
   $('#site-nav').innerHTML = libraryNav('/' + page);
   $('#league').textContent = data.league;
-  $('#library-source').textContent = 'PoE2 ' + data.patch + ' · Data ' + data.revision + ' · Independent of Grinding Gear Games';
-  if (state.pool) state.family = selectedClass()?.family || '';
+  $('#library-source').textContent = 'PoE2 ' + data.patch + ' · Data ' + data.revision;
+  const linked = state.pool && selectedClass();
+  if (linked) { state.family = linked.family; state.menu = {family:linked.family,group:groupOf(linked),kind:linked.token}; }
   document.title = ({equipment:'Equipment & modifiers',guides:'Crafting guides',methods:'Methods & materials'}[page]) + ' · CraftPath';
   if (page === 'guides') { if (params.get('collection') === 'historical') state.collection = 'historical'; guides(); }
   else if (page === 'methods') { methods(); if (state.reference) await loadReference(state.reference); }

@@ -2,16 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0c0e">
   <title>Probability lab · CraftPath</title>
   <link rel="icon" href="/static/workspace.crest.svg">
-  <link rel="stylesheet" href="/static/workspace.css"><link rel="stylesheet" href="/static/library.css">
+  <link rel="stylesheet" href="/static/workspace.css"><link rel="stylesheet" href="/static/library.css"><link rel="stylesheet" href="/static/planner.css">
   <script src="/static/sandbox.js" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#lab-main">Skip to probability lab</a>
-<header><div class="wrap top"><a class="brand" href="/"><img src="/static/workspace.crest.svg" alt="" width="42" height="48">Craft<span>Path</span></a><div class="league" id="lab-league"></div></div><nav class="wrap site-nav" id="site-nav" aria-label="Main navigation"><a href="/">Planner</a><a href="/equipment">Equipment &amp; modifiers</a><a href="/guides">Guides</a><a href="/methods">Methods &amp; materials</a><a href="/lab" aria-current="page">Probability lab</a></nav></header>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="/" aria-label="CraftPath home">CraftPath</a>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <a href="/">Planner</a><a href="/equipment">Equipment &amp; modifiers</a><a href="/guides">Guides</a><a href="/methods">Methods &amp; materials</a><a href="/lab" aria-current="page">Probability lab</a>
+    </nav>
+  </div>
+</header>
 <main class="wrap" id="lab-main">
-  <div class="page-intro"><div class="eyebrow">Advanced crafting model</div><h1>Probability lab</h1><p>Compare conditional crafting paths from a new base or an item you own. Explore costs, branches and recovery under an explicit probability assumption.</p></div>
+  <div class="page-intro"><h1>Probability lab</h1><p>Compare conditional crafting paths from a new base or an item you own. Explore costs, branches and recovery under an explicit probability assumption.</p></div>
   <div class="split">
     <form class="panel body stack" id="lab">
       <h2>Starting item</h2>
@@ -40,6 +48,6 @@
     </aside>
   </div>
 </main>
-<footer><div class="wrap fine"><span>CraftPath for Path of Exile 2 · Independent of Grinding Gear Games</span><a href="/guides">Equipment goal templates</a></div></footer>
+<footer><div class="wrap fine"><span>CraftPath for Path of Exile 2 · <span id="lab-league"></span> · Not affiliated with Grinding Gear Games, who own the item pictures</span><a href="/guides">Equipment goal templates</a></div></footer>
 </body>
 </html>

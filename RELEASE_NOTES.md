@@ -1,3 +1,9 @@
+# Unreleased · One look on every page
+
+- Equipment, guides, methods and the lab share the planner's dark and gold look, header and footer.
+- Equipment is chosen from the planner's nested menu, with a picture of each base. This replaces the three dropdowns.
+- Guides, methods and material references show item pictures where one exists.
+
 # Unreleased · Fixes from the full build check
 
 - When a craft needs a Perfect Essence, the page now shows the step that sets it up, such as adding a line for the Essence to remove. Before, that step was named but missing.

@@ -1,6 +1,6 @@
 # Architecture and verification
 
-The Flask application in `app.py` serves the same Python decisions to the desktop launcher and public WSGI build. The active UI is `templates/workspace.html` plus `static/workspace.*`, with planner-only styling in `static/planner.css`. Pictures come from `static/game/art.json`, which `build_game_art.py` rebuilds; a missing picture falls back to a drawn icon. The opt-in probability lab at `/legacy` uses `templates/sandbox.html` and `static/sandbox.js`. The old forge template is historical.
+The Flask application in `app.py` serves the same Python decisions to the desktop launcher and public WSGI build. The active UI is `templates/workspace.html` plus `static/workspace.*`, with the look shared by every page in `static/planner.css`. Pictures and the nested equipment menu are in `static/ui-common.js`. Pictures come from `static/game/art.json`, which `build_game_art.py` rebuilds; a missing picture falls back to a drawn icon. The opt-in probability lab at `/legacy` uses `templates/sandbox.html` and `static/sandbox.js`. The old forge template is historical.
 
 ## Data flow
 
