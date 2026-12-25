@@ -527,7 +527,9 @@ def plan_item(body):
     scratch_steps = actions(fresh, "scratch", goals, body, set(), rates, remaining - (blank or 0), blocked, weights)
     route = None
     # Neither a full route nor a restart total can include a reveal without its odds.
-    hidden = [g["row"] for g in missing(goals, state or fresh).values() if g["status"] == "required" and "lord" in g["row"]]
+    # A base that cannot be planned yet, such as Absent Amulet, has no starting item to compare with.
+    start = state or fresh
+    hidden = [g["row"] for g in missing(goals, start).values() if g["status"] == "required" and "lord" in g["row"]] if start else []
     if body.get("priority") == "route" and remaining and not done and hidden:
         route = dict(status="unsupported", total=None, steps=[], direct=None, risks_protected=False, start="modify" if current else "scratch",
                      note=f"{' / '.join(hidden[0]['text'])} only comes from the {WELL}. Its odds are not published, so a full route "

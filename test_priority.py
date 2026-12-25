@@ -202,6 +202,12 @@ class WellOfSouls(unittest.TestCase):
         return plan(mode, self.prices, text=self.ring + lines,
                     goals=[dict(id=g, status="required") for g in (self.goal, *goals)], **kw)
 
+    def test_a_base_that_cannot_be_planned_still_gets_an_answer(self):
+        result = plan("cheapest", self.prices, text="", base_name="Absent Amulet", item_level=82,
+                      goals=[dict(id="IncreasedLife4", status="required")])
+        self.assertEqual(result["steps"], [])
+        self.assertTrue(result["warnings"])
+
     def test_names_the_matching_omen_and_the_place(self):
         step = modify(self.plan("+5 to Strength\n+5 to Dexterity"))[0]
         self.assertEqual(step["materials"], ["Omen of the Blackblooded", "Preserved Collarbone"])
