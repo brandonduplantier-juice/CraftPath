@@ -2,6 +2,7 @@
 
 - Full routes can use a Fracturing Orb to lock a line when that lowers the rough total. The step says how many lines would be a wrong lock.
 - Omen of Whittling is offered with Chaos Orbs. Only the lowest level line counts as at risk, or every tied line.
+- The lock search has a time limit. On a small server a hard item can run out of time, and the route is then shown without a lock.
 - After a Fracturing Orb, the result says which line was locked and whether it is one you want.
 
 # Unreleased · Perfect Essence stats
@@ -9,6 +10,14 @@
 - Stats that only a Perfect Essence can add, such as +2 to Level of all Attack Skills, can be chosen as goals.
 - Omens of Crystallisation are suggested when they keep your good lines safe from a Perfect Essence.
 - Perfect Essences now work on an item whose matching side is full. One line on that side is removed.
+
+# Unreleased · Keep a good item, leave a bad one
+
+- Cheapest finished item no longer says to start on a new base right after a hit. Lines set to Keep used to rule out ever starting over later, which made the item in hand look far too dear.
+- An item with a line it can lose is also planned by working around that line, so part-made items are not given up too early.
+- Safest step compares cost between steps that risk the same, and puts one-try Forgemarks last.
+- Safest step and Cheapest step suggest a new base when finishing this item is likely to cost more. This needs a normal base price. Without one, the page asks for it when the next step looks too dear.
+- When every line is set to Keep, the page names the lines to set to Can lose.
 
 # Unreleased · Full routes and Forgemark advice
 

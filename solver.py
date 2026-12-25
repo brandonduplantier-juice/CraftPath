@@ -168,6 +168,7 @@ class Solver:
                     continue
                 self.forcers.append((e.name, price, mid))
         self.lock_first = None  # The one state solve_lock found worth a Fracturing Orb.
+        self.leave_item = False  # Setting the item aside for a new base loses nothing on it.
         self._action_cache = {}
         self._slot_cache = {}
         self._states = {}
@@ -188,6 +189,9 @@ class Solver:
         self.converged = False
         self.search_stats = {}
         self.search_graph = {}
+
+    def _may_leave(self, s):
+        return self.leave_item or not s.protected
 
     def _on(self, method):
         return self._methods is None or method in self._methods
@@ -437,7 +441,7 @@ class Solver:
                 yield side, " + " + name, cost
 
     def _compute_actions(self, s, limit=None):
-        if s != FRESH and self.base_cost and not s.protected:
+        if s != FRESH and self.base_cost and self._may_leave(s):
             yield RESTART, self.base_cost, [(1., FRESH)]
         yield from self._essence_actions(s)
         if s.rarity == "Normal":
@@ -511,11 +515,13 @@ class Solver:
                 if all(junk(ns) <= limit for _, ns in a[2])]
 
     def solve(self, start: State, max_iter=200, tol=1e-10, time_budget=5.0,
-              *, max_states=512, max_transitions=60000, cancelled=None, progress=None):
+              *, max_states=512, max_transitions=60000, cancelled=None, progress=None, fresh_cost=None):
         """Return model costs and a stationary policy, or raise SearchLimit.
 
         Infinity means no policy in this search can reach the goal almost
         surely. Search and numerical failures are deliberately distinct.
+        A known ``fresh_cost`` stands in for everything after a restart, so
+        those states are not searched again.
         """
         self.converged = False
         self.search_stats = {"policy_mode": self.policy_mode, "states": 0, "transitions": 0}
@@ -550,7 +556,7 @@ class Solver:
             if self.restricted and self.policy_mode == "restart" and s.junk:
                 # Retain the deterministic finish if one is actually legal.
                 options = ([(RESTART, self.base_cost, [(1., FRESH)])]
-                           if self.base_cost and not s.protected else [])
+                           if self.base_cost and self._may_leave(s) else [])
                 options.extend(self._finishers(s))
                 if self.allowed is not None:
                     labels = {a[0] for a in self.actions(s)}
@@ -561,6 +567,10 @@ class Solver:
                 options = self.actions(s)
             for label, cost, outs in options:
                 check()
+                if label == RESTART and fresh_cost is not None:
+                    goals.add(RESTART)
+                    graph[s].append((label, cost + fresh_cost, [(1., RESTART)]))
+                    continue
                 transitions += len(outs)
                 self.search_stats.update(states=len(graph), transitions=transitions)
                 if transitions > max_transitions:
@@ -596,27 +606,36 @@ class Solver:
         return values, policy
 
 
-    def solve_lock(self, start, below, time_budget, **bounds):
+    def solve_lock(self, start, below, time_budget, known, plans, **bounds):
         """Values and policy when a Fracturing Orb is used on ``start`` now, if that costs less than ``below``.
 
         An item can be locked once, so each possible lock is its own smaller
-        search. Locking later is not searched. Returns None when it does not
-        pay, a lock could leave no way to finish, or time runs out.
+        search. Locking later is not searched. When time runs out on a wrong lock,
+        its cost is that of starting over, which is a real way to go on. ``known``
+        and ``plans`` are the answer without a lock. Returns
+        None when a lock does not pay or could leave no way to finish.
         """
         price = _price(self.prices.get("Fracturing Orb"))
         outcomes = self._fracture_outcomes(start)
-        if not price or not outcomes or price >= below:
+        # With every line protected nothing can remove one, so a lock adds nothing.
+        if not price or not outcomes or price >= below or start.present <= start.protected:
             return None
         deadline = monotonic() + time_budget
-        values, policy, total = {}, {}, price
-        for p, locked in outcomes:
+        values, policy, total = dict(known), dict(plans), price
+        fresh = known.get(FRESH, inf)
+        fresh = fresh if isfinite(fresh) else None
+        for p, locked in sorted(outcomes, key=lambda pair: not pair[1].fractured <= pair[1].secured):
             try:
-                found, plan = self.solve(locked, time_budget=max(0, deadline - monotonic()), **bounds)
+                found, plan = self.solve(locked, time_budget=max(0, deadline - monotonic()),
+                                         fresh_cost=fresh, **bounds)
             except SearchLimit:
-                return None
+                if locked.fractured <= locked.secured or fresh is None or not self.base_cost:
+                    return None
+                found, plan = {locked: self.base_cost + fresh}, {locked: RESTART}
             total += p * found.get(locked, inf)
             if total >= below:
                 return None
+            found.pop(RESTART, None)
             values.update(found)
             policy.update(plan)
         self.lock_first = start

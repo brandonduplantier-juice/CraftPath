@@ -20,6 +20,8 @@ Unknown IDs and contradictory selections are invalid. Protection prohibits any
 action that could remove a protected affix, not merely the unwanted branches
 of that action. Known crafted, fractured and desecrated existing origins remain
 in the state. New reveal generation is not enabled by recognizing an old line.
+With `leave_item: true` (the guided planner) a paid restart is still allowed from
+a protected item, because it sets the item aside and removes nothing from it.
 
 Prices are positive Exalted-unit scenario inputs. A supplied `prices` object is
 reproducible independently of worker market state. Otherwise the adapter uses

@@ -261,6 +261,7 @@ def solve_scenario(body, *, snapshot=None, search_seconds=2.0, weights=None):
                         item_class=owned.item_class, essences=essences, essence_prices=ess_rates,
                         enabled_methods=methods, base_name=owned.base_name, allowed=allowed,
                         policy_mode=mode, provenance=model["name"])
+        result.leave_item = body.get("leave_item") is True
         result.initial_lines = {a.mod_id: a.line for a in owned.affixes}
         return result
     solver = make("recovery")
@@ -269,7 +270,7 @@ def solve_scenario(body, *, snapshot=None, search_seconds=2.0, weights=None):
     categories = set(methods) if methods is not None else {"tiered", "omens", "essence"}
     relevant = {name for name, (_, floor) in ORB.items()
                 if not floor or "tiered" in categories} | {"Orb of Annulment"}
-    if not protected:
+    if not protected or body.get("leave_item") is True:
         relevant.add("White Base")
     if not solver.restricted:
         relevant.add("Orb of Alchemy")
@@ -318,7 +319,7 @@ def solve_scenario(body, *, snapshot=None, search_seconds=2.0, weights=None):
     total = values.get(start, inf)
     if body.get("fracturing") is True and scope != "restart_fallback":
         searched = solver.search_stats
-        locked = solver.solve_lock(start, total, search_seconds - (monotonic() - began),
+        locked = solver.solve_lock(start, total, search_seconds - (monotonic() - began), values, policy,
                                    max_states=2500, max_transitions=600000)
         solver.search_stats = searched
         if locked:

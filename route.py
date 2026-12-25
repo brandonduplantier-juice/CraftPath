@@ -10,7 +10,7 @@ from prices import EX, MAX_AMOUNT, TICK
 from scenario import solve_scenario
 
 RESTART = "Restart (fresh base)"
-SECONDS = 14
+SECONDS = 13
 
 
 def _names(action):
@@ -50,7 +50,7 @@ def solve(start, goals, rates, allowed, cap, base_price, seconds, weights):
     sides = {side: [g["row"]["mod_id"] for g in goals.values()
                     if g["status"] == "required" and g["row"]["affix_type"] == side] for side in ("Prefix", "Suffix")}
     try:
-        result = solve_scenario(dict(start, experimental=True, fracturing=True, prices=prices, essence_prices=essences,
+        result = solve_scenario(dict(start, experimental=True, leave_item=True, fracturing=True, prices=prices, essence_prices=essences,
                                      prefixes=sides["Prefix"], suffixes=sides["Suffix"],
                                      allowed=[*known, "White Base"]), search_seconds=seconds, weights=weights)
     except ValueError as exc:
@@ -75,36 +75,64 @@ NO_BASE = ("No price for a normal base was entered, so this route never starts o
            "That can make the total far too high. Enter a normal base price to compare starting over.")
 
 
+def _gives_up(row):
+    """True when the first action already abandons the item."""
+    return bool(row["steps"]) and not row["steps"][0]["materials"]
+
+
+def finish(owned, seconds, attempt):
+    """The cheapest way found to finish the item in hand.
+
+    The search never adds a second miss next to one that can be removed, so an
+    item with an expendable line looks worse than it is. Working around every
+    line that is already there is also allowed, and quick to search, so try it first.
+    """
+    if not owned["sacrificable"]:
+        return attempt(owned, seconds)
+    deadline = monotonic() + seconds
+    kept = attempt(dict(owned, protected=owned["protected"] + owned["sacrificable"], sacrificable=[]), seconds * .3)
+    row = attempt(owned, max(1, deadline - monotonic()))
+    if kept["total"] is not None and (row["total"] is None or kept["total"] < row["total"]):
+        return kept
+    return row
+
+
 def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished, weights=None):
     """Compare finishing the owned item, starting over and buying."""
     deadline = monotonic() + SECONDS
     routes = {}
+
+    def attempt(start, limit):
+        return solve(start, goals, rates, allowed, cap, base_price, limit, weights)
+
+    # A new item is the smaller search, so its answer is ready even when the
+    # item in hand turns out to be too much to search.
+    if not owned or base_price:
+        row = attempt(fresh, 5 if owned else 10)
+        if row["total"] is not None and base_price:
+            row["total"] = float((Decimal(str(row["total"])) + base_price).quantize(TICK))
+            row["direct"] = float((Decimal(str(row["direct"])) + base_price).quantize(TICK))
+        routes["scratch"] = row
     if owned:
-        seconds = 6 if base_price else 10
-        routes["modify"] = solve(owned, goals, rates, allowed, cap, base_price, seconds, weights)
+        seconds = 9
+        routes["modify"] = finish(owned, seconds, attempt)
         # A miss can fill a slot that only a random removal clears. If protection
-        # rules that out, show the route anyway and name what it could cost.
-        if routes["modify"]["status"] == "unreachable" and owned["protected"]:
+        # rules that out, or a new base then looks better at once, try without
+        # protection and name what that route could cost.
+        if (routes["modify"]["status"] == "unreachable" or _gives_up(routes["modify"])) and owned["protected"]:
             loose = dict(owned, protected=[], sacrificable=owned["protected"] + owned["sacrificable"])
-            row = solve(loose, goals, rates, allowed, cap, base_price, max(1, min(seconds, deadline - monotonic() - 3)), weights)
-            if row["total"] is not None:
+            left = deadline - monotonic()
+            row = attempt(loose, min(seconds, left)) if left > 1 else routes["modify"]
+            if row["total"] is not None and not _gives_up(row):
                 routes["modify"] = dict(row, risks_protected=True)
         # Abandoning the item at once is the same plan as starting over.
-        if routes["modify"]["steps"] and not routes["modify"]["steps"][0]["materials"]:
+        if _gives_up(routes["modify"]):
             del routes["modify"]
-    if not owned or base_price:
-        left = deadline - monotonic()
-        if left > 4:
-            row = solve(fresh, goals, rates, allowed, cap, base_price, min(10, left - 3), weights)
-            if row["total"] is not None and base_price:
-                row["total"] = float((Decimal(str(row["total"])) + base_price).quantize(TICK))
-                row["direct"] = float((Decimal(str(row["direct"])) + base_price).quantize(TICK))
-            routes["scratch"] = row
     totals = {key: Decimal(str(row["total"])) for key, row in routes.items() if row["total"] is not None}
     if finished is not None:
         totals["buy"] = finished
     best = min(totals, key=lambda key: (totals[key], key != "buy")) if totals else None
-    shown = best if best in routes else next(iter(routes), None)
+    shown = best if best in routes else "modify" if "modify" in routes else next(iter(routes), None)
     chosen = routes.get(shown) or dict(status="limited", total=None, steps=[], note="")
     if not base_price and chosen["steps"]:
         chosen = dict(chosen, note=(NO_BASE + " " + chosen["note"]).strip())
