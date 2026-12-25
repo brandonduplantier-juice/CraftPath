@@ -6,12 +6,12 @@ from functools import lru_cache
 from benches import VARRIC, apply_recipes, with_inputs
 from catalog import table, bases, genesis_only, goal_pool, well_goals
 from crafting_rules import (PATCH, ORB, EXTRAS, OMENS, WHITTLING, BONES, NECROMANCY, LORDS, UNSUPPORTED, FORGEMARK_MAX_ITEM_LEVEL, IRON, HIDE, GOLD,
-                            additions, candidates, marks, methods, utility)
+                            additions, bones, candidates, lord_omens, marks, methods, utility)
 from examples import QUIVER, BOW, PARTIAL, PRESETS
 from item_parser import import_item, limits, _norm
 from item_state import capacity, magic_restriction
 from odds import for_goals
-from route import find_route, finish, solve
+from route import ASSUMED_BASE, find_route, finish, solve
 from prices import LEAGUE, MAX_AMOUNT, amount, quotes
 
 
@@ -248,8 +248,12 @@ def _step(option, strategy, needed, materials, cost, experimental):
 
 
 def actions(state, strategy, goals, config, protected, rates, available, blocked, weights=None,
-            lock=False):
-    """Ranked next steps. A Fracturing Orb is only listed with ``lock``, when a full route opens with it."""
+            opening=None):
+    """Ranked next steps, or only the one using the ``opening`` materials.
+
+    A full route can open with a step that adds no wanted stat by itself, such as a lock
+    or a filler line for a Perfect Essence to remove. Those are only listed as an opening.
+    """
     if state is None or available <= 0:
         return []
     if state.rarity == "Normal" and (reason := magic_restriction(state.base_name)):
@@ -285,11 +289,14 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
     if cap <= 0:
         return []
     steps, shares = [], {}
+    # Bones and Perfect Essences only work on a Rare. With nothing else left to roll, just get it there.
+    promote = state.rarity != "Rare" and all("lord" in g["row"] or "essence" in g["row"] for g in desired.values())
     lords = {k: g for k, g in desired.items() if "lord" in g["row"]}
     taken = next((a for a in state.affixes if a.desecrated), None)
     if lords and taken:
         blocked.add(f"The item already has a revealed stat, {taken.line}. Remove it before using another bone.")
     # Fill the other slots first, but keep the last one on that side for the bone.
+    clear_first = bool(lords and taken)
     reveal_now = any((state.open_pre() if g["row"]["affix_type"] == "Prefix" else state.open_suf()) == 1
                      for g in lords.values()) and state.rarity == "Rare"
     met = {a.mod_id for a in state.affixes if a.group in goals and a.group not in need}
@@ -304,8 +311,13 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
             blocked.add(option.currency + " could change a protected modifier.")
             continue
         if locking:
-            if not lock:
+            if not opening:
                 continue  # permanent locks are not by themselves an improvement
+        elif opening:
+            pass  # The route already chose this step for what it makes possible.
+        elif promote and (option.currency == "Orb of Alchemy" or ORB.get(option.currency, ("",))[0] in ("Transmutation", "Regal")):
+            if option.omen:
+                continue
         elif option.currency == "Divine Orb":
             if not any(a.group in desired and a.mod_id in desired[a.group]["eligible"]
                        and desired[a.group].get("min_roll") is not None for a in option.at_risk):
@@ -320,6 +332,8 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
             continue
         reforge = option.currency in IRON + HIDE + GOLD
         materials = [option.omen, option.currency] if option.omen else [option.currency] * (option.repeat if reforge else 1)
+        if opening and materials != opening:
+            continue
         costs = [rates[name]["value"] for name in materials]
         # A partially priced bundle has a lower bound, never an affordable total.
         known = sum(Decimal(str(value)) for value in costs if value is not None)
@@ -333,6 +347,10 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
                     # A missed reforge cannot be tried again, so there is no cost per hit.
                     # Reveal odds are unknown, so neither has a bone.
                     estimate=None if reforge or option.currency in BONES else cost_to_hit(state, option, share, cost, rates))
+        step["sets_up"] = bool(step["pool"]) and not locking and not any(
+            r["group"] in desired and r["mod_id"] in desired[r["group"]]["eligible"] for r in option.rolls)
+        if step["sets_up"]:
+            step["certainty"] = "Prepares the item for a later step. It cannot add a stat you still need, so any result will do."
         step["reveals"] = any(r["group"] in lords and r["mod_id"] in lords[r["group"]]["eligible"] for r in option.rolls)
         shares[id(step)] = share or 0
         steps.append(step)
@@ -342,6 +360,13 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
         waits = not (reveal_now and s["materials"][-1] in BONES and s["reveals"])
         share = shares[id(s)]
         per_hit = s["estimate"] if s["estimate"] is not None else s["cost"] / Decimal(str(share)) if s["cost"] is not None and share else None
+        # A missed reveal blocks the next bone, and every line added first makes it harder to remove.
+        if clear_first and s["materials"][-1] == "Orb of Annulment" and taken.line in s["risks"]:
+            waits, per_hit = False, None if s["cost"] is None else s["cost"] * len(s["risks"])
+        elif clear_first:
+            waits = True
+        # A Perfect Essence removes a random line, so it goes after the stats that can miss.
+        waits = waits, len(required) > 1 and s["materials"][-1].startswith("Perfect Essence")
         if priority in ("cheapest", "route"):
             return (guarded, waits, s["estimate"] is None, not s["pool"], per_hit is None, per_hit or 0,
                     s["cost"] is None, len(s["risks"]), s["cost"] or 0, len(s["materials"]))
@@ -360,7 +385,7 @@ def advise(priority, existing, finished, unit):
     if not existing:
         return "Keep this item. No allowed step improves it, so compare a replacement."
     first = existing[0]
-    if priority == "safest":
+    if priority == "safest" and first["materials"][-1] != "Orb of Annulment" and not first["sets_up"]:
         if first["forced"] and not first["risks"]:
             return f"Use {first['currency']}. It always adds a stat you want and risks nothing on the item."
         if finished is not None:
@@ -368,10 +393,14 @@ def advise(priority, existing, finished, unit):
         if first["forced"]:
             return f"Use {first['currency']}. It always adds a stat you want, but one listed line is removed."
         return f"No step here is guaranteed. {first['currency']} is the lowest risk."
+    if first["sets_up"]:
+        return f"Use {first['currency']}. It prepares the item for the last stat, which can only be added at the end."
     if first["estimate"] is None and first["cost"] is not None and first["materials"][0] in IRON + HIDE + GOLD:
         return f"Use {first['currency']}. This item can only be reforged once, so there is no cost for repeat tries."
     if first["estimate"] is None and first["cost"] is not None and first["materials"][-1] in BONES:
         return f"Use {first['currency']}, then reveal the stat at the {WELL}. No odds are published, so its cost per hit is unknown."
+    if first["cost"] is not None and first["materials"][-1] == "Orb of Annulment":
+        return f"Use {first['currency']}. It makes room for a stat you still need."
     if first["estimate"] is None:
         return "Enter the missing prices. The cheapest step cannot be worked out yet."
     if finished is not None and finished <= first["estimate"]:
@@ -402,7 +431,7 @@ def restart_check(step, base_price, fresh, owned):
     ``fresh`` and ``owned`` solve full routes. A step that costs less than a quarter
     of a whole new item is not questioned, which keeps the slower owned search rare. The
     owned route may also start over, so it says so only when no further try on
-    this item pays. With no base price, only ask for one.
+    this item pays.
     """
     spend = step["estimate"] if step["estimate"] is not None else step["cost"]
     if spend is None:
@@ -410,16 +439,62 @@ def restart_check(step, base_price, fresh, owned):
     total = fresh()["total"]
     if total is None:
         return None, None
-    whole = Decimal(str(total)) + (base_price or 0)
-    if spend <= (whole / 4 if base_price else whole):
+    whole = Decimal(str(total)) + base_price
+    if spend <= whole / 4:
         return None, None
-    if not base_price:
-        return dict(total=total, step=float(spend), base_known=False), None
     first = next(iter(owned()["steps"]), None)
     # An item full of misses can be too much to search. Then compare the step alone.
     if not first["materials"] if first else spend > whole:
-        return dict(total=float(whole), step=float(spend), base_known=True), None
+        return dict(total=float(whole), step=float(spend)), None
     return None, first and first["materials"]
+
+
+def retry_cost(state, goals, config, rates, allowed, weights):
+    """Rough cost of getting ready for another reveal on an item that already holds a missed one.
+
+    Each Annulment removes one of the lines at risk at random. A wanted stat that goes
+    first has to be added back, so it counts that stat's next step again. Returns None when
+    no priced Annulment can reach the missed stat. Protection is checked by the caller.
+    """
+    missed = next(a for a in state.affixes if a.desecrated)
+    def redo(item):
+        steps = actions(item, "modify", goals, dict(config, risk=True, priority="cheapest"), set(), rates, MAX_AMOUNT, set(), weights)
+        count = sum(g["status"] == "required" for g in missing(goals, item).values())
+        return count * next((s["estimate"] for s in steps if s["estimate"] is not None), Decimal(0))
+    now, totals = redo(state) if goals else Decimal(0), []
+    for option in candidates(state):
+        names = [option.omen, option.currency] if option.omen else [option.currency]
+        if option.currency != "Orb of Annulment" or missed not in option.at_risk or not set(names) <= allowed \
+                or any(rates[n]["value"] is None for n in names):
+            continue
+        cost = sum(Decimal(str(rates[n]["value"])) for n in names)
+        lost = sum(max(Decimal(0), redo(state.without(a)) - now) for a in option.at_risk if a != missed) if goals else 0
+        totals.append(len(option.at_risk) * cost + lost + now)
+    return min(totals, default=None)
+
+
+def reveal_tries(token, item_class, level, goal, rates, allowed):
+    """Assumed tries to reveal a Well of Souls stat, and the price of one, or None.
+
+    No odds are published. This counts every kind of stat on offer as equally likely: one of
+    that lord's own with an Omen for the lord, otherwise three picks from the whole pool. It is
+    only used to judge whether a revealed stat is worth keeping, never shown as a chance.
+    """
+    own = {m["group"] for m in well_goals(token).values() if m["lord"] == goal["row"]["lord"] and m["level"] <= level}
+    every = {m["group"] for m in goal_pool(token).values() if m["level"] <= level}
+    names = [n for n in bones(item_class) if BONES[n][0] <= level and (BONES[n][1] is None or level <= BONES[n][1])]
+    omens = [n for n in lord_omens(item_class) if LORDS[n] == goal["row"]["lord"]]
+    ways = [(len(own), [b, o]) for b in names for o in omens] + [(max(1, len(every) / 3), [b]) for b in names]
+    priced = [(Decimal(str(tries)), sum(Decimal(str(rates[n]["value"])) for n in way)) for tries, way in ways
+              if all(n in allowed and rates[n]["value"] is not None for n in way)]
+    return min(priced, key=lambda row: row[0] * row[1], default=None)
+
+
+def rare_cost(rates, allowed):
+    """Cheapest priced way to turn a normal base into any Rare."""
+    ways = (["Orb of Alchemy"], ["Orb of Transmutation", "Regal Orb"])
+    return min((sum(Decimal(str(rates[n]["value"])) for n in way) for way in ways
+                if all(n in allowed and rates[n]["value"] is not None for n in way)), default=None)
 
 
 @lru_cache(maxsize=1)
@@ -530,6 +605,21 @@ def plan_item(body):
     # A base that cannot be planned yet, such as Absent Amulet, has no starting item to compare with.
     start = state or fresh
     hidden = [g["row"] for g in missing(goals, start).values() if g["status"] == "required" and "lord" in g["row"]] if start else []
+    # Every total that can start over needs a base price. Without one, count a base at 1 Exalted Orb and say so.
+    one_ex = rates["Exalted Orb"]["value"]
+    price = blank or (Decimal(str(one_ex)) if one_ex else None)
+    owned = dict(text=body["text"], protected=sorted(protected),
+                 sacrificable=sorted(present - protected)) if current else None
+
+    def lead(first, start, strategy):
+        """Put a route's own first step at the top, adding it if it has no use by itself."""
+        offered, held, left = ((existing, protected, remaining) if strategy == "modify" else
+                               (scratch_steps, set(), remaining - (blank or 0)))
+        if not any(s["materials"] == first for s in offered):
+            offered.extend(actions(start, strategy, goals, body, held, rates, left, set(), weights, opening=first))
+        offered.sort(key=lambda s: s["materials"] != first)
+        return any(s["materials"] == first for s in offered)
+
     if body.get("priority") == "route" and remaining and not done and hidden:
         route = dict(status="unsupported", total=None, steps=[], direct=None, risks_protected=False, start="modify" if current else "scratch",
                      note=f"{' / '.join(hidden[0]['text'])} only comes from the {WELL}. Its odds are not published, so a full route "
@@ -537,37 +627,80 @@ def plan_item(body):
                      best="buy" if finished is not None else None, base_included=False,
                      compared=[] if finished is None else [dict(id="buy", total=float(finished))])
     elif body.get("priority") == "route" and remaining and not done:
-        owned = dict(text=body["text"], protected=sorted(protected),
-                     sacrificable=sorted(present - protected)) if current else None
         route = find_route(owned, dict(base_name=target, item_level=lvl), goals, rates, set(allowed),
-                           body["max_attempt"], blank, finished, weights)
+                           body["max_attempt"], price, finished, weights, assumed=not blank)
         if route["total"] is None and any("lord" in g["row"] and g["status"] == "required" for g in goals.values()):
             route["note"] = (f"A miss here could cost you the {WELL} stat you already have. The odds of getting it back are not "
                              "published, so a full route and its total cannot be worked out.")
         if route["steps"]:
-            first = route["steps"][0]["materials"]
-            offered = existing if route["start"] == "modify" else scratch_steps
-            if route["start"] == "modify" and route["steps"][0]["locks"]:
-                offered.extend(s for s in actions(state, "modify", goals, body, protected, rates, remaining, set(), weights, lock=True)
-                               if s["materials"] == first)
-            offered.sort(key=lambda s: s["materials"] != first)
-            if route["start"] == "modify" and not any(s["materials"] == first for s in offered):
+            own = route["start"] == "modify"
+            if not lead(route["steps"][0]["materials"], state if own else fresh, route["start"]) and own:
                 route["note"] = (route["note"] + " The first action can remove a protected line. "
                                  "Allow protected losses under Constraints to record it as a step.").strip()
     # The step modes look one step ahead, so check that step against a new item.
     restart = None
-    if body.get("priority") in ("safest", "cheapest") and existing and scratch_steps and not done and not hidden:
-        one_ex = rates["Exalted Orb"]["value"]
-        price = blank or (Decimal(str(one_ex)) if one_ex else None)
-        def whole(start, seconds):
-            return solve(start, goals, rates, set(allowed), body["max_attempt"], price, seconds, weights)
-        if price:
-            restart, better = restart_check(
-                existing[0], blank, lambda: whole(dict(base_name=target, item_level=lvl), 3),
-                lambda: finish(dict(text=body["text"], protected=sorted(protected),
-                                    sacrificable=sorted(present - protected)), 6, whole))
+    stuck, why = "", "Going on with this item is likely to cost more than a whole new one, which"
+    if body.get("priority") and price and remaining and not done and start:
+        others = {k: g for k, g in goals.items() if "lord" not in g["row"]}
+        waiting = any(g["status"] == "required" and "essence" in g["row"] for g in missing(goals, start).values())
+        def whole(item, seconds):
+            return solve(item, goals if "text" in item and not hidden else others, rates, set(allowed), body["max_attempt"], price, seconds, weights)
+        def anew():
+            if len(others) < len(goals) and not any(g["status"] == "required" for g in others.values()):
+                cost = rare_cost(rates, set(allowed))
+                return dict(total=None if cost is None else float(cost))
+            return whole(dict(base_name=target, item_level=lvl), 3)
+        # A missed reforge or lock stays for good and can take the slot a goal needs.
+        jammed = current and not existing and not waiting and any(
+            a.fractured and not (a.group in goals and a.mod_id in goals[a.group]["eligible"]) for a in state.affixes)
+        missed = hidden and current and next((a for a in state.affixes if a.desecrated and not a.fractured), None)
+        # A reveal can also land on another wanted stat. It still takes the only revealed slot.
+        wanted = missed and missed.group in goals and missed.mod_id in goals[missed.group]["eligible"]
+        if missed and (wanted or missed.mod_id not in protected or body.get("risk") is True):
+            again, total = retry_cost(state, others, body, rates, set(allowed), weights), anew()["total"]
+            total = None if total is None else Decimal(str(total)) + price
+            if total is not None and (again is None or again > total):
+                restart = dict(total=float(total), step=None if again is None else float(again))
+                why = "Getting this item ready for another reveal is likely to cost more than a new one, which"
+            elif not existing:
+                stuck = (f"Removing the missed {WELL} stat could take a line you set to Keep. "
+                         "Allow protected losses under Constraints, or start again on a normal base.")
+        elif hidden:
+            if existing and existing[0]["materials"][-1] not in BONES and any(g["status"] == "required" for g in others.values()):
+                restart, _ = restart_check(existing[0], price, anew, lambda: finish(owned, 6, whole))
+        elif jammed and not (route and route["steps"]) and (total := anew()["total"]) is not None:
+            restart = dict(total=float(Decimal(str(total)) + price), step=None)
+            why = "No allowed step can finish this item. A new one"
+        elif body["priority"] == "route" and len(others) == len(goals):
+            pass  # The route already compared starting over.
+        elif waiting:
+            # The Essence needs a line to remove, which no single step can see. Follow the full route.
+            path = find_route(owned, dict(base_name=target, item_level=lvl), goals, rates, set(allowed), body["max_attempt"], price, None, weights)
+            if current and path["start"] == "scratch" and path["total"] is not None:
+                restart = dict(total=path["total"], step=None)
+            elif not (path["steps"] and lead(path["steps"][0]["materials"], start, path["start"])) and current and not existing:
+                stuck = "Keep this item for now. " + (path["note"] or "The next step can remove a line you set to Keep. Allow protected losses under Constraints to see it.")
+        elif existing and scratch_steps and len(others) == len(goals):
+            restart, better = restart_check(existing[0], price, anew, lambda: finish(owned, 6, whole))
             if better and body["priority"] == "cheapest":
                 existing.sort(key=lambda s: s["materials"] != better)
+        elif existing and scratch_steps and len(others) < len(goals):
+            # The item holds its revealed stat. Compare one more likely hit with revealing it again on new items.
+            spend = (Decimal(str(route["total"])) if route and route["total"] is not None else
+                     existing[0]["estimate"] if existing[0]["estimate"] is not None else existing[0]["cost"])
+            lord = next(g for g in goals.values() if "lord" in g["row"])
+            tries = reveal_tries(token, item["item_class"], lvl, lord, rates, set(allowed))
+            if spend is not None and tries and (total := anew()["total"]) is not None:
+                total = Decimal(str(total)) + price
+                if spend > tries[0] * (total + tries[1]):
+                    restart = dict(total=float(total), step=float(spend))
+                    why = (f"Going on is likely to cost {rough(spend)} {SHORT[unit]}, more than a new item with a new reveal. This assumes each stat "
+                           "on offer there is equally likely, because no odds are published. A new item")
+        if restart:
+            restart["base_known"] = bool(blank)
+            if route:
+                # Its own steps are for the item being given up.
+                route.update(start="scratch", steps=[], total=None, direct=None, risks_protected=False, best=None, base_included=False, compared=[])
     unmet = missing(goals, state) if current else {}
     kept = [a.line for a in state.affixes if a.mod_id in protected and not a.fractured
             and (a.group not in goals or a.group in unmet)] if current else []
@@ -637,16 +770,18 @@ def plan_item(body):
     else:
         summary = "Compare the next action with a verified asking price."
     priority = body.get("priority")
-    if route:
+    if restart:
+        where = f" before the {WELL}." if len(others) < len(goals) else "."
+        summary = restart["note"] = ("Start again on a normal base. " + why
+                                     + f" takes about {rough(restart['total'])} {SHORT[unit]}{where}")
+        if not blank:
+            restart["note"] += " " + ASSUMED_BASE
+    elif stuck:
+        summary = stuck
+    elif route:
         summary = advise_route(route, item["base_name"], remaining)
-    elif restart and restart["base_known"]:
-        summary = restart["note"] = ("Start again on a normal base. Going on with this item is likely to cost more than a whole new one, "
-                   f"which takes about {rough(restart['total'])} {SHORT[unit]}.")
     elif priority and remaining and not done and current and (existing or not kept):
         summary = advise(priority, existing, finished if finished is not None and finished <= remaining else None, unit)
-    if restart and not restart["base_known"]:
-        restart["note"] = ("Starting again on a new base may be cheaper than this step. Enter a normal base price under "
-                           "Compare with buying or another base to check.")
     if item["dps"] is not None:
         warnings.append("Weapon DPS uses displayed properties. Skill effects and character damage require a separate build calculation.")
     if any(s["conditional"] for s in steps):

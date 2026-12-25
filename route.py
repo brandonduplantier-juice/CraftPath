@@ -71,8 +71,8 @@ def solve(start, goals, rates, allowed, cap, base_price, seconds, weights):
                 if result["policy_scope"] == "restart_fallback" else "")
 
 
-NO_BASE = ("No price for a normal base was entered, so this route never starts over on a new one. "
-           "That can make the total far too high. Enter a normal base price to compare starting over.")
+ASSUMED_BASE = ("No price for a normal base was entered, so this counts one at 1 Exalted Orb. "
+                "Enter the real price under Compare with buying or another base if yours costs more.")
 
 
 def _gives_up(row):
@@ -97,8 +97,11 @@ def finish(owned, seconds, attempt):
     return row
 
 
-def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished, weights=None):
-    """Compare finishing the owned item, starting over and buying."""
+def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished, weights=None, assumed=False):
+    """Compare finishing the owned item, starting over and buying.
+
+    ``assumed`` marks a base price the visitor did not enter.
+    """
     deadline = monotonic() + SECONDS
     routes = {}
 
@@ -134,8 +137,8 @@ def find_route(owned, fresh, goals, rates, allowed, cap, base_price, finished, w
     best = min(totals, key=lambda key: (totals[key], key != "buy")) if totals else None
     shown = best if best in routes else "modify" if "modify" in routes else next(iter(routes), None)
     chosen = routes.get(shown) or dict(status="limited", total=None, steps=[], note="")
-    if not base_price and chosen["steps"]:
-        chosen = dict(chosen, note=(NO_BASE + " " + chosen["note"]).strip())
+    if assumed and chosen["steps"]:
+        chosen = dict(chosen, note=(ASSUMED_BASE + " " + chosen["note"]).strip())
     return dict(chosen, risks_protected=chosen.get("risks_protected", False), direct=chosen.get("direct"),
                 best=best, start=shown, base_included=shown == "scratch" and bool(base_price),
                 compared=[dict(id=key, total=float(value)) for key, value in sorted(totals.items(), key=lambda p: p[1])])

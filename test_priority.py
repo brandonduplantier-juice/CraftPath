@@ -89,12 +89,16 @@ class Route(unittest.TestCase):
         result = self.route()
         route = result["route"]
         self.assertEqual((route["status"], route["start"]), ("ok", "modify"))
-        self.assertTrue(route["risks_protected"])
         added = " ".join(text for s in route["steps"] for text in s["adds"])
         self.assertIn("Life", added)
         self.assertIn("Cold Resistance", added)
         self.assertGreaterEqual(route["total"], route["steps"][0]["cost"])
-        # Annulment threatens the protected line, so it is explained, not offered.
+        self.assertFalse(route["risks_protected"])
+
+    def test_a_route_that_could_lose_a_kept_line_is_explained_not_offered(self):
+        case = StartingOver()
+        route = case.plan("route", "Rare", case.bad, base_price=1000, budget=10**6)["route"]
+        self.assertTrue(route["risks_protected"])
         self.assertEqual(route["steps"][0]["materials"], ["Orb of Annulment"])
         self.assertIn("Allow protected losses", route["note"])
 
@@ -131,7 +135,7 @@ class Route(unittest.TestCase):
     def test_starts_from_a_base_without_an_item(self):
         result = self.route(text="", base_name="Slipstrike Vest", item_level=82)
         self.assertEqual(result["route"]["start"], "scratch")
-        self.assertFalse(result["route"]["base_included"])
+        self.assertTrue(result["route"]["base_included"])
 
     def test_missing_rates_do_not_invent_a_total(self):
         route = plan("route", {}, unit="Divine Orb")["route"]
@@ -153,7 +157,8 @@ class Route(unittest.TestCase):
                      goals=[dict(id=g, status="required") for g in
                             ("MovementVelocity5", "FireResist6", "ColdResist1", "LightningResist1")])["route"]
         self.assertEqual((route["status"], route["start"]), ("ok", "modify"), route["note"])
-        self.assertIn("Enter a normal base price", route["note"])
+        self.assertIn("counts one at 1 Exalted Orb", route["note"])
+        self.assertTrue(any(c["id"] == "scratch" for c in route["compared"]))
         self.assertAlmostEqual(route["direct"], sum(s["cost"] for s in route["steps"]))
         self.assertLessEqual(route["direct"], route["total"])
 
@@ -183,6 +188,33 @@ class PerfectEssences(unittest.TestCase):
         suffixes = ["12% increased Attack Speed", "+22 to Dexterity", "31% increased Critical Hit Chance"]
         steps = [s for s in modify(self.plan("\n".join(suffixes), risk=True)) if self.battle in s["materials"]]
         self.assertEqual([(s["materials"], s["risks"]) for s in steps], [([self.battle], suffixes)])
+
+    def finish_with(self, priority, lines, keep, goals=()):
+        prices = {self.battle: 33, "Omen of Sinistral Crystallisation": 80, "Omen of Sinistral Exaltation": 5,
+                  "Exalted Orb": 1, "Orb of Transmutation": .1, "Orb of Augmentation": .1, "Regal Orb": 1}
+        return plan(priority, prices, text=self.bow + lines, base_price=1, budget=10**6, protected=keep,
+                    goals=self.goals + [dict(id=g, status="required") for g in goals])
+
+    def test_every_mode_shows_the_filler_the_last_stat_needs(self):
+        # Both kept suffixes and the kept prefix are wanted, so the Essence needs a line it may remove.
+        wanted = ["Dexterity5", "LocalIncreasedAttackSpeed3"]
+        for priority in ("safest", "cheapest", "route"):
+            with self.subTest(priority):
+                result = self.finish_with(priority, "+22 to Dexterity\n12% increased Attack Speed",
+                                          ["LocalIncreasedPhysicalDamagePercent6", *wanted], wanted)
+                step = modify(result)[0]
+                self.assertEqual(step["materials"], ["Omen of Sinistral Exaltation", "Exalted Orb"])
+                self.assertTrue(step["sets_up"])
+                self.assertIsNone(result["restart"])
+                self.assertIn("Omen of Sinistral Exaltation", result["summary"])
+
+    def test_the_essence_waits_for_stats_that_can_miss(self):
+        for priority in ("safest", "cheapest"):
+            with self.subTest(priority):
+                result = plan(priority, {self.battle: 33, "Exalted Orb": 1, "Orb of Transmutation": .1, "Orb of Augmentation": .1,
+                                         "Regal Orb": 1}, text=self.bow.replace("140% increased Physical Damage\n", "+22 to Dexterity\n+9 to Strength\n"),
+                              base_price=1, budget=10**6, goals=self.goals, protected=[], sacrificable=["Dexterity5", "Strength2"])
+                self.assertFalse(modify(result) and self.battle in modify(result)[0]["materials"] and not result["restart"])
 
     def test_finished_stat_is_recognised_and_limited_to_one(self):
         done = self.plan("+2 to Level of all Attack Skills (crafted)")
@@ -250,6 +282,28 @@ class WellOfSouls(unittest.TestCase):
         prices = self.prices | {"Omen of Sinistral Exaltation": 5, "Omen of Sinistral Annulment": 5}
         route = plan("route", prices, text=self.ring + text, goals=[dict(id=g, status="required") for g in (self.goal, "IncreasedLife4")])["route"]
         self.assertEqual(route["status"], "ok", route["note"])
+
+
+    def test_a_missed_reveal_says_when_a_new_item_is_cheaper(self):
+        prices = self.prices | {"Orb of Transmutation": .1, "Orb of Augmentation": .1, "Regal Orb": 1}
+        lines = "+38% to Fire Resistance\n+5 to Strength\n+5 to Dexterity (desecrated)"
+        for priority in ("safest", "cheapest", "route"):
+            with self.subTest(priority):
+                result = plan(priority, prices, text=self.ring + lines, base_price=1, protected=["FireResist7"],
+                              sacrificable=["Strength1", "Dexterity1"], goals=[dict(id=g, status="required") for g in (self.goal, "FireResist7")])
+                self.assertIn("another reveal", result["restart"]["note"])
+                self.assertIn("before the Well of Souls", result["summary"])
+        cheap = plan("cheapest", prices | {"Orb of Annulment": .01}, text=self.ring + "+5 to Strength\n+5 to Dexterity (desecrated)",
+                     base_price=100, protected=[], sacrificable=["Strength1", "Dexterity1"], goals=[dict(id=self.goal, status="required")])
+        self.assertIsNone(cheap["restart"])
+        self.assertEqual(modify(cheap)[0]["materials"], ["Orb of Annulment"])
+
+    def test_reaches_a_rare_when_only_the_revealed_stat_is_wanted(self):
+        prices = self.prices | {"Orb of Transmutation": .1, "Orb of Alchemy": 5, "Regal Orb": 1}
+        fresh = plan("cheapest", prices, text="", base_name="Iron Ring", item_level=82, goals=[dict(id=self.goal, status="required")])
+        self.assertEqual(fresh["steps"][0]["materials"], ["Orb of Transmutation"])
+        magic = plan("cheapest", prices, text="Rarity: Magic\nIron Ring\nItem Level: 82\n+5 to Strength", goals=[dict(id=self.goal, status="required")])
+        self.assertEqual(modify(magic)[0]["materials"], ["Regal Orb"])
 
 
 class Whittling(unittest.TestCase):
@@ -328,15 +382,16 @@ class StartingOver(unittest.TestCase):
                 self.assertTrue(result["restart"]["base_known"])
                 self.assertTrue(result["summary"].startswith("Start again on a normal base"))
 
-    def test_asks_for_a_base_price_when_a_step_costs_more_than_a_new_item(self):
+    def test_counts_an_unpriced_base_at_one_exalted_and_says_so(self):
         vest = ("Rarity: Rare\nTest\nSlipstrike Vest\nItem Level: 82\n--------\n+5 to Dexterity\n"
                 "+30 to Evasion Rating\n+10 to maximum Life\n20% increased Evasion Rating")
         result = plan("safest", {"Undying Hide": 1400, "Orb of Transmutation": .3, "Exalted Orb": 1}, text=vest,
                       allowed=["Undying Hide", "Orb of Transmutation"],
                       goals=[dict(id="IncreasedLife2", status="required")],
                       sacrificable=["LocalIncreasedEvasionRating2", "IncreasedLife1", "LocalIncreasedEvasionRatingPercent1"])
-        self.assertEqual((result["restart"]["base_known"], modify(result)[0]["currency"][-4:]), (False, "Hide"))
-        self.assertIn("Enter a normal base price", result["restart"]["note"])
+        self.assertFalse(result["restart"]["base_known"])
+        self.assertTrue(result["summary"].startswith("Start again on a normal base"))
+        self.assertIn("counts one at 1 Exalted Orb", result["restart"]["note"])
 
     def test_other_currency_units_work(self):
         result = plan("safest", LIFE | {"Divine Orb": 240},

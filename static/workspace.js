@@ -715,7 +715,7 @@ async function calculate(next) {
 // The path to open first: the full route's start, a new base when that costs less than the next step, else the item in hand, else the normal base that was picked.
 function suggested(s) {
   const has = id => id && stepsFor(id,s.plan).length;
-  return [s.plan.route?.start, s.plan.restart?.base_known ? 'scratch' : '', 'modify', s.entry.base_name || s.item.rarity === 'Normal' ? 'scratch' : ''].find(has) || '';
+  return [s.plan.route?.start, s.plan.restart ? 'scratch' : '', 'modify', s.entry.base_name || s.item.rarity === 'Normal' ? 'scratch' : ''].find(has) || '';
 }
 // Each recorded step is a point. A point keeps what is needed to return to it.
 // Going back and recording something else adds a second route from that point.
@@ -1010,7 +1010,7 @@ function doView(s) {
   const reason = s.strategy === 'scratch' && s.config.base_price == null && !buying(s) ? step.reason.replace('Acquire and verify the starting base first. ','') : step.reason;
   return `<div class="panel do body stack" id="step-info">
     <div class="do-head">${[...new Set(step.materials)].map(k => picture(k)).join('')}<h3>${esc(step.currency)}</h3></div>
-    ${p.restart && s.strategy === (p.restart.base_known ? 'scratch' : 'modify') ? warning([p.restart.note]) : ''}
+    ${p.restart && s.strategy === (stepsFor('scratch',p).length ? 'scratch' : 'modify') ? warning([p.restart.note]) : ''}
     ${buying(s) ? `<p><strong>${esc(strategy.title)}.</strong> ${esc(strategy.detail)}</p>` : ''}
     <ol class="how">${instructions(step,start).map(t => `<li><span>${t}</span></li>`).join('')}</ol>
     <p>${esc(reason)}</p>

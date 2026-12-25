@@ -1,3 +1,11 @@
+# Unreleased · Fixes from the full build check
+
+- When a craft needs a Perfect Essence, the page now shows the step that sets it up, such as adding a line for the Essence to remove. Before, that step was named but missing.
+- Safest and Cheapest step no longer use a Perfect Essence early and then say to start over. They add the other stats first.
+- Well of Souls crafts can now say to start on a new base, after a missed reveal or when going on costs more than a new item.
+- A craft whose only goal comes from the Well of Souls or a Perfect Essence now has steps from a normal or magic base.
+- With no price entered, a normal base counts as 1 Exalted Orb, and the page says so. Before, full routes assumed you never start over, which made totals far too high.
+
 # Unreleased · Well of Souls
 
 - Stats that only the Well of Souls can reveal can be chosen as goals, one per item.
