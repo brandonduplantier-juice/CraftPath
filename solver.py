@@ -148,7 +148,7 @@ class Solver:
         self.omens = {
             "Coronation": coronation_omen_cost, "Erasure": erasure_omen_cost,
             "Exaltation": exalt_omen_cost, "Annulment": annul_omen_cost,
-            "Greater Exaltation": greater_exalt_omen_cost,
+            "Greater Exaltation": greater_exalt_omen_cost, "Crystallisation": None,
         }
         self.forcers = []
         if item_class and self._on("essence"):
@@ -167,6 +167,7 @@ class Solver:
                               "Essence of the Breach", "Essence of the Abyss"}:
                     continue
                 self.forcers.append((e.name, price, mid))
+        self.lock_first = None  # The one state solve_lock found worth a Fracturing Orb.
         self.leave_item = False  # Setting the item aside for a new base loses nothing on it.
         self._action_cache = {}
         self._slot_cache = {}
@@ -372,10 +373,10 @@ class Solver:
             if self.mods[mid].group in blocked:
                 continue
             if name.startswith("Perfect "):
-                if s.rarity != "Rare":
-                    continue
-                initial = self._annul_outcomes(s)
-            elif s.rarity == "Magic":
+                if s.rarity == "Rare":
+                    yield from self._perfect_actions(s, name, cost, mid)
+                continue
+            if s.rarity == "Magic":
                 initial = [(1., replace(s, rarity="Rare"))]
             else:
                 continue
@@ -389,6 +390,26 @@ class Solver:
             else:
                 if outcomes:
                     yield f"Essence: {name}", cost, outcomes
+
+    def _perfect_actions(self, s, name, cost, mid):
+        """Remove one line and add the forced one. A full side gives up one of its own lines."""
+        own = "Prefix" if self._prefix(mid) else "Suffix"
+        full = self._slots(s)[0 if own == "Prefix" else 1] <= 0
+        sides = {self.mods[i].affix_type for i in s.present - s.fractured}
+        for side, extra, price in self._steering("Crystallisation"):
+            if side and (full or sides != {"Prefix", "Suffix"}):
+                continue  # The removal side is already settled without the Omen.
+            removed = self._annul_outcomes(s, side=own if full else side)
+            if removed:
+                yield f"Essence: {name}{extra}", cost + price, [
+                    (p, replace(self._add(ns, mid), crafted=frozenset({mid}))) for p, ns in removed]
+
+    def _fracture_outcomes(self, s):
+        """Lock one eligible line, each equally likely. A wrong lock is permanent."""
+        eligible = sorted(s.present - s.desecrated)
+        if s.rarity != "Rare" or s.fractured or len(eligible) < 4 or not s.secured.intersection(eligible):
+            return []
+        return [(1 / len(eligible), self._shared(replace(s, fractured=frozenset({i})))) for i in eligible]
 
     def _finishers(self, s):
         # On a single-target Magic miss an essence may guarantee completion.
@@ -457,6 +478,8 @@ class Solver:
             if cost:
                 for side, extra, price in self._steering("Annulment" if steer else None):
                     yield "Orb of Annulment" + extra, cost + price, self._annul_outcomes(s, side=side)
+            if s == self.lock_first:
+                yield "Fracturing Orb", _price(self.prices["Fracturing Orb"]), self._fracture_outcomes(s)
             if s.rarity == "Rare":
                 for label, cost, floor in self._variants("Chaos"):
                     for side, extra, price in self._steering("Erasure" if steer else None):
@@ -492,11 +515,13 @@ class Solver:
                 if all(junk(ns) <= limit for _, ns in a[2])]
 
     def solve(self, start: State, max_iter=200, tol=1e-10, time_budget=5.0,
-              *, max_states=512, max_transitions=60000, cancelled=None, progress=None):
+              *, max_states=512, max_transitions=60000, cancelled=None, progress=None, fresh_cost=None):
         """Return model costs and a stationary policy, or raise SearchLimit.
 
         Infinity means no policy in this search can reach the goal almost
         surely. Search and numerical failures are deliberately distinct.
+        A known ``fresh_cost`` stands in for everything after a restart, so
+        those states are not searched again.
         """
         self.converged = False
         self.search_stats = {"policy_mode": self.policy_mode, "states": 0, "transitions": 0}
@@ -542,6 +567,10 @@ class Solver:
                 options = self.actions(s)
             for label, cost, outs in options:
                 check()
+                if label == RESTART and fresh_cost is not None:
+                    goals.add(RESTART)
+                    graph[s].append((label, cost + fresh_cost, [(1., RESTART)]))
+                    continue
                 transitions += len(outs)
                 self.search_stats.update(states=len(graph), transitions=transitions)
                 if transitions > max_transitions:
@@ -574,6 +603,44 @@ class Solver:
             if representative in policy:
                 policy[alias] = policy[representative]
         self.converged = True
+        return values, policy
+
+
+    def solve_lock(self, start, below, time_budget, known, plans, **bounds):
+        """Values and policy when a Fracturing Orb is used on ``start`` now, if that costs less than ``below``.
+
+        An item can be locked once, so each possible lock is its own smaller
+        search. Locking later is not searched. When time runs out on a wrong lock,
+        its cost is that of starting over, which is a real way to go on. ``known``
+        and ``plans`` are the answer without a lock. Returns
+        None when a lock does not pay or could leave no way to finish.
+        """
+        price = _price(self.prices.get("Fracturing Orb"))
+        outcomes = self._fracture_outcomes(start)
+        # With every line protected nothing can remove one, so a lock adds nothing.
+        if not price or not outcomes or price >= below or start.present <= start.protected:
+            return None
+        deadline = monotonic() + time_budget
+        values, policy, total = dict(known), dict(plans), price
+        fresh = known.get(FRESH, inf)
+        fresh = fresh if isfinite(fresh) else None
+        for p, locked in sorted(outcomes, key=lambda pair: not pair[1].fractured <= pair[1].secured):
+            try:
+                found, plan = self.solve(locked, time_budget=max(0, deadline - monotonic()),
+                                         fresh_cost=fresh, **bounds)
+            except SearchLimit:
+                if locked.fractured <= locked.secured or fresh is None or not self.base_cost:
+                    return None
+                found, plan = {locked: self.base_cost + fresh}, {locked: RESTART}
+            total += p * found.get(locked, inf)
+            if total >= below:
+                return None
+            found.pop(RESTART, None)
+            values.update(found)
+            policy.update(plan)
+        self.lock_first = start
+        self._action_cache.pop((start, None), None)
+        values[start], policy[start] = total, "Fracturing Orb"
         return values, policy
 
 

@@ -163,7 +163,7 @@ function checkPlan(p, input) {
     expectResponse(ids.has(s?.strategy) && (s.strategy === 'modify' || p.starts[s.strategy]) &&
       [s.currency,s.reason,s.success,s.alternative,s.miss].every(string) && strings(s.materials) &&
       s.materials.length && s.materials.every(k => Object.hasOwn(p.quotes,k)) &&
-      string(s.certainty) && s.certainty && price(s.estimate) && Array.isArray(s.bench) &&
+      string(s.certainty) && s.certainty && bool(s.reveals) && price(s.estimate) && Array.isArray(s.bench) &&
       s.bench.every(b => string(b?.station) && string(b.how)) &&
       strings(s.risks) && strings(s.pool) && [s.conditional,s.irreversible,s.forced].every(bool) &&
       price(s.cost) && s.conditional === (s.cost === null) && price(s.probability) && s.probability <= 1);
@@ -269,7 +269,7 @@ function go(step, next = state) {
   $('#error').textContent = '';
   next.step = step;
   state = next;
-  document.body.dataset.place = step === CRAFT && stepNow()?.bench.length ? 'forge' : '';
+  document.body.dataset.place = step === CRAFT && placeOf(stepNow());
   save();
 }
 const title = (text, info = '') => `<div class="heading"><h1 tabindex="-1">${text}</h1>${info}</div>`;
@@ -369,11 +369,12 @@ const pickBase = name => run('Loading this base…', () => {
   state.mode = 'build';
   return loadItem({base_name:name,item_level:level});
 });
+const goalMods = pool => [...pool.prefixes, ...pool.suffixes, ...pool.essence_goals, ...pool.well_goals];
 async function loadItem(entry, sample) {
   const item = await api('parse-item', entry);
   if (!item.used_base) throw new Error(item.warnings?.join(' ') || 'Include the exact item base and item level.');
   const pool = await api('mods/' + encodeURIComponent(item.used_base));
-  const mods = [...pool.prefixes, ...pool.suffixes];
+  const mods = goalMods(pool);
   const same = state.item?.used_base === item.used_base && !sample;
   if (same) {
     state.goals = state.goals.filter(g => mods.find(m => m.id === g.id)?.level <= item.item_level);
@@ -528,6 +529,7 @@ function conflict(m) {
   if (m.level > state.item.item_level) return 'Level too low';
   if (others.some(o => o.group === m.group)) return 'Already chosen';
   // Orbs cannot add these. A grown item that already has one can still keep it as a goal.
+  if (m.only_from && others.some(o => o.source === m.source)) return m.source === 'essence' ? 'Only one Perfect Essence stat fits' : 'Only one Well of Souls stat fits';
   if (m.genesis && !state.item.matched.some(a => a.mod_id === m.id)) return 'Genesis Tree only';
   if (others.filter(o => o.type === m.type).length >= sideCapacity(m.type)) return 'Side full';
   return '';
@@ -538,7 +540,7 @@ function filterMods() {
   const terms = state.search.toLowerCase().split(/\s+/);
   const floor = state.methodFilter === 'greater' ? state.poolInfo?.tier_floor?.Exalted?.[0] : state.methodFilter === 'perfect' ? state.poolInfo?.tier_floor?.Exalted?.[1] : null;
   const results = state.mods.filter(m => m.type === side &&
-    (state.methodFilter !== 'essence' || m.essence_ok) && tierFloorAllows(m,state.mods,state.item.item_level,floor) &&
+    (state.methodFilter !== 'essence' || m.essence_ok) && (floor == null || !m.only_from) && tierFloorAllows(m,state.mods,state.item.item_level,floor) &&
     terms.every(t => (m.text + ' ' + m.group + ' t' + m.tier).toLowerCase().includes(t)));
   const groups = Map.groupBy ? Map.groupBy(results,m => m.group) : results.reduce((map,m) => map.set(m.group,[...(map.get(m.group) || []),m]),new Map());
   // A short search result opens by itself.
@@ -550,7 +552,7 @@ function filterMods() {
       ${open ? mods.map(m => {
         const reason = conflict(m);
         return `<button type="button" class="pick ${m.type}" data-action="add" data-id="${esc(m.id)}" ${reason ? 'disabled' : ''}>
-          <span>${esc(m.text)}</span><small>${m.tier != null ? 'Tier ' + esc(m.tier) + ' · ' : ''}${reason || 'level ' + esc(m.level)}</small></button>`;
+          <span>${esc(m.text)}</span><small>${m.tier != null ? 'Tier ' + esc(m.tier) + ' · ' : ''}${m.only_from ? 'Only from ' + esc(m.only_from) + ' · ' : ''}${reason || 'level ' + esc(m.level)}</small></button>`;
       }).join('') : ''}`;
   }).join('');
 }
@@ -640,7 +642,7 @@ const priorities = {
   route: {title:'Cheapest finished item', detail:'Lowest rough cost to reach every required stat. Can take up to 15 seconds.'}
 };
 function benchView(s) {
-  return s.bench.length ? `<div class="bench"><h3>Work bench</h3>${s.bench.map(b =>
+  return s.bench.length ? `<div class="bench"><h3>${placeOf(s) === 'well' ? 'Where to go' : 'Work bench'}</h3>${s.bench.map(b =>
     `<p><strong>${esc(b.station)}</strong> · ${esc(b.how)}${b.inputs ? ` ${b.direct == null ? 'No direct price is known.' :
       'Cheaper than buying it for ' + money(b.direct) + '.'}` : ''}</p>`).join('')}</div>` : '';
 }
@@ -667,8 +669,9 @@ function routeView(p) {
     ${r.steps.length ? `<h4>${routeNames[r.start]}${r.start === 'scratch' && !r.base_included ? ' · base price not included' : ''}</h4>
       <ol>${r.steps.map(s => `<li><strong>${esc(s.action)}</strong> · ${money(s.cost,p.unit)} each try
         ${s.adds.length ? `<br>Aim for ${esc(s.adds.join(' and '))}` : ''}
+        ${s.locks ? '<br>Locks one line at random for good, so later steps cannot remove it.' : ''}
         ${s.bench.map(b => `<br>${esc(b.station)} · ${esc(b.how)}`).join('')}
-        <br>${s.certain ? 'Cannot miss.' : `Can miss.${s.if_missed.length ? ' If it does: ' + esc(s.if_missed.join(' or ')) + '.' : ''}`}</li>`).join('')}</ol>
+        <br>${s.certain ? s.locks ? 'Every line it can lock is one you want.' : 'Cannot miss.' : `Can miss.${s.if_missed.length ? ' If it does: ' + esc(s.if_missed.join(' or ')) + '.' : ''}`}</li>`).join('')}</ol>
       <p>This is the path if each step works. Totals include likely misses. ${oddsNote(p)}</p>
       <p>Bench marks are not part of the route. Minimum roll values are not counted.</p>` : ''}
     </section>`;
@@ -684,7 +687,7 @@ function checkRoute(p, input) {
     [null,'modify','scratch','buy'].includes(r.best) && [null,'modify','scratch'].includes(r.start) && bool(r.base_included) && bool(r.risks_protected) &&
     Array.isArray(r.compared) && r.compared.every(c => Object.hasOwn(routeNames,c?.id) && price(c.total)) &&
     Array.isArray(r.steps) && r.steps.every(s => string(s?.action) && strings(s.materials) && price(s.cost) &&
-      strings(s.adds) && strings(s.if_missed) && bool(s.certain) && Array.isArray(s.bench) &&
+      strings(s.adds) && strings(s.if_missed) && bool(s.certain) && bool(s.locks) && Array.isArray(s.bench) &&
       s.bench.every(b => string(b?.station) && string(b.how))));
 }
 function planRequest(s = state) {
@@ -712,7 +715,7 @@ async function calculate(next) {
 // The path to open first: the full route's start, a new base when that costs less than the next step, else the item in hand, else the normal base that was picked.
 function suggested(s) {
   const has = id => id && stepsFor(id,s.plan).length;
-  return [s.plan.route?.start, s.plan.restart?.base_known ? 'scratch' : '', 'modify', s.entry.base_name || s.item.rarity === 'Normal' ? 'scratch' : ''].find(has) || '';
+  return [s.plan.route?.start, s.plan.restart ? 'scratch' : '', 'modify', s.entry.base_name || s.item.rarity === 'Normal' ? 'scratch' : ''].find(has) || '';
 }
 // Each recorded step is a point. A point keeps what is needed to return to it.
 // Going back and recording something else adds a second route from that point.
@@ -734,7 +737,7 @@ async function openPoint(session, points, at, step) {
   const sameClass = item.used_base === session.item?.used_base;
   if (!sameClass) {
     poolInfo = await api('mods/' + encodeURIComponent(item.used_base));
-    mods = [...poolInfo.prefixes, ...poolInfo.suffixes];
+    mods = goalMods(poolInfo);
   }
   const {spent, alternative, partial_text, partial_price} = point;
   const config = {...session.config, spent, alternative, partial_text, partial_price, risk:false};
@@ -949,10 +952,13 @@ const materialList = list => [...new Set(list)].map(k => {
   const n = list.filter(m => m === k).length;
   return n === 1 ? k : `${n} × ${k}`;
 });
+// Which place recolours the window while a step is open.
+const placeOf = step => !step?.bench.length ? '' : step.bench.some(b => b.station === 'Well of Souls') ? 'well' : 'forge';
 function instructions(step, start) {
   const omens = step.materials.filter(k => k.startsWith('Omen'));
   const rest = step.materials.filter(k => !k.startsWith('Omen'));
   const varric = step.bench.some(b => b.station.startsWith('Varric'));
+  const well = placeOf(step) === 'well';
   return [
     ...step.bench.filter(b => b.inputs).map(b => `Take the materials to <strong>${esc(b.station)}</strong>. ${esc(b.how)}`),
     ...(varric ? step.bench.filter(b => !b.inputs).flatMap(b => [`Take the item to <strong>${esc(b.station)}</strong>.`,
@@ -960,6 +966,8 @@ function instructions(step, start) {
       'Mark any other stat you want changed too. The item can only be reforged once.', 'Reforge the item.']) : [
       ...omens.map(k => `Right-click <strong>${esc(k)}</strong> to switch it on.`),
       ...rest.map(k => `Use one <strong>${esc(k)}</strong> on your ${esc(start.base_name)}.`)]),
+    ...(well ? ['Go to the <strong>Well of Souls</strong>, put the item in and reveal the hidden stat.',
+      `Keep one of the three. ${step.reveals ? 'Take your goal stat if it is there.' : 'Take the one closest to your goals.'} You choose only once.`] : []),
     'Hover the item, press Ctrl+C, and paste it below.'
   ];
 }
@@ -1002,7 +1010,7 @@ function doView(s) {
   const reason = s.strategy === 'scratch' && s.config.base_price == null && !buying(s) ? step.reason.replace('Acquire and verify the starting base first. ','') : step.reason;
   return `<div class="panel do body stack" id="step-info">
     <div class="do-head">${[...new Set(step.materials)].map(k => picture(k)).join('')}<h3>${esc(step.currency)}</h3></div>
-    ${p.restart && s.strategy === (p.restart.base_known ? 'scratch' : 'modify') ? warning([p.restart.note]) : ''}
+    ${p.restart && s.strategy === (stepsFor('scratch',p).length ? 'scratch' : 'modify') ? warning([p.restart.note]) : ''}
     ${buying(s) ? `<p><strong>${esc(strategy.title)}.</strong> ${esc(strategy.detail)}</p>` : ''}
     <ol class="how">${instructions(step,start).map(t => `<li><span>${t}</span></li>`).join('')}</ol>
     <p>${esc(reason)}</p>
@@ -1051,12 +1059,15 @@ function verdict(s) {
   const gained = has.filter(g => !had.includes(g));
   const keep = start === s.item ? s.protected : start.matched.map(a => a.mod_id);
   const lost = start.matched.filter(a => keep.includes(a.mod_id) && !item.matched.some(b => b.mod_id === a.mod_id)).map(a => a.line);
+  const locked = item.matched.find(a => a.fractured && start.matched.some(b => b.mod_id === a.mod_id && !b.fractured));
+  const good = locked && has.some(g => meets(g,{...item,matched:[locked]},s.mods));
   const needed = s.goals.filter(g => g.status === 'required');
   const done = needed.length > 0 && needed.every(g => has.includes(g));
   const same = item.rarity === start.rarity && item.matched.length === start.matched.length && item.matched.every(a => start.matched.some(b => b.mod_id === a.mod_id && b.line === a.line));
   const names = gained.map(g => s.mods.find(m => m.id === g.id).text).join(' and ');
   return {done, html:(done ? '<strong>Finished.</strong> Every required stat is on the item.' :
     gained.length ? `<strong>Hit.</strong> You got ${esc(names)}.` :
+    locked ? `<strong>${good ? 'Locked a stat you want' : 'Wrong line locked'}.</strong> ${esc(locked.line.replace(' (fractured)',''))} can never be changed or removed.` :
     same ? '<strong>Nothing changed.</strong> Check that you copied the item after the step.' :
     '<strong>Missed.</strong> No new goal is on the item. The next step works from here.') +
     (lost.length ? ` <span class="risk">You lost ${esc(lost.join(' and '))}.</span>` : '')};
@@ -1094,7 +1105,7 @@ function craftView(s) {
   const place = step?.bench[0]?.station;
   const over = !step && !s.tracking && isFinished(s);
   return `<h1 tabindex="-1" class="sr-only">Step ${n}</h1>
-    ${place ? `<div class="place" id="place">${picture(step.materials[0])}<div><strong>Go to ${esc(place)}</strong><span>This step happens at a bench, not in your inventory.</span></div></div>` : ''}
+    ${place ? `<div class="place" id="place">${picture(step.materials[0])}<div><strong>Go to ${placeOf(step) === 'well' ? 'the ' : ''}${esc(place)}</strong><span>${placeOf(step) === 'well' ? 'Use the bone first, then reveal the hidden stat there.' : 'This step happens at a bench, not in your inventory.'}</span></div></div>` : ''}
     <div class="bar status-row">${trailView(s)}<div class="tally"><span>${have} of ${needed.length} required stats done</span>${budget(s.config)}</div></div>
     ${stepBar(s)}
     <div class="columns">

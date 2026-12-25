@@ -93,9 +93,12 @@ class SolverTests(TestCase):
             return [o for n, _, o in sv.actions(s) if n.startswith("Essence")]
 
         s = replace(RARE, secured=frozenset({"a", "b", "c", "speed"}))
-        self.assertFalse(essence(s))  # Removing speed cannot free a prefix.
+        outcomes, = essence(s)  # Prefixes are full, so speed is never the line removed.
+        self.assertEqual(len(outcomes), 3)
+        self.assertTrue(all("speed" in ns.present for _, ns in outcomes))
         self.assertFalse(essence(RARE))
         self.assertFalse(essence(replace(s, secured=frozenset({"weak"}))))
+        self.assertTrue(essence(replace(s, protected=frozenset({"speed"}))))
         self.assertFalse(essence(replace(s, protected=frozenset({"a"}))))
         self.assertFalse(essence(replace(s, crafted=frozenset({"a"}))))
         locked = replace(s, fractured=frozenset({"speed"}))

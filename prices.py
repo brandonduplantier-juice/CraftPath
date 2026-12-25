@@ -15,8 +15,8 @@ from respath import writable_dir
 EX = "Exalted Orb"
 UNITS = (EX, "Divine Orb", "Chaos Orb")
 TTL = 900
-# Currency is required. The rest price Essences, Omens and Forgemarks when available.
-FEEDS = ("Currency", "Essences", "Ritual", "Forgemarks")
+# Currency is required. The rest price Essences, Omens, Forgemarks and bones when available.
+FEEDS = ("Currency", "Essences", "Ritual", "Forgemarks", "Abyss")
 TICK = Decimal("0.00000001")
 MAX_AMOUNT = 10_000_000
 

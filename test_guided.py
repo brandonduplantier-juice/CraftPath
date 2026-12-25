@@ -129,7 +129,10 @@ class Guided(unittest.TestCase):
         raw = "Rarity: Magic\nWarmonger Bow\nItem Level: 82\n15% increased Attack Speed"
         self.assertTrue(any(o.currency == "Greater Essence of Abrasion" for o in candidates(item(raw))))
         self.assertFalse(any("Essence" in o.currency for o in candidates(item(raw + " (crafted)"))))
-        self.assertFalse(any(o.currency == "Perfect Essence of Abrasion" for o in candidates(item(BOW))))
+        # The prefix side is full, so the forced prefix replaces one of its lines.
+        forced = [o for o in candidates(item(BOW)) if o.currency == "Perfect Essence of Abrasion"]
+        self.assertTrue(forced)
+        self.assertEqual({a.affix_type for o in forced for a in o.at_risk}, {"Prefix"})
         self.assertTrue(any(o.currency == "Perfect Essence of Haste" for o in candidates(item(BOW))))
 
     def test_numeric_goals(self):

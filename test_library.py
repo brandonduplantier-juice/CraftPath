@@ -98,7 +98,8 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(methods["Crimson Iron"]["status"], "executable")
         self.assertIn("Maximum item level 64.", methods["Crimson Iron"]["requirements"])
         self.assertEqual(methods["Sovereign Iron"]["status"], "executable")
-        self.assertEqual(methods["Desecration"]["status"], "reference_only")
+        self.assertEqual(methods["Other desecration methods"]["status"], "reference_only")
+        self.assertIn("Maximum item level 64.", methods["Gnawed Rib"]["requirements"])
 
     def test_contextual_trade_link_contains_only_the_requested_public_search(self):
         url = urlparse(trade_url("Runefather's Grasping Mail", 80, "rare"))

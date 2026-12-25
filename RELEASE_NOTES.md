@@ -1,3 +1,34 @@
+# Unreleased · Fixes from the full build check
+
+- When a craft needs a Perfect Essence, the page now shows the step that sets it up, such as adding a line for the Essence to remove. Before, that step was named but missing.
+- Safest and Cheapest step no longer use a Perfect Essence early and then say to start over. They add the other stats first.
+- Well of Souls crafts can now say to start on a new base, after a missed reveal or when going on costs more than a new item.
+- A craft whose only goal comes from the Well of Souls or a Perfect Essence now has steps from a normal or magic base.
+- With no price entered, a normal base counts as 1 Exalted Orb, and the page says so. Before, full routes assumed you never start over, which made totals far too high.
+- When the server runs out of time on an item in hand, the page no longer tells you to start over. A step that is certain to finish the item is found without that search.
+- When the only way on could remove a stat you want to keep, the page names that step, and the button and checkbox that allow it.
+- Cheapest step no longer asks for missing prices when a Fracturing Orb with a known price comes first.
+
+# Unreleased · Well of Souls
+
+- Stats that only the Well of Souls can reveal can be chosen as goals, one per item.
+- Bones and their Omens are planned as steps, with live prices. The page changes colour and says to go to the Well of Souls.
+- The last open slot on that side is kept for the bone.
+- No reveal odds are published, so these steps show no chance, and a full route has no total while such a stat is still missing.
+
+# Unreleased · Lock a stat, then reroll
+
+- Full routes can use a Fracturing Orb to lock a line when that lowers the rough total. The step says how many lines would be a wrong lock.
+- Omen of Whittling is offered with Chaos Orbs. Only the lowest level line counts as at risk, or every tied line.
+- The lock search has a time limit. On a small server a hard item can run out of time, and the route is then shown without a lock.
+- After a Fracturing Orb, the result says which line was locked and whether it is one you want.
+
+# Unreleased · Perfect Essence stats
+
+- Stats that only a Perfect Essence can add, such as +2 to Level of all Attack Skills, can be chosen as goals.
+- Omens of Crystallisation are suggested when they keep your good lines safe from a Perfect Essence.
+- Perfect Essences now work on an item whose matching side is full. One line on that side is removed.
+
 # Unreleased · Keep a good item, leave a bad one
 
 - Cheapest finished item no longer says to start on a new base right after a hit. Lines set to Keep used to rule out ever starting over later, which made the item in hand look far too dear.
