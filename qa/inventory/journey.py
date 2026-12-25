@@ -5,6 +5,7 @@ import threading
 
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server, WSGIRequestHandler
+from browser_acceptance import fixed_market
 from wsgi import app
 
 from .cases import ACTIONS, EXPECTED, SPENDS, fixture, goals
@@ -127,7 +128,7 @@ def browser_cases(tokens, out, revision):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        with sync_playwright() as pw:
+        with fixed_market(), sync_playwright() as pw:
             browser = pw.chromium.launch(channel=os.getenv("CRAFTPATH_BROWSER") or None, headless=True)
             shots = set()
             for token in tokens:

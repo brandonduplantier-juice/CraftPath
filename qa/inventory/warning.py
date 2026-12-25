@@ -7,6 +7,7 @@ from qa.provenance import output_dir, record
 
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
+from browser_acceptance import fixed_market
 from wsgi import app
 
 from .cases import EXPECTED
@@ -21,7 +22,7 @@ def main():
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        with sync_playwright() as pw:
+        with fixed_market(), sync_playwright() as pw:
             browser = pw.chromium.launch(channel=os.getenv("CRAFTPATH_BROWSER") or None, headless=True)
             page = browser.new_page(viewport={"width": 1440, "height": 960}, reduced_motion="reduce")
             loc = page.locator
