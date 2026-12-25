@@ -11,7 +11,7 @@ from urllib.parse import quote, urlencode
 
 from catalog import bases, pool, table
 from crafting_rules import (FORGEMARK_MAX_ITEM_LEVEL, UNCONFIRMED_CAP, GOLD, HIDE,
-                            IRON, OMENS, ORB, PATCH, methods)
+                            IRON, OMENS, ORB, PATCH, WHITTLING, methods)
 from prices import LEAGUE
 
 
@@ -262,7 +262,8 @@ def method_catalog():
     add("Fracturing Orb", "Fracturing", "Permanently lock a random eligible modifier.",
         ["Rare item with at least four fracturable modifiers and no existing fracture.",
          "Desecrated modifiers cannot be fractured."],
-        limitations=["Reference action: locking a modifier alone does not complete an ordinary goal.",
+        limitations=["Full routes can use it when locking a wanted line lowers the rough total.",
+                     "Locking a modifier alone does not complete an ordinary goal.",
                      "The planner cannot guarantee which modifier is locked."])
     for name, (family, side) in OMENS.items():
         verb = "removal" if family in ("Chaos", "Annulment", "Perfect Essence") else "addition"
@@ -270,6 +271,11 @@ def method_catalog():
             ["Activate before the paired currency.", "Requires an eligible modifier or slot on that side."],
             limitations=["The cost includes both materials when both rates are known.",
                          "A selected side does not choose an exact modifier; replacement rules depend on the paired orb."])
+    add(WHITTLING, "Omens", "Make the next Chaos Orb remove the lowest level modifier.",
+        ["Activate before the Chaos Orb.", "Rare item with a removable modifier."],
+        limitations=["Level is not the same as tier. Check which line the item marks before clicking.",
+                     "Ties are not documented, so every tied line counts as at risk.",
+                     "It is offered for the next step only. Full routes do not use it."])
     forge_source = {"label": "GGG item tooltips under Reforge Your Items", "url": "https://pathofexile2.com/fullrelease#conquerors"}
     for family, label in ((IRON, "Weapon or quiver"), (HIDE, "Armour or belt"), (GOLD, "Ring or amulet")):
         for name in family:

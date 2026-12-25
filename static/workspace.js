@@ -668,8 +668,9 @@ function routeView(p) {
     ${r.steps.length ? `<h4>${routeNames[r.start]}${r.start === 'scratch' && !r.base_included ? ' · base price not included' : ''}</h4>
       <ol>${r.steps.map(s => `<li><strong>${esc(s.action)}</strong> · ${money(s.cost,p.unit)} each try
         ${s.adds.length ? `<br>Aim for ${esc(s.adds.join(' and '))}` : ''}
+        ${s.locks ? '<br>Locks one line at random for good, so later steps cannot remove it.' : ''}
         ${s.bench.map(b => `<br>${esc(b.station)} · ${esc(b.how)}`).join('')}
-        <br>${s.certain ? 'Cannot miss.' : `Can miss.${s.if_missed.length ? ' If it does: ' + esc(s.if_missed.join(' or ')) + '.' : ''}`}</li>`).join('')}</ol>
+        <br>${s.certain ? s.locks ? 'Every line it can lock is one you want.' : 'Cannot miss.' : `Can miss.${s.if_missed.length ? ' If it does: ' + esc(s.if_missed.join(' or ')) + '.' : ''}`}</li>`).join('')}</ol>
       <p>This is the path if each step works. Totals include likely misses. ${oddsNote(p)}</p>
       <p>Bench marks are not part of the route. Minimum roll values are not counted.</p>` : ''}
     </section>`;
@@ -681,7 +682,7 @@ function checkRoute(p, input) {
     [null,'modify','scratch','buy'].includes(r.best) && [null,'modify','scratch'].includes(r.start) && bool(r.base_included) && bool(r.risks_protected) &&
     Array.isArray(r.compared) && r.compared.every(c => Object.hasOwn(routeNames,c?.id) && price(c.total)) &&
     Array.isArray(r.steps) && r.steps.every(s => string(s?.action) && strings(s.materials) && price(s.cost) &&
-      strings(s.adds) && strings(s.if_missed) && bool(s.certain) && Array.isArray(s.bench) &&
+      strings(s.adds) && strings(s.if_missed) && bool(s.certain) && bool(s.locks) && Array.isArray(s.bench) &&
       s.bench.every(b => string(b?.station) && string(b.how))));
 }
 function planRequest(s = state) {
@@ -1047,12 +1048,15 @@ function verdict(s) {
   const gained = has.filter(g => !had.includes(g));
   const keep = start === s.item ? s.protected : start.matched.map(a => a.mod_id);
   const lost = start.matched.filter(a => keep.includes(a.mod_id) && !item.matched.some(b => b.mod_id === a.mod_id)).map(a => a.line);
+  const locked = item.matched.find(a => a.fractured && start.matched.some(b => b.mod_id === a.mod_id && !b.fractured));
+  const good = locked && has.some(g => meets(g,{...item,matched:[locked]},s.mods));
   const needed = s.goals.filter(g => g.status === 'required');
   const done = needed.length > 0 && needed.every(g => has.includes(g));
   const same = item.rarity === start.rarity && item.matched.length === start.matched.length && item.matched.every(a => start.matched.some(b => b.mod_id === a.mod_id && b.line === a.line));
   const names = gained.map(g => s.mods.find(m => m.id === g.id).text).join(' and ');
   return {done, html:(done ? '<strong>Finished.</strong> Every required stat is on the item.' :
     gained.length ? `<strong>Hit.</strong> You got ${esc(names)}.` :
+    locked ? `<strong>${good ? 'Locked a stat you want' : 'Wrong line locked'}.</strong> ${esc(locked.line.replace(' (fractured)',''))} can never be changed or removed.` :
     same ? '<strong>Nothing changed.</strong> Check that you copied the item after the step.' :
     '<strong>Missed.</strong> No new goal is on the item. The next step works from here.') +
     (lost.length ? ` <span class="risk">You lost ${esc(lost.join(' and '))}.</span>` : '')};

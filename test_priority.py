@@ -191,6 +191,55 @@ class PerfectEssences(unittest.TestCase):
             self.plan("", goals=[self.goals[1], dict(id="EssenceDamageasExtraFire1", status="required")])
 
 
+class Whittling(unittest.TestCase):
+    omen = "Omen of Whittling"
+    ring = "Rarity: Rare\nTest\nIron Ring\nItem Level: 82\n--------\n"
+
+    def risks(self, lines):
+        result = plan("safest", {"Chaos Orb": 1, self.omen: 5}, text=self.ring + lines, risk=True,
+                      goals=[dict(id="ColdResist6", status="required")])
+        return [s["risks"] for s in modify(result) if s["materials"] == [self.omen, "Chaos Orb"]]
+
+    def test_only_the_lowest_level_line_is_at_risk(self):
+        # The Life line is the higher tier number but Strength has the lower level.
+        self.assertEqual(self.risks("+38% to Fire Resistance\n+5 to Strength\n+85 to maximum Life"), [["+5 to Strength"]])
+
+    def test_tied_lines_are_all_at_risk(self):
+        self.assertEqual(self.risks("+38% to Fire Resistance\n+5 to Strength\n+5 to Dexterity"),
+                         [["+5 to Strength", "+5 to Dexterity"]])
+
+    def test_withheld_when_a_locked_line_is_lowest(self):
+        self.assertEqual(self.risks("+38% to Fire Resistance\n+5 to Strength (fractured)"), [])
+
+
+class FracturingRoute(unittest.TestCase):
+    def route(self, lock):
+        # Two top goals are owned and the base is dear, so losing one is costly.
+        text = ("Rarity: Rare\nTest\nIron Ring\nItem Level: 82\n--------\n+38% to Fire Resistance\n"
+                "+38% to Cold Resistance\n+5 to Strength\n+10 to maximum Life")
+        prices = {"Orb of Transmutation": 1, "Orb of Augmentation": 1, "Regal Orb": 1, "Exalted Orb": 1,
+                  "Chaos Orb": 5, "Orb of Annulment": 50}
+        if lock:
+            prices["Fracturing Orb"] = lock
+        mods = ["FireResist7", "ColdResist7", "Strength1", "IncreasedLife1"]
+        return plan("route", prices, text=text, base_price=500, budget=10**6, protected=[], sacrificable=mods,
+                    goals=[dict(id=g, status="required") for g in ("FireResist7", "ColdResist7", "LightningResist7")])
+
+    def test_locks_a_line_only_when_it_lowers_the_total(self):
+        without, cheap, dear = self.route(None), self.route(1), self.route(2 * 10**5)
+        self.assertLess(cheap["route"]["total"], without["route"]["total"])
+        self.assertIn("Fracturing Orb", [s["action"] for s in cheap["route"]["steps"]])
+        self.assertEqual(dear["route"]["total"], without["route"]["total"])
+        self.assertFalse(any(s["locks"] for s in dear["route"]["steps"]))
+
+    def test_first_step_says_what_a_wrong_lock_means(self):
+        result = self.route(1)
+        self.assertTrue(result["route"]["steps"][0]["locks"])
+        step = modify(result)[0]
+        self.assertEqual((step["currency"], step["risks"], step["estimate"]), ("Fracturing Orb", [], None))
+        self.assertIn("Locks one of 4 lines at random, and 2 of them", step["certainty"])
+
+
 class Benches(unittest.TestCase):
     name, source, lowest = "Greater Essence of the Body", "Essence of the Body", "Lesser Essence of the Body"
 

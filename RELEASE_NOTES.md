@@ -1,3 +1,9 @@
+# Unreleased · Lock a stat, then reroll
+
+- Full routes can use a Fracturing Orb to lock a line when that lowers the rough total. The step says how many lines would be a wrong lock.
+- Omen of Whittling is offered with Chaos Orbs. Only the lowest level line counts as at risk, or every tied line.
+- After a Fracturing Orb, the result says which line was locked and whether it is one you want.
+
 # Unreleased · Perfect Essence stats
 
 - Stats that only a Perfect Essence can add, such as +2 to Level of all Attack Skills, can be chosen as goals.

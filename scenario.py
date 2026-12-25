@@ -7,6 +7,7 @@ assumptions, not measured game probabilities.
 from dataclasses import replace
 from decimal import Decimal
 from math import ceil, expm1, fsum, inf, isfinite, log1p
+from time import monotonic
 from types import SimpleNamespace
 
 from catalog import bases, genesis_only, goal_pool, table
@@ -147,6 +148,8 @@ def _route(solver, start, values, policy):
         def failed(ns):
             if solver.is_goal(ns) or label == RESTART:
                 return False
+            if label == "Fracturing Orb":
+                return not ns.fractured <= ns.secured
             if label.startswith("Orb of Annulment"):
                 return bool(current.secured - ns.secured) or len(ns.junk) >= len(current.junk)
             return not gained(ns)
@@ -286,9 +289,12 @@ def solve_scenario(body, *, snapshot=None, search_seconds=2.0, weights=None):
     limitations = ["These are scenario calculations, not verified game odds or a promised completion price.",
                    "Numeric roll minima, new fractures, Forgemarks, reveals, Fluxes and conversions are outside this probability model.",
                    "An existing base is already owned; a White Base price pays only for an allowed restart."]
+    if body.get("fracturing") is True:
+        limitations[1] = limitations[1].replace("new fractures, ", "")
     if solver.restricted:
         limitations.append("Bounded recovery keeps at most one mutable missed affix, or does not increase an imported higher count. It can miss a cheaper policy.")
         limitations.append("Large-pool Alchemy and double-add Exaltation probabilities remain outside this search.")
+    began = monotonic()
     scope = "bounded_recovery" if solver.restricted else "exhaustive_within_model"
     try:
         values, policy = solver.solve(start, time_budget=search_seconds, max_states=2500, max_transitions=600000)
@@ -310,6 +316,14 @@ def solve_scenario(body, *, snapshot=None, search_seconds=2.0, weights=None):
             return dict(common, status="limited", restricted=True, policy_scope=scope,
                         search=solver.search_stats, limitations=limitations, msg=str(final))
     total = values.get(start, inf)
+    if body.get("fracturing") is True and scope != "restart_fallback":
+        searched = solver.search_stats
+        locked = solver.solve_lock(start, total, search_seconds - (monotonic() - began),
+                                   max_states=2500, max_transitions=600000)
+        solver.search_stats = searched
+        if locked:
+            values, policy = locked
+            total = values[start]
     if not isfinite(total):
         return dict(common, status="unreachable", bricked=False, restricted=solver.restricted,
                     policy_scope=scope, search=solver.search_stats, limitations=limitations,

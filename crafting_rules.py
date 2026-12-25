@@ -35,6 +35,8 @@ OMENS = {"Omen of " + hand + " " + kind: (family, side)
          for kind, family in (("Coronation", "Regal"), ("Exaltation", "Exalted"),
                               ("Erasure", "Chaos"), ("Annulment", "Annulment"),
                               ("Crystallisation", "Perfect Essence"))}
+# This one steers by modifier level, not by side.
+WHITTLING = "Omen of Whittling"
 UNSUPPORTED = {
     "Flux": "One random modifier transforms. Compatible replacement sets and protections are unresolved.",
     "Verisium": "Import the resulting Runeforged base. Conversion recipes are not modeled.",
@@ -61,7 +63,7 @@ def methods(cls):
                     "Essence of Delirium", "Essence of Insanity", "Essence of Hysteria", "Essence of Horror")]
     perfect = any(name.startswith("Perfect ") for name in essences)
     omens = [name for name, (family, _) in OMENS.items() if perfect or family != "Perfect Essence"]
-    return [*ORB, *EXTRAS, *marks(cls), *omens, *essences]
+    return [*ORB, *EXTRAS, *marks(cls), *omens, WHITTLING, *essences]
 
 
 def additions(state, floor=0, side=None):
@@ -94,6 +96,20 @@ class Option:
     uncertain: bool = False
 
 
+def lowest_level(item):
+    """Removable lines an Omen of Whittling could take. Empty when that is not certain.
+
+    It removes the lowest level modifier, which is not the same as the lowest
+    tier. No source settles a tie or a lower locked line, so a tie puts every
+    tied line at risk and a lower locked line rules the Omen out.
+    """
+    if not item.affixes or any(a.level < 1 for a in item.affixes):
+        return ()
+    least = min(a.level for a in item.affixes)
+    lowest = tuple(a for a in item.affixes if a.level == least)
+    return () if any(a.fractured for a in lowest) else lowest
+
+
 def candidates(item: ItemState):
     """Enumerate actions without scoring them. Do not commit a random result."""
     if not item.editable():
@@ -107,17 +123,24 @@ def candidates(item: ItemState):
             continue
         after = replace(item, rarity=result)
         steering = [(None, "")] + [(side, omen) for omen, (kind, side) in OMENS.items() if kind == family]
+        if family == "Chaos":
+            steering.append((None, WHITTLING))
         for side, omen in steering:
             if family == "Chaos":
-                risk = tuple(a for a in removable if not side or a.affix_type == side)
+                risk = (lowest_level(item) if omen == WHITTLING else
+                        tuple(a for a in removable if not side or a.affix_type == side))
                 if not risk:
                     continue
                 pools = [additions(item.without(a), floor) for a in risk]
                 if not all(pools):
                     continue
                 rows = {m["mod_id"]: m for entries in pools for m in entries}
-                yield Option(name, "Remove one random eligible modifier, then roll a replacement. "
-                             "The pool shown is the union across removals.", tuple(rows.values()),
+                text = ("Remove the lowest level modifier, then roll a replacement. Level is not the same as tier. "
+                        "Hover the item with the Omen active and check which line is marked before you click."
+                        if omen == WHITTLING else
+                        "Remove one random eligible modifier, then roll a replacement. "
+                        "The pool shown is the union across removals.")
+                yield Option(name, text, tuple(rows.values()),
                              risk, True, omen, uncertain=True)
             else:
                 rows = additions(after, floor, side)

@@ -34,6 +34,7 @@ TIERS = {"Orb of Transmutation": ("Normal", 44, 70), "Orb of Augmentation": ("Ma
          "Regal Orb": ("Magic", 35, 50), "Exalted Orb": ("Rare", 35, 50), "Chaos Orb": ("Rare", 35, 50)}
 STEER = {"Coronation": "Regal Orb", "Exaltation": "Exalted Orb", "Erasure": "Chaos Orb",
          "Annulment": "Orb of Annulment"}
+WHITTLING = "Omen of Whittling"  # Lowest level, not lowest tier.
 client = app.test_client()
 results = []
 covered = defaultdict(set)
@@ -154,6 +155,15 @@ def pool_test(token, rec, registry):
                     state, floor, side if add else None, (None,) if add else losses)
                 record(omen, tier + orb, ids(op.rolls) == wanted and op.at_risk == (() if add else losses),
                        sorted(wanted ^ ids(op.rolls)))
+    least = min(a.level for a in rare.affixes)
+    lowest = tuple(a for a in rare.affixes if a.level == least)
+    for tier in ("", "Greater ", "Perfect "):
+        op = opmap["Rare"].get((tier + "Chaos Orb", WHITTLING))
+        floor = {"": 0, "Greater ": 35, "Perfect ": 50}[tier]
+        record(WHITTLING, tier + "Chaos Orb", op and op.at_risk == lowest and
+               ids(op.rolls) == expected_rolls(rare, floor, None, lowest))
+    record(WHITTLING, "locked line is lowest", (("Chaos Orb", WHITTLING)) not in options(replace(
+        rare, affixes=tuple(replace(a, fractured=a is lowest[0]) for a in rare.affixes))), kind="restriction")
     magic2 = replace(magic, affixes=pre[:1] + suf[:1])
     full_ops, two_ops = options(full), options(magic2)
     for orb, illegal in [("Exalted Orb", full_ops), ("Orb of Augmentation", two_ops)]:

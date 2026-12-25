@@ -28,6 +28,7 @@ def _step(row, factor, rates):
         materials=[] if restart else names,
         cost=float((Decimal(str(row["cost"])) / factor).quantize(TICK)),
         adds=[s["text"] for s in row["secures"]],
+        locks=row["action"] == "Fracturing Orb",
         certain=row["on_fail"] is None,
         bench=[rates[n]["bench"] for n in names if rates.get(n, {}).get("bench")],
         if_missed=["Buy another normal base" if a == RESTART else " + ".join(_names(a))
@@ -49,7 +50,7 @@ def solve(start, goals, rates, allowed, cap, base_price, seconds, weights):
     sides = {side: [g["row"]["mod_id"] for g in goals.values()
                     if g["status"] == "required" and g["row"]["affix_type"] == side] for side in ("Prefix", "Suffix")}
     try:
-        result = solve_scenario(dict(start, experimental=True, prices=prices, essence_prices=essences,
+        result = solve_scenario(dict(start, experimental=True, fracturing=True, prices=prices, essence_prices=essences,
                                      prefixes=sides["Prefix"], suffixes=sides["Suffix"],
                                      allowed=[*known, "White Base"]), search_seconds=seconds, weights=weights)
     except ValueError as exc:

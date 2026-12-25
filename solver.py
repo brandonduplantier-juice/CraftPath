@@ -167,6 +167,7 @@ class Solver:
                               "Essence of the Breach", "Essence of the Abyss"}:
                     continue
                 self.forcers.append((e.name, price, mid))
+        self.lock_first = None  # The one state solve_lock found worth a Fracturing Orb.
         self._action_cache = {}
         self._slot_cache = {}
         self._states = {}
@@ -399,6 +400,13 @@ class Solver:
                 yield f"Essence: {name}{extra}", cost + price, [
                     (p, replace(self._add(ns, mid), crafted=frozenset({mid}))) for p, ns in removed]
 
+    def _fracture_outcomes(self, s):
+        """Lock one eligible line, each equally likely. A wrong lock is permanent."""
+        eligible = sorted(s.present - s.desecrated)
+        if s.rarity != "Rare" or s.fractured or len(eligible) < 4 or not s.secured.intersection(eligible):
+            return []
+        return [(1 / len(eligible), self._shared(replace(s, fractured=frozenset({i})))) for i in eligible]
+
     def _finishers(self, s):
         # On a single-target Magic miss an essence may guarantee completion.
         # Its forced group must still be free (lower tiers block it).
@@ -466,6 +474,8 @@ class Solver:
             if cost:
                 for side, extra, price in self._steering("Annulment" if steer else None):
                     yield "Orb of Annulment" + extra, cost + price, self._annul_outcomes(s, side=side)
+            if s == self.lock_first:
+                yield "Fracturing Orb", _price(self.prices["Fracturing Orb"]), self._fracture_outcomes(s)
             if s.rarity == "Rare":
                 for label, cost, floor in self._variants("Chaos"):
                     for side, extra, price in self._steering("Erasure" if steer else None):
@@ -583,6 +593,35 @@ class Solver:
             if representative in policy:
                 policy[alias] = policy[representative]
         self.converged = True
+        return values, policy
+
+
+    def solve_lock(self, start, below, time_budget, **bounds):
+        """Values and policy when a Fracturing Orb is used on ``start`` now, if that costs less than ``below``.
+
+        An item can be locked once, so each possible lock is its own smaller
+        search. Locking later is not searched. Returns None when it does not
+        pay, a lock could leave no way to finish, or time runs out.
+        """
+        price = _price(self.prices.get("Fracturing Orb"))
+        outcomes = self._fracture_outcomes(start)
+        if not price or not outcomes or price >= below:
+            return None
+        deadline = monotonic() + time_budget
+        values, policy, total = {}, {}, price
+        for p, locked in outcomes:
+            try:
+                found, plan = self.solve(locked, time_budget=max(0, deadline - monotonic()), **bounds)
+            except SearchLimit:
+                return None
+            total += p * found.get(locked, inf)
+            if total >= below:
+                return None
+            values.update(found)
+            policy.update(plan)
+        self.lock_first = start
+        self._action_cache.pop((start, None), None)
+        values[start], policy[start] = total, "Fracturing Orb"
         return values, policy
 
 

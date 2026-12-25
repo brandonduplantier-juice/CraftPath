@@ -112,6 +112,12 @@ claim about all game mechanics.
   blockers and do not count against the mutable-miss bound. Large-pool Alchemy
   and double-add Exaltation remain excluded. This policy can miss a cheaper
   route that retains several misses or uses a multi-add operation.
+  Callers that pass `fracturing: true` (the guided planner's full route) also
+  compare using a Fracturing Orb on the starting item now. It needs at least four
+  eligible lines and one goal line. Each line is equally likely to be locked, and
+  each lock is solved as its own search. The cheaper total is kept. Locking at a
+  later step is not searched, so replan after each result. If a lock search
+  reaches a bound, the first answer stands.
 - **`restart_fallback`** is available only for an empty starting item when the
   broader search reaches a resource bound. It retains the same base, rarity,
   target predicates and prices. After a non-goal miss it allows a priced

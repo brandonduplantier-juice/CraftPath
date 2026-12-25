@@ -5,7 +5,7 @@ from functools import lru_cache
 
 from benches import VARRIC, apply_recipes, with_inputs
 from catalog import table, bases, genesis_only, goal_pool
-from crafting_rules import (PATCH, ORB, EXTRAS, OMENS, UNSUPPORTED, FORGEMARK_MAX_ITEM_LEVEL, IRON, HIDE, GOLD,
+from crafting_rules import (PATCH, ORB, EXTRAS, OMENS, WHITTLING, UNSUPPORTED, FORGEMARK_MAX_ITEM_LEVEL, IRON, HIDE, GOLD,
                             additions, candidates, marks, methods, utility)
 from examples import QUIVER, BOW, PARTIAL, PRESETS
 from item_parser import import_item, limits, _norm
@@ -22,7 +22,7 @@ def workspace_data():
                         ("token", "class_name", "implicit", "prefix_delta", "suffix_delta")})
                        for name, info in bases().items() if not info.get("ambiguous") and "{variant:" not in info["implicit"] and
                        info.get("availability") != "unconfirmed"],
-                currencies=[*ORB, *EXTRAS, *OMENS],
+                currencies=[*ORB, *EXTRAS, *OMENS, WHITTLING],
                 methods={b["token"]: methods(b["class_name"]) for b in table("bases_index")},
                 examples=dict(quiver=QUIVER, bow=BOW, partial=PARTIAL), presets=PRESETS)
 
@@ -182,6 +182,17 @@ def one_reforge(options, need, met, protected, can_risk):
         yield replace(parts[0], reason=reason, rolls=tuple(rows.values()), at_risk=tuple(lines), repeat=len(parts))
 
 
+def _lock_certainty(state, met):
+    eligible = [a for a in state.affixes if not a.desecrated]
+    wanted = [a.line for a in eligible if a.mod_id in met]
+    return (f"Locks one of {len(eligible)} lines at random, and {len(wanted)} of them "
+            f"{'is a stat' if len(wanted) == 1 else 'are stats'} you want. The others make a wrong lock. "
+            "The locked line can never be changed or removed. The other lines stay as they are."
+            if len(wanted) < len(eligible) else
+            f"Locks one of {len(eligible)} lines at random. You want all of them, so none is a wrong lock. "
+            "The locked line can never be changed or removed.")
+
+
 def _certainty(step):
     if step["materials"][0] in IRON + HIDE + GOLD:
         return ("One try only. Each marked line is replaced by a random one that stays for good, "
@@ -220,7 +231,9 @@ def _step(option, strategy, needed, materials, cost, experimental):
                       "Stop. Compare resale or a new base against the remaining budget before risking another modifier."))
 
 
-def actions(state, strategy, goals, config, protected, rates, available, blocked, weights=None):
+def actions(state, strategy, goals, config, protected, rates, available, blocked, weights=None,
+            lock=False):
+    """Ranked next steps. A Fracturing Orb is only listed with ``lock``, when a full route opens with it."""
     if state is None or available <= 0:
         return []
     if state.rarity == "Normal" and (reason := magic_restriction(state.base_name)):
@@ -260,13 +273,17 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
     for option in one_reforge(candidates(state), desired, met, protected, can_risk):
         if option.currency not in allowed or (option.omen and option.omen not in allowed):
             continue
+        locking = option.currency == "Fracturing Orb"
+        if locking:
+            option = replace(option, at_risk=())  # Every line stays on the item.
         risk = {a.mod_id for a in option.at_risk}
         if risk & protected and (strategy != "modify" or config.get("risk") is not True):
             blocked.add(option.currency + " could change a protected modifier.")
             continue
-        if option.currency == "Fracturing Orb":
-            continue  # permanent locks are not by themselves an improvement
-        if option.currency == "Divine Orb":
+        if locking:
+            if not lock:
+                continue  # permanent locks are not by themselves an improvement
+        elif option.currency == "Divine Orb":
             if not any(a.group in desired and a.mod_id in desired[a.group]["eligible"]
                        and desired[a.group].get("min_roll") is not None for a in option.at_risk):
                 continue
@@ -289,7 +306,7 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
         cost = None if None in costs else known
         step = _step(option, strategy, desired, materials, cost, config.get("experimental") is True)
         share = estimated_share(state, option, desired, weights)
-        step.update(bench=_bench(option, materials, rates), certainty=_certainty(step),
+        step.update(bench=_bench(option, materials, rates), certainty=_lock_certainty(state, met) if locking else _certainty(step),
                     # A missed reforge cannot be tried again, so there is no cost per hit.
                     estimate=None if reforge else cost_to_hit(state, option, share, cost, rates))
         shares[id(step)] = share or 0
@@ -453,6 +470,9 @@ def plan_item(body):
         if route["steps"]:
             first = route["steps"][0]["materials"]
             offered = existing if route["start"] == "modify" else scratch_steps
+            if route["start"] == "modify" and route["steps"][0]["locks"]:
+                offered.extend(s for s in actions(state, "modify", goals, body, protected, rates, remaining, set(), weights, lock=True)
+                               if s["materials"] == first)
             offered.sort(key=lambda s: s["materials"] != first)
             if route["start"] == "modify" and not any(s["materials"] == first for s in offered):
                 route["note"] = (route["note"] + " The first action can remove a protected line. "
