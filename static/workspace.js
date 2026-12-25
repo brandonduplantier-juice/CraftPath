@@ -136,6 +136,7 @@ function checkPlan(p, input) {
   checkDps(p);
   expectResponse(['community','equal'].includes(p.odds?.source) && bool(p.odds.borrowed));
   checkRoute(p,input);
+  checkRestart(p);
   checkItem(p.starts.scratch);
   expectResponse(Object.keys(p.quotes).length);
   if (input.partial_text) {
@@ -634,7 +635,7 @@ function readOptions() {
   sources();
 }
 const priorities = {
-  safest: {title:'Safest step', detail:'Guaranteed steps first, then the ones that put the least at risk.'},
+  safest: {title:'Safest step', detail:'Guaranteed steps first, then the ones that put the least at risk. Between equals, the lower cost.'},
   cheapest: {title:'Cheapest step', detail:'Lowest rough cost to get your next stat, counting likely misses.'},
   route: {title:'Cheapest finished item', detail:'Lowest rough cost to reach every required stat. Can take up to 15 seconds.'}
 };
@@ -672,6 +673,10 @@ function routeView(p) {
       <p>Bench marks are not part of the route. Minimum roll values are not counted.</p>` : ''}
     </section>`;
 }
+function checkRestart(p) {
+  const r = p.restart;
+  expectResponse(r === null || (recordLike(r) && price(r.total) && price(r.step) && bool(r.base_known) && string(r.note)));
+}
 function checkRoute(p, input) {
   const r = p.route;
   if (r === null) return;
@@ -704,10 +709,10 @@ async function calculate(next) {
   choose(suggested(next),undefined,next);
   go(CRAFT,next);
 }
-// The path to open first: the full route's start, else the item in hand, else the normal base that was picked.
+// The path to open first: the full route's start, a new base when that costs less than the next step, else the item in hand, else the normal base that was picked.
 function suggested(s) {
   const has = id => id && stepsFor(id,s.plan).length;
-  return [s.plan.route?.start, 'modify', s.entry.base_name || s.item.rarity === 'Normal' ? 'scratch' : ''].find(has) || '';
+  return [s.plan.route?.start, s.plan.restart?.base_known ? 'scratch' : '', 'modify', s.entry.base_name || s.item.rarity === 'Normal' ? 'scratch' : ''].find(has) || '';
 }
 // Each recorded step is a point. A point keeps what is needed to return to it.
 // Going back and recording something else adds a second route from that point.
@@ -997,6 +1002,7 @@ function doView(s) {
   const reason = s.strategy === 'scratch' && s.config.base_price == null && !buying(s) ? step.reason.replace('Acquire and verify the starting base first. ','') : step.reason;
   return `<div class="panel do body stack" id="step-info">
     <div class="do-head">${[...new Set(step.materials)].map(k => picture(k)).join('')}<h3>${esc(step.currency)}</h3></div>
+    ${p.restart && s.strategy === (p.restart.base_known ? 'scratch' : 'modify') ? warning([p.restart.note]) : ''}
     ${buying(s) ? `<p><strong>${esc(strategy.title)}.</strong> ${esc(strategy.detail)}</p>` : ''}
     <ol class="how">${instructions(step,start).map(t => `<li><span>${t}</span></li>`).join('')}</ol>
     <p>${esc(reason)}</p>
@@ -1576,7 +1582,7 @@ document.addEventListener('submit', e => {
         }
       }
       if (!state.goals.some(g => g.status === 'required')) return notice(requiredError);
-      return run(state.config.priority === 'route' ? 'Planning the whole route. This can take up to 15 seconds…' : 'Checking steps and costs…', plan);
+      return run(state.config.priority === 'route' ? 'Planning the whole route. This can take up to 15 seconds…' : 'Checking steps and costs. A full item can take up to 10 seconds…', plan);
     case 'result': return run('Reading your item…', readResult);
     case 'rates': {
       const rates = new FormData(e.target);
