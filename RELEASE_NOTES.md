@@ -1,3 +1,9 @@
+# Unreleased · Perfect Essence stats
+
+- Stats that only a Perfect Essence can add, such as +2 to Level of all Attack Skills, can be chosen as goals.
+- Omens of Crystallisation are suggested when they keep your good lines safe from a Perfect Essence.
+- Perfect Essences now work on an item whose matching side is full. One line on that side is removed.
+
 # Unreleased · Full routes and Forgemark advice
 
 - Full routes no longer give up early on ordinary items such as boots with movement speed and three resistances.

@@ -4,7 +4,7 @@ from decimal import Decimal
 from functools import lru_cache
 
 from benches import VARRIC, apply_recipes, with_inputs
-from catalog import table, bases, genesis_only, pool
+from catalog import table, bases, genesis_only, goal_pool
 from crafting_rules import (PATCH, ORB, EXTRAS, OMENS, UNSUPPORTED, FORGEMARK_MAX_ITEM_LEVEL, IRON, HIDE, GOLD,
                             additions, candidates, marks, methods, utility)
 from examples import QUIVER, BOW, PARTIAL, PRESETS
@@ -36,7 +36,7 @@ def number(value, label, default=None):
 
 
 def read_goals(raw, item):
-    mods = pool(item["used_base"])
+    mods = goal_pool(item["used_base"])
     if not isinstance(raw, list) or not 1 <= len(raw) <= 6:
         raise ValueError("Choose one to six goals.")
     result = {}
@@ -62,6 +62,8 @@ def read_goals(raw, item):
         if not eligible:
             raise ValueError("Minimum roll exceeds the available tiers.")
         result[m["group"]] = dict(g, row=m, eligible=eligible)
+    if sum("essence" in g["row"] for g in result.values()) > 1:
+        raise ValueError("An item can hold one Perfect Essence stat. Choose only one.")
     if not any(g["status"] == "required" for g in result.values()):
         raise ValueError("Choose at least one required modifier.")
     verify_capacity(result, item)
@@ -234,7 +236,7 @@ def actions(state, strategy, goals, config, protected, rates, available, blocked
         if set(goal["eligible"]) <= grown:
             blocked.add(f"{goal['row']['text'][0]} only comes from the Genesis Tree. Orbs cannot add it to {state.base_name}.")
             return []
-        if not any(pool(state.base_token)[mid]["level"] <= state.item_level for mid in goal["eligible"]):
+        if not any(goal_pool(state.base_token)[mid]["level"] <= state.item_level for mid in goal["eligible"]):
             blocked.add(f"{state.base_name} is too low level for {group}.")
             return []
         if any(a.group == group for a in fixed):

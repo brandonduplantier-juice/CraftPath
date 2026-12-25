@@ -212,6 +212,11 @@ def pool_test(token, rec, registry):
         ok = (op and op.forced and ids(op.rolls) == {mid} and
               op.at_risk == (owned if special else ()) and name in registry)
         record(name, f"{sample.rarity} -> {mid}", ok, str(op))
+        if name.startswith("Perfect "):
+            for hand, side in (("Sinistral", "Prefix"), ("Dextral", "Suffix")):
+                omen = f"Omen of {hand} Crystallisation"
+                op = options(sample).get((name, omen))
+                record(omen, name, op and op.forced and op.at_risk == tuple(a for a in owned if a.affix_type == side))
     for rarity, ops in opmap.items():
         rogue = [k for k, _ in ops if "Essence" in k and (k not in mapping or
                  rarity != ("Rare" if k.startswith("Perfect ") or k == BREACH else "Magic"))]
@@ -464,10 +469,11 @@ def interactions():
             possible = [a for a in active if not a.fractured]
             branches = [sum(a.mod_id in targets for a in active if a != victim) < 3 for victim in possible]
             op = options(rare).get((name, ""))
-            ok = not op if not all(branches) else (op and op.at_risk == tuple(possible)
-                                                   and ids(op.rolls) == {forced} and op.forced)
+            # A full target side gives up one of its own lines.
+            victims = tuple(a for a in possible if count < 3 or a.mod_id in targets)
+            ok = op and op.at_risk == victims and ids(op.rolls) == {forced} and op.forced
             check(name, f"target {count} opposite {opposite} locked={lock}", ok, branches,
-                  kind="positive" if all(branches) else "restriction")
+                  kind="positive")
     for lock in ("", " (fractured)"):
         raw = BOW + "155% increased Physical Damage" + lock + "\n" + DEX
         name = "Perfect Essence of Haste"

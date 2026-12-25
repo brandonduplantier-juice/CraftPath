@@ -22,6 +22,23 @@ def pool(token):
     return {m["mod_id"]: m for m in table(token + "_mods")["mods"] if m.get("weight", 1) > 0}
 
 
+@lru_cache(maxsize=96)
+def essence_goals(token):
+    """Stats only a Perfect Essence can add. No orb rolls them, so their weight is zero."""
+    cls = next(b["class_name"] for b in table("bases_index") if b["token"] == token)
+    rows = {}
+    for entry in table("essences_by_class").get(cls, []):
+        row = table("essence_mods").get(entry["mod"])
+        if row and entry["name"].startswith("Perfect ") and entry["mod"] not in pool(token) and "Display" not in entry["mod"]:
+            rows[entry["mod"]] = dict(row, weight=0, essence=entry["name"], level=max(row["level"], entry["lvl"]))
+    return rows
+
+
+def goal_pool(token):
+    """Everything that can be chosen as a goal: ordinary rolls and Perfect Essence stats."""
+    return {**essence_goals(token), **pool(token)}
+
+
 def genesis_only(token):
     """Modifiers an ordinary ring or belt can carry but currency cannot add."""
     return frozenset(table("genesis_only").get(token, ()))

@@ -158,6 +158,39 @@ class Route(unittest.TestCase):
         self.assertLessEqual(route["direct"], route["total"])
 
 
+class PerfectEssences(unittest.TestCase):
+    battle, dextral = "Perfect Essence of Battle", "Omen of Dextral Crystallisation"
+    goals = [dict(id="LocalIncreasedPhysicalDamagePercent6", status="required"),
+             dict(id="EssenceAttackSkillLevel1H1", status="required")]
+    bow = "Rarity: Rare\nTest\nWarmonger Bow\nItem Level: 82\n--------\n140% increased Physical Damage\n"
+
+    def plan(self, lines, **kwargs):
+        return plan(kwargs.pop("priority", "safest"), {self.battle: 33, self.dextral: 81, "Exalted Orb": 1},
+                    **(dict(text=self.bow + lines, goals=self.goals) | kwargs))
+
+    def test_omen_keeps_the_protected_side_safe(self):
+        result = self.plan("+22 to Dexterity", sacrificable=["Dexterity5"],
+                           protected=["LocalIncreasedPhysicalDamagePercent6"])
+        step = modify(result)[0]
+        self.assertEqual((step["materials"], step["cost"], step["risks"]),
+                         ([self.dextral, self.battle], 114, ["+22 to Dexterity"]))
+        self.assertTrue(step["forced"])
+        route = self.plan("+22 to Dexterity", sacrificable=["Dexterity5"], priority="route",
+                          protected=["LocalIncreasedPhysicalDamagePercent6"])["route"]
+        self.assertEqual((route["total"], route["steps"][0]["materials"]), (114, [self.dextral, self.battle]))
+
+    def test_a_full_side_loses_one_of_its_own_lines_without_an_omen(self):
+        suffixes = ["12% increased Attack Speed", "+22 to Dexterity", "31% increased Critical Hit Chance"]
+        steps = [s for s in modify(self.plan("\n".join(suffixes), risk=True)) if self.battle in s["materials"]]
+        self.assertEqual([(s["materials"], s["risks"]) for s in steps], [([self.battle], suffixes)])
+
+    def test_finished_stat_is_recognised_and_limited_to_one(self):
+        done = self.plan("+2 to Level of all Attack Skills (crafted)")
+        self.assertEqual(modify(done), [])
+        with self.assertRaisesRegex(ValueError, "one Perfect Essence stat"):
+            self.plan("", goals=[self.goals[1], dict(id="EssenceDamageasExtraFire1", status="required")])
+
+
 class Benches(unittest.TestCase):
     name, source, lowest = "Greater Essence of the Body", "Essence of the Body", "Lesser Essence of the Body"
 

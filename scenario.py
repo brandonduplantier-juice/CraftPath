@@ -9,7 +9,7 @@ from decimal import Decimal
 from math import ceil, expm1, fsum, inf, isfinite, log1p
 from types import SimpleNamespace
 
-from catalog import bases, genesis_only, pool, table
+from catalog import bases, genesis_only, goal_pool, table
 from crafting_rules import ORB, OMENS
 from item_parser import import_item
 from item_state import ItemState, capacity
@@ -62,7 +62,7 @@ def _starting_item(body):
 
 
 def _rows(state):
-    rows = pool(state.base_token).copy()
+    rows = goal_pool(state.base_token).copy()
     for mid in genesis_only(state.base_token):
         rows[mid] = dict(rows[mid], weight=0)
     special = table("essence_mods")

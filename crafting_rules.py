@@ -33,7 +33,8 @@ UNCONFIRMED_CAP = "No item level limit is listed for this mark, but the game mak
 OMENS = {"Omen of " + hand + " " + kind: (family, side)
          for hand, side in (("Sinistral", "Prefix"), ("Dextral", "Suffix"))
          for kind, family in (("Coronation", "Regal"), ("Exaltation", "Exalted"),
-                              ("Erasure", "Chaos"), ("Annulment", "Annulment"))}
+                              ("Erasure", "Chaos"), ("Annulment", "Annulment"),
+                              ("Crystallisation", "Perfect Essence"))}
 UNSUPPORTED = {
     "Flux": "One random modifier transforms. Compatible replacement sets and protections are unresolved.",
     "Verisium": "Import the resulting Runeforged base. Conversion recipes are not modeled.",
@@ -55,10 +56,12 @@ def marks(cls):
 
 
 def methods(cls):
-    return [*ORB, *EXTRAS, *marks(cls), *OMENS,
-            *(e["name"] for e in table("essences_by_class").get(cls, [])
-              if e["mod"] and e["mod"] in table("essence_mods") and e["name"] not in ("Essence of Delirium", "Essence of Insanity",
-                                                "Essence of Hysteria", "Essence of Horror"))]
+    essences = [e["name"] for e in table("essences_by_class").get(cls, [])
+                if e["mod"] and e["mod"] in table("essence_mods") and e["name"] not in (
+                    "Essence of Delirium", "Essence of Insanity", "Essence of Hysteria", "Essence of Horror")]
+    perfect = any(name.startswith("Perfect ") for name in essences)
+    omens = [name for name, (family, _) in OMENS.items() if perfect or family != "Perfect Essence"]
+    return [*ORB, *EXTRAS, *marks(cls), *omens, *essences]
 
 
 def additions(state, floor=0, side=None):
@@ -170,6 +173,10 @@ def candidates(item: ItemState):
             special = name.startswith("Perfect ") or breach
             if name not in methods(item.item_class) or (entry["lvl"] == 1 and not breach):
                 continue
+            if name.startswith("Perfect "):
+                if item.rarity == "Rare":
+                    yield from _perfect_essence(item, name, row, removable)
+                continue
             if special:
                 if item.rarity != "Rare" or not removable or (breach and len(removable) < len(item.affixes)):
                     continue
@@ -187,6 +194,23 @@ def candidates(item: ItemState):
                                 "Upgrade Magic to Rare and add ") + " / ".join(row["text"]) +
                          (" as a fractured crafted modifier." if breach else " as a crafted modifier."),
                          (row,), removable if special else (), special, forced=True)
+
+
+def _perfect_essence(item, name, row, removable):
+    """Remove one modifier, then add the Essence's own. A full side gives up one of its lines."""
+    side = row["affix_type"]
+    full = not (item.open_pre() if side == "Prefix" else item.open_suf())
+    forced = RolledAffix.from_row(row, crafted=True)
+    plain = tuple(a for a in removable if not full or a.affix_type == side)
+    steered = [(omen, tuple(a for a in plain if a.affix_type == s))
+               for omen, (family, s) in OMENS.items() if family == "Perfect Essence"]
+    # An Omen is only worth paying for when it narrows what can be lost.
+    for omen, risk in [("", plain)] + [(o, r) for o, r in steered if r != plain]:
+        if not risk or not all(item.without(a).can_add(forced) for a in risk):
+            continue
+        lost = f" The {side.lower()} side is full, so a {side.lower()} is removed." if full else ""
+        yield Option(name, "Remove one random modifier and add " + " / ".join(row["text"]) +
+                     " as a crafted modifier." + lost, (row,), risk, True, omen=omen, forced=True)
 
 
 def utility(item):

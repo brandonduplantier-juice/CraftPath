@@ -368,11 +368,12 @@ const pickBase = name => run('Loading this base…', () => {
   state.mode = 'build';
   return loadItem({base_name:name,item_level:level});
 });
+const goalMods = pool => [...pool.prefixes, ...pool.suffixes, ...pool.essence_goals];
 async function loadItem(entry, sample) {
   const item = await api('parse-item', entry);
   if (!item.used_base) throw new Error(item.warnings?.join(' ') || 'Include the exact item base and item level.');
   const pool = await api('mods/' + encodeURIComponent(item.used_base));
-  const mods = [...pool.prefixes, ...pool.suffixes];
+  const mods = goalMods(pool);
   const same = state.item?.used_base === item.used_base && !sample;
   if (same) {
     state.goals = state.goals.filter(g => mods.find(m => m.id === g.id)?.level <= item.item_level);
@@ -527,6 +528,7 @@ function conflict(m) {
   if (m.level > state.item.item_level) return 'Level too low';
   if (others.some(o => o.group === m.group)) return 'Already chosen';
   // Orbs cannot add these. A grown item that already has one can still keep it as a goal.
+  if (m.only_from && others.some(o => o.only_from)) return 'Only one Perfect Essence stat fits';
   if (m.genesis && !state.item.matched.some(a => a.mod_id === m.id)) return 'Genesis Tree only';
   if (others.filter(o => o.type === m.type).length >= sideCapacity(m.type)) return 'Side full';
   return '';
@@ -537,7 +539,7 @@ function filterMods() {
   const terms = state.search.toLowerCase().split(/\s+/);
   const floor = state.methodFilter === 'greater' ? state.poolInfo?.tier_floor?.Exalted?.[0] : state.methodFilter === 'perfect' ? state.poolInfo?.tier_floor?.Exalted?.[1] : null;
   const results = state.mods.filter(m => m.type === side &&
-    (state.methodFilter !== 'essence' || m.essence_ok) && tierFloorAllows(m,state.mods,state.item.item_level,floor) &&
+    (state.methodFilter !== 'essence' || m.essence_ok) && (floor == null || !m.only_from) && tierFloorAllows(m,state.mods,state.item.item_level,floor) &&
     terms.every(t => (m.text + ' ' + m.group + ' t' + m.tier).toLowerCase().includes(t)));
   const groups = Map.groupBy ? Map.groupBy(results,m => m.group) : results.reduce((map,m) => map.set(m.group,[...(map.get(m.group) || []),m]),new Map());
   // A short search result opens by itself.
@@ -549,7 +551,7 @@ function filterMods() {
       ${open ? mods.map(m => {
         const reason = conflict(m);
         return `<button type="button" class="pick ${m.type}" data-action="add" data-id="${esc(m.id)}" ${reason ? 'disabled' : ''}>
-          <span>${esc(m.text)}</span><small>${m.tier != null ? 'Tier ' + esc(m.tier) + ' · ' : ''}${reason || 'level ' + esc(m.level)}</small></button>`;
+          <span>${esc(m.text)}</span><small>${m.tier != null ? 'Tier ' + esc(m.tier) + ' · ' : ''}${m.only_from ? 'Only from ' + esc(m.only_from) + ' · ' : ''}${reason || 'level ' + esc(m.level)}</small></button>`;
       }).join('') : ''}`;
   }).join('');
 }
@@ -729,7 +731,7 @@ async function openPoint(session, points, at, step) {
   const sameClass = item.used_base === session.item?.used_base;
   if (!sameClass) {
     poolInfo = await api('mods/' + encodeURIComponent(item.used_base));
-    mods = [...poolInfo.prefixes, ...poolInfo.suffixes];
+    mods = goalMods(poolInfo);
   }
   const {spent, alternative, partial_text, partial_price} = point;
   const config = {...session.config, spent, alternative, partial_text, partial_price, risk:false};

@@ -148,7 +148,7 @@ class Solver:
         self.omens = {
             "Coronation": coronation_omen_cost, "Erasure": erasure_omen_cost,
             "Exaltation": exalt_omen_cost, "Annulment": annul_omen_cost,
-            "Greater Exaltation": greater_exalt_omen_cost,
+            "Greater Exaltation": greater_exalt_omen_cost, "Crystallisation": None,
         }
         self.forcers = []
         if item_class and self._on("essence"):
@@ -368,10 +368,10 @@ class Solver:
             if self.mods[mid].group in blocked:
                 continue
             if name.startswith("Perfect "):
-                if s.rarity != "Rare":
-                    continue
-                initial = self._annul_outcomes(s)
-            elif s.rarity == "Magic":
+                if s.rarity == "Rare":
+                    yield from self._perfect_actions(s, name, cost, mid)
+                continue
+            if s.rarity == "Magic":
                 initial = [(1., replace(s, rarity="Rare"))]
             else:
                 continue
@@ -385,6 +385,19 @@ class Solver:
             else:
                 if outcomes:
                     yield f"Essence: {name}", cost, outcomes
+
+    def _perfect_actions(self, s, name, cost, mid):
+        """Remove one line and add the forced one. A full side gives up one of its own lines."""
+        own = "Prefix" if self._prefix(mid) else "Suffix"
+        full = self._slots(s)[0 if own == "Prefix" else 1] <= 0
+        sides = {self.mods[i].affix_type for i in s.present - s.fractured}
+        for side, extra, price in self._steering("Crystallisation"):
+            if side and (full or sides != {"Prefix", "Suffix"}):
+                continue  # The removal side is already settled without the Omen.
+            removed = self._annul_outcomes(s, side=own if full else side)
+            if removed:
+                yield f"Essence: {name}{extra}", cost + price, [
+                    (p, replace(self._add(ns, mid), crafted=frozenset({mid}))) for p, ns in removed]
 
     def _finishers(self, s):
         # On a single-target Magic miss an essence may guarantee completion.

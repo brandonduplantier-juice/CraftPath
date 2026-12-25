@@ -265,7 +265,7 @@ def method_catalog():
         limitations=["Reference action: locking a modifier alone does not complete an ordinary goal.",
                      "The planner cannot guarantee which modifier is locked."])
     for name, (family, side) in OMENS.items():
-        verb = "removal" if family in ("Chaos", "Annulment") else "addition"
+        verb = "removal" if family in ("Chaos", "Annulment", "Perfect Essence") else "addition"
         add(name, "Omens", f"Steer the next supported {family} {verb} to a {side.lower()}.",
             ["Activate before the paired currency.", "Requires an eligible modifier or slot on that side."],
             limitations=["The cost includes both materials when both rates are known.",
