@@ -34,6 +34,9 @@ TIERS = {"Orb of Transmutation": ("Normal", 44, 70), "Orb of Augmentation": ("Ma
          "Regal Orb": ("Magic", 35, 50), "Exalted Orb": ("Rare", 35, 50), "Chaos Orb": ("Rare", 35, 50)}
 STEER = {"Coronation": "Regal Orb", "Exaltation": "Exalted Orb", "Erasure": "Chaos Orb",
          "Annulment": "Orb of Annulment"}
+BONES = [("Gnawed ", 0, 64), ("Preserved ", 0, 100), ("Ancient ", 40, 100)]  # Modifier floor, item level cap.
+LORDS = {"Omen of the Sovereign": "ulaman", "Omen of the Liege": "amanamu", "Omen of the Blackblooded": "kurgal"}
+WHITTLING = "Omen of Whittling"  # Lowest level, not lowest tier.
 client = app.test_client()
 results = []
 covered = defaultdict(set)
@@ -154,6 +157,48 @@ def pool_test(token, rec, registry):
                     state, floor, side if add else None, (None,) if add else losses)
                 record(omen, tier + orb, ids(op.rolls) == wanted and op.at_risk == (() if add else losses),
                        sorted(wanted ^ ids(op.rolls)))
+    least = min(a.level for a in rare.affixes)
+    lowest = tuple(a for a in rare.affixes if a.level == least)
+    for tier in ("", "Greater ", "Perfect "):
+        op = opmap["Rare"].get((tier + "Chaos Orb", WHITTLING))
+        floor = {"": 0, "Greater ": 35, "Perfect ": 50}[tier]
+        record(WHITTLING, tier + "Chaos Orb", op and op.at_risk == lowest and
+               ids(op.rolls) == expected_rolls(rare, floor, None, lowest))
+    record(WHITTLING, "locked line is lowest", (("Chaos Orb", WHITTLING)) not in options(replace(
+        rare, affixes=tuple(replace(a, fractured=a is lowest[0]) for a in rare.affixes))), kind="restriction")
+    kind = "Collarbone" if cls in JEWELS | {"Belt"} else "Rib" if cls in ARMOUR else "Jawbone"
+    lords = [m for side in ("prefixes", "suffixes") for m in client.get("/api/desecrated/" + token).get_json()[side]]
+    open_groups = {a.group for a in rare.affixes}
+    for grade, floor, cap in BONES:
+        bone = grade + kind
+        for level in (64, 85):
+            state = replace(rare, item_level=level)
+            found = options(state)
+            if level > cap:
+                record(bone, f"item level {level}", (bone, "") not in found, kind="restriction")
+                continue
+            hidden = {m["id"]: m for m in lords if m["level"] <= level and m["group"] not in open_groups}
+            wanted = expected_rolls(state, floor) | set(hidden)
+            op = found.get((bone, ""))
+            record(bone, f"ordinary and lord stats at {level}", op and ids(op.rolls) == wanted and not op.at_risk,
+                   op and sorted(ids(op.rolls) ^ wanted))
+            for hand, side in [("Sinistral", "Prefix"), ("Dextral", "Suffix")]:
+                omen = f"Omen of {hand} Necromancy"
+                op = found.get((bone, omen))
+                wanted = expected_rolls(state, floor, side) | {k for k, m in hidden.items() if m["type"] == side}
+                record(omen, f"{bone} at {level}", op and ids(op.rolls) == wanted)
+            for omen, lord in LORDS.items():
+                op = found.get((bone, omen))
+                wanted = {k for k, m in hidden.items() if m["lord"] == lord}
+                steer = cls not in ARMOUR | {"Belt", "Quiver", "TrapTool"} and wanted
+                record(omen, f"{bone} at {level}", op and ids(op.rolls) == wanted if steer else not op,
+                       kind="positive" if steer else "restriction")
+        if cap == 100:
+            op = options(full).get((bone, ""))
+            record(bone, "full item risks every line", op and op.at_risk == full.affixes and op.irreversible)
+            used = replace(rare, affixes=rare.affixes[:-1] + (replace(rare.affixes[-1], desecrated=True),))
+            record(bone, "one revealed stat per item", (bone, "") not in options(used), kind="restriction")
+            record(bone, "Rare only", (bone, "") not in opmap["Magic"], kind="restriction")
     magic2 = replace(magic, affixes=pre[:1] + suf[:1])
     full_ops, two_ops = options(full), options(magic2)
     for orb, illegal in [("Exalted Orb", full_ops), ("Orb of Augmentation", two_ops)]:
@@ -212,6 +257,11 @@ def pool_test(token, rec, registry):
         ok = (op and op.forced and ids(op.rolls) == {mid} and
               op.at_risk == (owned if special else ()) and name in registry)
         record(name, f"{sample.rarity} -> {mid}", ok, str(op))
+        if name.startswith("Perfect "):
+            for hand, side in (("Sinistral", "Prefix"), ("Dextral", "Suffix")):
+                omen = f"Omen of {hand} Crystallisation"
+                op = options(sample).get((name, omen))
+                record(omen, name, op and op.forced and op.at_risk == tuple(a for a in owned if a.affix_type == side))
     for rarity, ops in opmap.items():
         rogue = [k for k, _ in ops if "Essence" in k and (k not in mapping or
                  rarity != ("Rare" if k.startswith("Perfect ") or k == BREACH else "Magic"))]
@@ -294,7 +344,7 @@ def boundaries():
     for n in (34, 35, 36, 39, 40, 41, 63, 64, 65, 82):
         plan = api(BOW.replace("82", str(n)) + DEX, "LocalAddedPhysicalDamage1", risk=True,
                    allowed=["Bloodmark", "Flux", "Chilling Flux", "Celestial Alloy", "Verisium",
-                            "Upgrading Forgemark", "Desecration", "Gnawed Jawbone", "Ancient Jawbone",
+                            "Upgrading Forgemark", "Desecration", "Preserved Cranium", "Altered Collarbone",
                             "Rune", "Artificer's Orb", "Reveal", "Omen of Putrefaction", "Essence of the Abyss"])
         check("restricted systems", f"no execution {n}", not plan["steps"] and not plan["reference"],
               kind="restriction")
@@ -464,10 +514,11 @@ def interactions():
             possible = [a for a in active if not a.fractured]
             branches = [sum(a.mod_id in targets for a in active if a != victim) < 3 for victim in possible]
             op = options(rare).get((name, ""))
-            ok = not op if not all(branches) else (op and op.at_risk == tuple(possible)
-                                                   and ids(op.rolls) == {forced} and op.forced)
+            # A full target side gives up one of its own lines.
+            victims = tuple(a for a in possible if count < 3 or a.mod_id in targets)
+            ok = op and op.at_risk == victims and ids(op.rolls) == {forced} and op.forced
             check(name, f"target {count} opposite {opposite} locked={lock}", ok, branches,
-                  kind="positive" if all(branches) else "restriction")
+                  kind="positive")
     for lock in ("", " (fractured)"):
         raw = BOW + "155% increased Physical Damage" + lock + "\n" + DEX
         name = "Perfect Essence of Haste"

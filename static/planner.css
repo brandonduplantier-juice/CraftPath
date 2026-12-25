@@ -10,6 +10,10 @@ body[data-place=forge] {
   --ink:#120906; --field:#0c0604; --surface:#1c100b; --raised:#26150d; --warm:#2a160d;
   --line:#3a2218; --edge:#b0592f; --frame:#8a4322; --gold:#ff9f63; --pale:#ffd0ae; --deep:#1c0c04;
 }
+body[data-place=well] {
+  --ink:#05100c; --field:#040b08; --surface:#0b1a15; --raised:#10241d; --warm:#122a21;
+  --line:#1c3a2f; --edge:#3f9374; --frame:#2f7059; --gold:#6fe0b4; --pale:#c4f7e2; --deep:#04130d;
+}
 html { background:var(--ink) }
 body { background:var(--ink); font-size:1.0625rem; line-height:1.4 }
 p,label,.label,input,select,textarea,.item .body,.target,.affix,.warning,#error,#dialog-error { font-size:1.0625rem }
